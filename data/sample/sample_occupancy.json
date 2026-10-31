@@ -1,0 +1,25 @@
+[
+  {
+    "busId": "BUS-750-01",
+    "routeNumber": "750",
+    "timestampUtc": "2026-10-31T07:30:00Z",
+    "inCount": 38,
+    "outCount": 12,
+    "currentOccupancy": 26,
+    "busCapacity": 54,
+    "occupancyRate": 48.15,
+    "crowdLevel": "Moderate"
+  },
+  {
+    "busId": "BUS-750-02",
+    "routeNumber": "750",
+    "timestampUtc": "2026-10-31T07:30:00Z",
+    "inCount": 50,
+    "outCount": 4,
+    "currentOccupancy": 46,
+    "busCapacity": 54,
+    "occupancyRate": 85.19,
+    "crowdLevel": "Crowded"
+  }
+]
+
