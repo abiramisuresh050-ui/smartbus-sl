@@ -1,21 +1,82 @@
 import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { DriverAuthProvider } from './contexts/DriverAuthContext';
+import { PassengerAuthProvider } from './contexts/PassengerAuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import DriverProtectedRoute from './components/DriverProtectedRoute';
+import PassengerProtectedRoute from './components/PassengerProtectedRoute';
+import AdminLayout from './layouts/AdminLayout';
+import DriverLayout from './layouts/DriverLayout';
+import PassengerLayout from './layouts/PassengerLayout';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminDriversPage from './pages/admin/AdminDriversPage';
+import DriverLoginPage from './pages/driver/DriverLoginPage';
+import DriverDashboardPage from './pages/driver/DriverDashboardPage';
+import PassengerHomePage from './pages/PassengerHomePage';
+import PassengerRegisterPage from './pages/passenger/PassengerRegisterPage';
+import PassengerLoginPage from './pages/passenger/PassengerLoginPage';
+import PassengerDashboardPage from './pages/passenger/PassengerDashboardPage';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6">
-      <header className="text-center max-w-xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-full border border-emerald-500/20 mb-4">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          SmartBus SL Fleet System
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-          SmartBus SL
-        </h1>
-        <p className="mt-4 text-slate-400 leading-relaxed">
-          Intelligent Transit Management Platform with Real-Time Occupancy Analysis, ByteTrack Line-Crossing Detection, and Dynamic ETA Forecasting.
-        </p>
-      </header>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <DriverAuthProvider>
+          <PassengerAuthProvider>
+            <Routes>
+              {/* ============================================================== */}
+              {/* Public Passenger / Customer Routes                             */}
+              {/* ============================================================== */}
+              <Route path="/" element={<PassengerHomePage />} />
+              <Route path="/login" element={<PassengerLoginPage />} />
+              <Route path="/passenger/login" element={<PassengerLoginPage />} />
+              <Route path="/register" element={<PassengerRegisterPage />} />
+              <Route path="/passenger/register" element={<PassengerRegisterPage />} />
+
+              {/* Protected Passenger Dashboard & Commuter Portal Area */}
+              <Route path="/dashboard" element={<Navigate to="/passenger/dashboard" replace />} />
+              <Route path="/passenger" element={<PassengerProtectedRoute />}>
+                <Route element={<PassengerLayout />}>
+                  <Route index element={<Navigate to="/passenger/dashboard" replace />} />
+                  <Route path="dashboard" element={<PassengerDashboardPage />} />
+                </Route>
+              </Route>
+
+              {/* ============================================================== */}
+              {/* Admin Area                                                     */}
+              {/* ============================================================== */}
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin" element={<ProtectedRoute />}>
+                <Route element={<AdminLayout />}>
+                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboardPage />} />
+                  <Route path="drivers" element={<AdminDriversPage />} />
+                  <Route path="tracking" element={<AdminDashboardPage />} />
+                  <Route path="routes" element={<AdminDashboardPage />} />
+                  <Route path="telemetry" element={<AdminDashboardPage />} />
+                  <Route path="fleet" element={<AdminDashboardPage />} />
+                </Route>
+              </Route>
+
+              {/* ============================================================== */}
+              {/* Driver Cockpit Area                                            */}
+              {/* ============================================================== */}
+              <Route path="/driver/login" element={<DriverLoginPage />} />
+              <Route path="/driver" element={<DriverProtectedRoute />}>
+                <Route element={<DriverLayout />}>
+                  <Route index element={<Navigate to="/driver/dashboard" replace />} />
+                  <Route path="dashboard" element={<DriverDashboardPage />} />
+                </Route>
+              </Route>
+
+              {/* Catch-all redirect to passenger homepage */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </PassengerAuthProvider>
+        </DriverAuthProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-

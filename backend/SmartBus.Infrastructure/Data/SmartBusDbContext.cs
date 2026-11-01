@@ -1,0 +1,201 @@
+using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common.Interfaces;
+using SmartBus.Domain.Entities;
+
+namespace SmartBus.Infrastructure.Data;
+
+public class SmartBusDbContext : DbContext, IApplicationDbContext
+{
+    public SmartBusDbContext(DbContextOptions<SmartBusDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<Admin> Admins => Set<Admin>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<Passenger> Passengers => Set<Passenger>();
+    public DbSet<Route> Routes => Set<Route>();
+    public DbSet<Stop> Stops => Set<Stop>();
+    public DbSet<Bus> Buses => Set<Bus>();
+    public DbSet<OccupancyLog> OccupancyLogs => Set<OccupancyLog>();
+    public DbSet<GpsLocation> GpsLocations => Set<GpsLocation>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // 1. Admin Table Configuration
+        modelBuilder.Entity<Admin>(entity =>
+        {
+            entity.ToTable("Admins");
+            entity.HasKey(a => a.Id);
+
+            entity.Property(a => a.Username)
+                .HasMaxLength(100)
+                .IsRequired();
+            entity.HasIndex(a => a.Username)
+                .IsUnique();
+
+            entity.Property(a => a.Email)
+                .HasMaxLength(150)
+                .IsRequired();
+            entity.HasIndex(a => a.Email)
+                .IsUnique();
+
+            entity.Property(a => a.PasswordHash)
+                .HasMaxLength(256)
+                .IsRequired();
+
+            entity.Property(a => a.FullName)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(a => a.Role)
+                .HasMaxLength(50)
+                .HasDefaultValue("Admin")
+                .IsRequired();
+
+            entity.Property(a => a.IsActive)
+                .HasDefaultValue(true);
+
+            entity.Property(a => a.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
+        // 2. Routes Table Configuration
+        modelBuilder.Entity<Route>(entity =>
+        {
+            entity.ToTable("Routes");
+            entity.HasKey(r => r.RouteId);
+            entity.Property(r => r.RouteId).HasMaxLength(50);
+            entity.Property(r => r.RouteNumber).HasMaxLength(20).IsRequired();
+            entity.Property(r => r.Origin).HasMaxLength(100).IsRequired();
+            entity.Property(r => r.Destination).HasMaxLength(100).IsRequired();
+            entity.Property(r => r.TotalDistanceKm).HasPrecision(8, 2);
+            entity.Property(r => r.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
+        // 3. Stops Table Configuration
+        modelBuilder.Entity<Stop>(entity =>
+        {
+            entity.ToTable("Stops");
+            entity.HasKey(s => s.StopId);
+            entity.Property(s => s.StopId).HasMaxLength(50);
+            entity.Property(s => s.Name).HasMaxLength(100).IsRequired();
+            entity.Property(s => s.Latitude).HasPrecision(9, 6);
+            entity.Property(s => s.Longitude).HasPrecision(9, 6);
+
+            entity.HasOne(s => s.Route)
+                .WithMany(r => r.Stops)
+                .HasForeignKey(s => s.RouteId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 4. Buses Table Configuration
+        modelBuilder.Entity<Bus>(entity =>
+        {
+            entity.ToTable("Buses");
+            entity.HasKey(b => b.BusId);
+            entity.Property(b => b.BusId).HasMaxLength(50);
+            entity.Property(b => b.RegistrationNumber).HasMaxLength(20).IsRequired();
+            entity.HasIndex(b => b.RegistrationNumber).IsUnique();
+            entity.Property(b => b.Model).HasMaxLength(50);
+            entity.Property(b => b.Capacity).HasDefaultValue(54);
+            entity.Property(b => b.IsActive).HasDefaultValue(true);
+            entity.Property(b => b.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(b => b.CurrentRoute)
+                .WithMany(r => r.Buses)
+                .HasForeignKey(b => b.CurrentRouteId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // 5. OccupancyLogs Table Configuration
+        modelBuilder.Entity<OccupancyLog>(entity =>
+        {
+            entity.ToTable("OccupancyLogs");
+            entity.HasKey(o => o.LogId);
+            entity.Property(o => o.BusId).HasMaxLength(50).IsRequired();
+            entity.Property(o => o.OccupancyRate).HasPrecision(5, 2);
+            entity.Property(o => o.CrowdLevel).HasMaxLength(20).IsRequired();
+            entity.Property(o => o.RecordedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(o => o.Bus)
+                .WithMany(b => b.OccupancyLogs)
+                .HasForeignKey(o => o.BusId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 6. GpsLocations Table Configuration
+        modelBuilder.Entity<GpsLocation>(entity =>
+        {
+            entity.ToTable("GpsLocations");
+            entity.HasKey(g => g.LocationId);
+            entity.Property(g => g.BusId).HasMaxLength(50).IsRequired();
+            entity.Property(g => g.Latitude).HasPrecision(9, 6);
+            entity.Property(g => g.Longitude).HasPrecision(9, 6);
+            entity.Property(g => g.SpeedKmh).HasPrecision(5, 2);
+            entity.Property(g => g.RecordedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(g => g.Bus)
+                .WithMany(b => b.GpsLocations)
+                .HasForeignKey(g => g.BusId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 7. Drivers Table Configuration
+        modelBuilder.Entity<Driver>(entity =>
+        {
+            entity.ToTable("Drivers");
+            entity.HasKey(d => d.Id);
+
+            entity.Property(d => d.DriverNumber).HasMaxLength(50).IsRequired();
+            entity.HasIndex(d => d.DriverNumber).IsUnique();
+
+            entity.Property(d => d.FullName).HasMaxLength(150).IsRequired();
+
+            entity.Property(d => d.NicNumber).HasMaxLength(20).IsRequired();
+            entity.HasIndex(d => d.NicNumber).IsUnique();
+
+            entity.Property(d => d.LicenseNumber).HasMaxLength(50).IsRequired();
+            entity.HasIndex(d => d.LicenseNumber).IsUnique();
+
+            entity.Property(d => d.ContactNumber).HasMaxLength(30).IsRequired();
+            entity.Property(d => d.Email).HasMaxLength(150);
+            entity.Property(d => d.PasswordHash).HasMaxLength(256).IsRequired();
+            entity.Property(d => d.MustChangePassword).HasDefaultValue(true);
+
+            entity.Property(d => d.IsActive).HasDefaultValue(true);
+            entity.Property(d => d.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(d => d.LastLoginAtUtc);
+
+            entity.HasOne(d => d.AssignedBus)
+                .WithMany(b => b.Drivers)
+                .HasForeignKey(d => d.AssignedBusId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // 8. Passengers Table Configuration
+        modelBuilder.Entity<Passenger>(entity =>
+        {
+            entity.ToTable("Passengers");
+            entity.HasKey(p => p.Id);
+
+            entity.Property(p => p.FullName).HasMaxLength(150).IsRequired();
+
+            entity.Property(p => p.Email).HasMaxLength(150).IsRequired();
+            entity.HasIndex(p => p.Email).IsUnique();
+
+            entity.Property(p => p.PhoneNumber).HasMaxLength(30).IsRequired();
+            entity.HasIndex(p => p.PhoneNumber).IsUnique();
+
+            entity.Property(p => p.NicNumber).HasMaxLength(20);
+            entity.Property(p => p.PasswordHash).HasMaxLength(256).IsRequired();
+
+            entity.Property(p => p.IsActive).HasDefaultValue(true);
+            entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(p => p.UpdatedAtUtc);
+            entity.Property(p => p.LastLoginAtUtc);
+        });
+    }
+}
+

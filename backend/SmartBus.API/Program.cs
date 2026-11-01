@@ -1,34 +1,225 @@
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+using SmartBus.API.Endpoints;
+using SmartBus.Application.Common.Interfaces;
+using SmartBus.Application.Features.AdminAuth.DTOs;
+using SmartBus.Infrastructure;
+using SmartBus.Infrastructure.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "SmartBus SL Web API",
+        Version = "v1",
+        Description = "Enterprise Fleet Management & Telemetry API"
+    });
+
+    // 🔒 Add JWT Bearer definition to Swagger UI
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token in the text box below.\nExample: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    });
+
+    // Apply security requirement globally to Swagger operations
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+// Configure CORS for Frontend Client
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://127.0.0.1:3000",
+                "http://127.0.0.1:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-
-app.UseHttpsRedirection();
-
-var summaries = new[]
+// Enable Swagger and Swagger UI
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "SmartBus SL API v1");
+    c.RoutePrefix = "swagger";
 });
 
-app.Run();
+// Seed initial admin user if not present in database
+await DatabaseSeeder.SeedAdminAsync(app.Services);
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
 {
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    app.UseHttpsRedirection();
 }
+
+app.UseCors("AllowFrontend");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// =====================================================================
+// Admin Authentication Endpoints (/api/admin/auth/*)
+// =====================================================================
+
+app.MapPost("/api/admin/auth/login", async (
+    AdminLoginRequest request,
+    IApplicationDbContext db,
+    IJwtTokenGenerator tokenGenerator,
+    IConfiguration configuration) =>
+{
+    if (string.IsNullOrWhiteSpace(request.UsernameOrEmail) || string.IsNullOrWhiteSpace(request.Password))
+    {
+        return Results.BadRequest(new { message = "Username/Email and password are required." });
+    }
+
+    var input = request.UsernameOrEmail.Trim().ToLowerInvariant();
+
+    var admin = await db.Admins.FirstOrDefaultAsync(a => 
+        a.Username.ToLower() == input || a.Email.ToLower() == input);
+
+    if (admin is null)
+    {
+        return Results.Json(new { message = "Invalid credentials." }, statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    if (!admin.IsActive)
+    {
+        return Results.Json(new { message = "Account is inactive. Please contact system administrator." }, statusCode: StatusCodes.Status403Forbidden);
+    }
+
+    var passwordValid = BCrypt.Net.BCrypt.Verify(request.Password, admin.PasswordHash);
+    if (!passwordValid)
+    {
+        return Results.Json(new { message = "Invalid credentials." }, statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    // Update last login timestamp
+    admin.LastLoginAtUtc = DateTime.UtcNow;
+    await db.SaveChangesAsync();
+
+    var token = tokenGenerator.GenerateToken(admin);
+    var expiryMinutes = int.TryParse(configuration["Jwt:ExpiryMinutes"], out var exp) ? exp : 60;
+
+    var response = new AdminLoginResponse
+    {
+        Token = token,
+        TokenType = "Bearer",
+        ExpiresInMinutes = expiryMinutes,
+        Admin = new AdminProfileDto
+        {
+            Id = admin.Id,
+            Username = admin.Username,
+            Email = admin.Email,
+            FullName = admin.FullName,
+            Role = admin.Role,
+            LastLoginAtUtc = admin.LastLoginAtUtc
+        }
+    };
+
+    return Results.Ok(response);
+})
+.WithName("AdminLogin")
+.WithTags("Admin Auth");
+
+app.MapGet("/api/admin/auth/me", (ClaimsPrincipal user) =>
+{
+    var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
+    var username = user.FindFirstValue(ClaimTypes.Name);
+    var email = user.FindFirstValue(ClaimTypes.Email);
+    var role = user.FindFirstValue(ClaimTypes.Role);
+    var fullName = user.FindFirstValue(ClaimTypes.GivenName);
+
+    return Results.Ok(new
+    {
+        Id = id,
+        Username = username,
+        Email = email,
+        FullName = fullName,
+        Role = role,
+        IsAuthenticated = true
+    });
+})
+.RequireAuthorization("RequireAdminRole")
+.WithName("GetAdminProfile")
+.WithTags("Admin Auth");
+
+// =====================================================================
+// Admin Driver Management Endpoints (/api/admin/drivers/*)
+// =====================================================================
+app.MapAdminDriverEndpoints();
+
+// =====================================================================
+// Driver Authentication & Session Endpoints (/api/driver/auth/*)
+// =====================================================================
+app.MapDriverAuthEndpoints();
+
+// =====================================================================
+// Passenger / Customer Public Registration & Auth (/api/passenger/auth/*)
+// =====================================================================
+app.MapPassengerAuthEndpoints();
+
+// =====================================================================
+// System & Admin Health Status
+// =====================================================================
+
+app.MapGet("/api/admin/status", async (IApplicationDbContext db) =>
+{
+    var adminCount = await db.Admins.CountAsync();
+    var hasActiveAdmin = await db.Admins.AnyAsync(a => a.IsActive);
+
+    return Results.Ok(new
+    {
+        Status = "Healthy",
+        AdminTableReady = true,
+        AdminCount = adminCount,
+        HasActiveAdmin = hasActiveAdmin,
+        TimestampUtc = DateTime.UtcNow
+    });
+})
+.WithName("GetAdminStatus")
+.WithTags("Admin");
+
+app.MapGet("/", () => Results.Ok(new
+{
+    Service = "SmartBus SL Web API",
+    Version = "1.0.0",
+    Status = "Running",
+    Documentation = "/swagger"
+}))
+.WithName("GetSystemRoot")
+.WithTags("System");
+
+app.Run();
