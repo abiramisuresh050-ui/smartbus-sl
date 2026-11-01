@@ -182,6 +182,11 @@ app.MapGet("/api/admin/auth/me", (ClaimsPrincipal user) =>
 app.MapAdminDriverEndpoints();
 
 // =====================================================================
+// Admin Fleet / Bus Management Endpoints (/api/admin/buses/*)
+// =====================================================================
+app.MapAdminBusEndpoints();
+
+// =====================================================================
 // Driver Authentication & Session Endpoints (/api/driver/auth/*)
 // =====================================================================
 app.MapDriverAuthEndpoints();

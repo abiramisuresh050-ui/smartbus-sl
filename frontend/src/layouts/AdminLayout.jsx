@@ -30,10 +30,10 @@ export default function AdminLayout() {
   const navItems = [
     { name: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard },
     { name: 'Manage Drivers', to: '/admin/drivers', icon: UserCheck },
+    { name: 'Manage Buses', to: '/admin/buses', icon: Bus },
     { name: 'Live Fleet Tracking', to: '/admin/tracking', icon: MapPin },
     { name: 'Transit Routes', to: '/admin/routes', icon: Route },
     { name: 'Crowd Telemetry', to: '/admin/telemetry', icon: Users },
-    { name: 'Fleet Status', to: '/admin/fleet', icon: Bus },
   ];
 
   return (
