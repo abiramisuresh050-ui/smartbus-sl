@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import trackingService from '../../services/trackingService';
+import telemetryService from '../../services/telemetryService';
 import SimulationControlBar from '../../components/SimulationControlBar';
 import {
   MapPin,
@@ -10,6 +11,7 @@ import {
   Play,
   Square,
   RefreshCw,
+  RotateCcw,
   Search,
   Filter,
   Navigation,
@@ -401,6 +403,29 @@ export default function AdminTrackingPage() {
     loadBreadcrumbs(bus.busId);
   };
 
+  const handleResetOccupancy = async (e, busId, regNumber) => {
+    e.stopPropagation();
+    if (!window.confirm(`Reset passenger count to 0 for bus ${regNumber || busId}? This will record a terminal calibration event.`)) return;
+
+    try {
+      await telemetryService.resetBusOccupancy(busId);
+      setTelemetry((prev) =>
+        prev.map((b) =>
+          b.busId === busId
+            ? { ...b, currentOccupancy: 0, occupancyRate: 0, crowdLevel: 'Low' }
+            : b
+        )
+      );
+      setFeedback({
+        type: 'success',
+        message: `Bus ${regNumber || busId} occupancy reset to 0 (Low crowd).`,
+      });
+    } catch (err) {
+      console.error('Failed to reset bus occupancy:', err);
+      setFeedback({ type: 'error', message: 'Could not reset bus occupancy.' });
+    }
+  };
+
   // Filtered Telemetry List
   const filteredBuses = useMemo(() => {
     return telemetry.filter((b) => {
@@ -684,15 +709,36 @@ export default function AdminTrackingPage() {
 
                     {/* Driver & Occupancy Meter */}
                     <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                      <div className="flex items-center space-x-1 truncate max-w-[150px]">
+                      <div className="flex items-center space-x-1 truncate max-w-[130px]">
                         <User className="w-3 h-3 text-purple-400 shrink-0" />
                         <span className="truncate">{bus.assignedDriverName || 'No Driver'}</span>
                       </div>
 
-                      <div className="flex items-center space-x-1 font-mono">
-                        <Users className="w-3 h-3 text-teal-400 shrink-0" />
-                        <span>{bus.currentOccupancy}/{bus.capacity}</span>
-                        <span className="text-[10px] text-slate-500">({bus.crowdLevel})</span>
+                      <div className="flex items-center space-x-2 font-mono">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            bus.crowdLevel === 'Low'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : bus.crowdLevel === 'Moderate'
+                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                          }`}
+                        >
+                          {bus.crowdLevel}
+                        </span>
+
+                        <div className="flex items-center space-x-1">
+                          <Users className="w-3 h-3 text-teal-400 shrink-0" />
+                          <span>{bus.currentOccupancy}/{bus.capacity}</span>
+                        </div>
+
+                        <button
+                          onClick={(e) => handleResetOccupancy(e, bus.busId, bus.registrationNumber)}
+                          title="Reset occupancy to 0 (terminal calibration)"
+                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-amber-400 transition cursor-pointer"
+                        >
+                          <RotateCcw className="w-2.5 h-2.5" />
+                        </button>
                       </div>
                     </div>
                   </div>
