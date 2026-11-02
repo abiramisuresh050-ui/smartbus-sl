@@ -297,7 +297,7 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.HasOne(f => f.Stop)
                 .WithMany()
                 .HasForeignKey(f => f.StopId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         // 11. Tickets Table Configuration
@@ -365,27 +365,27 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.HasOne(t => t.OriginStop)
                 .WithMany()
                 .HasForeignKey(t => t.OriginStopId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(t => t.DestinationStop)
                 .WithMany()
                 .HasForeignKey(t => t.DestinationStopId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(t => t.ValidatedByDriver)
                 .WithMany()
                 .HasForeignKey(t => t.ValidatedByDriverId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(t => t.ValidatedOnBus)
                 .WithMany()
                 .HasForeignKey(t => t.ValidatedOnBusId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(t => t.ValidatedAtStop)
                 .WithMany()
                 .HasForeignKey(t => t.ValidatedAtStopId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         // 12. WalletTransactions Table Configuration
@@ -467,17 +467,17 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.HasOne(i => i.AffectedRoute)
                 .WithMany()
                 .HasForeignKey(i => i.AffectedRouteId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(i => i.AffectedBus)
                 .WithMany()
                 .HasForeignKey(i => i.AffectedBusId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(i => i.ReportedByDriver)
                 .WithMany()
                 .HasForeignKey(i => i.ReportedByDriverId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         // 13. Driver Attendance & Roster Configuration
@@ -522,12 +522,12 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.HasOne(a => a.AssignedBus)
                 .WithMany()
                 .HasForeignKey(a => a.AssignedBusId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(a => a.AssignedRoute)
                 .WithMany()
                 .HasForeignKey(a => a.AssignedRouteId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
         });
     }
 }

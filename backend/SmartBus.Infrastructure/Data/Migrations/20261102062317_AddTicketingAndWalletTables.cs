@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -50,13 +50,13 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.ValidatedOnBusId,
                         principalTable: "Buses",
                         principalColumn: "BusId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Tickets_Drivers_ValidatedByDriverId",
                         column: x => x.ValidatedByDriverId,
                         principalTable: "Drivers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Tickets_Passengers_PassengerId",
                         column: x => x.PassengerId,
@@ -74,19 +74,19 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.DestinationStopId,
                         principalTable: "Stops",
                         principalColumn: "StopId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Tickets_Stops_OriginStopId",
                         column: x => x.OriginStopId,
                         principalTable: "Stops",
                         principalColumn: "StopId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Tickets_Stops_ValidatedAtStopId",
                         column: x => x.ValidatedAtStopId,
                         principalTable: "Stops",
                         principalColumn: "StopId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(

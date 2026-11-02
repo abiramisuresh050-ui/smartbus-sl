@@ -30,13 +30,13 @@ public class TransitIncident
     [MaxLength(32)]
     public string Status { get; set; } = "Active"; // Active, Investigating, Resolved, Archived
 
-    [MaxLength(64)]
+    [MaxLength(50)]
     public string? AffectedRouteId { get; set; }
 
     [ForeignKey(nameof(AffectedRouteId))]
     public Route? AffectedRoute { get; set; }
 
-    [MaxLength(64)]
+    [MaxLength(50)]
     public string? AffectedBusId { get; set; }
 
     [ForeignKey(nameof(AffectedBusId))]

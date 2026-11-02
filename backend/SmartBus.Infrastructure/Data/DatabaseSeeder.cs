@@ -25,6 +25,20 @@ public static class DatabaseSeeder
             // Apply EF Core database migrations
             if (context.Database.IsRelational())
             {
+                logger.LogInformation("Verifying connection to SQL Server database...");
+                var canConnect = await context.Database.CanConnectAsync();
+                if (!canConnect)
+                {
+                    logger.LogError(
+                        "Cannot connect to SQL Server on localhost:1433.\n" +
+                        "Please start the SQL Server service:\n" +
+                        "   sudo systemctl start mssql-server\n" +
+                        "Or if using Docker:\n" +
+                        "   docker start sqlserver"
+                    );
+                    return;
+                }
+
                 logger.LogInformation("Checking and applying EF Core database migrations...");
                 await context.Database.MigrateAsync();
             }
