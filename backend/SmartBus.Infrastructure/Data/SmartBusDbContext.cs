@@ -19,6 +19,9 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
     public DbSet<OccupancyLog> OccupancyLogs => Set<OccupancyLog>();
     public DbSet<GpsLocation> GpsLocations => Set<GpsLocation>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
+    public DbSet<PassengerFavorite> PassengerFavorites => Set<PassengerFavorite>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -193,6 +196,9 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.Property(p => p.PasswordHash).HasMaxLength(256).IsRequired();
 
             entity.Property(p => p.IsActive).HasDefaultValue(true);
+            entity.Property(p => p.WalletBalance)
+                .HasPrecision(18, 2)
+                .HasDefaultValue(0.00m);
             entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(p => p.UpdatedAtUtc);
             entity.Property(p => p.LastLoginAtUtc);
@@ -257,6 +263,162 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
                 .WithMany()
                 .HasForeignKey(s => s.DriverId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // 10. PassengerFavorites Table Configuration
+        modelBuilder.Entity<PassengerFavorite>(entity =>
+        {
+            entity.ToTable("PassengerFavorites");
+            entity.HasKey(f => f.Id);
+
+            entity.Property(f => f.Type)
+                .HasMaxLength(20)
+                .HasDefaultValue("Route")
+                .IsRequired();
+
+            entity.Property(f => f.CustomLabel)
+                .HasMaxLength(100);
+
+            entity.Property(f => f.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(f => f.Passenger)
+                .WithMany()
+                .HasForeignKey(f => f.PassengerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(f => f.Route)
+                .WithMany()
+                .HasForeignKey(f => f.RouteId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(f => f.Stop)
+                .WithMany()
+                .HasForeignKey(f => f.StopId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 11. Tickets Table Configuration
+        modelBuilder.Entity<Ticket>(entity =>
+        {
+            entity.ToTable("Tickets");
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.TicketNumber)
+                .HasMaxLength(50)
+                .IsRequired();
+            entity.HasIndex(t => t.TicketNumber)
+                .IsUnique();
+
+            entity.Property(t => t.RouteId)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(t => t.OriginStopId)
+                .HasMaxLength(50);
+
+            entity.Property(t => t.DestinationStopId)
+                .HasMaxLength(50);
+
+            entity.Property(t => t.TicketType)
+                .HasMaxLength(30)
+                .HasDefaultValue("SingleRide")
+                .IsRequired();
+
+            entity.Property(t => t.FareAmount)
+                .HasPrecision(18, 2)
+                .IsRequired();
+
+            entity.Property(t => t.Status)
+                .HasMaxLength(20)
+                .HasDefaultValue("Active")
+                .IsRequired();
+
+            entity.Property(t => t.QrPayload)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(t => t.PurchasedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.Property(t => t.ExpiresAtUtc)
+                .IsRequired();
+
+            entity.Property(t => t.ValidatedOnBusId)
+                .HasMaxLength(50);
+
+            entity.Property(t => t.ValidatedAtStopId)
+                .HasMaxLength(50);
+
+            entity.HasOne(t => t.Passenger)
+                .WithMany(p => p.Tickets)
+                .HasForeignKey(t => t.PassengerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(t => t.Route)
+                .WithMany()
+                .HasForeignKey(t => t.RouteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(t => t.OriginStop)
+                .WithMany()
+                .HasForeignKey(t => t.OriginStopId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(t => t.DestinationStop)
+                .WithMany()
+                .HasForeignKey(t => t.DestinationStopId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(t => t.ValidatedByDriver)
+                .WithMany()
+                .HasForeignKey(t => t.ValidatedByDriverId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(t => t.ValidatedOnBus)
+                .WithMany()
+                .HasForeignKey(t => t.ValidatedOnBusId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(t => t.ValidatedAtStop)
+                .WithMany()
+                .HasForeignKey(t => t.ValidatedAtStopId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // 12. WalletTransactions Table Configuration
+        modelBuilder.Entity<WalletTransaction>(entity =>
+        {
+            entity.ToTable("WalletTransactions");
+            entity.HasKey(w => w.Id);
+
+            entity.Property(w => w.Amount)
+                .HasPrecision(18, 2)
+                .IsRequired();
+
+            entity.Property(w => w.BalanceAfter)
+                .HasPrecision(18, 2)
+                .IsRequired();
+
+            entity.Property(w => w.Type)
+                .HasMaxLength(30)
+                .HasDefaultValue("TopUp")
+                .IsRequired();
+
+            entity.Property(w => w.Description)
+                .HasMaxLength(250)
+                .IsRequired();
+
+            entity.Property(w => w.ReferenceNumber)
+                .HasMaxLength(100);
+
+            entity.Property(w => w.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(w => w.Passenger)
+                .WithMany(p => p.WalletTransactions)
+                .HasForeignKey(w => w.PassengerId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -202,6 +202,11 @@ app.MapAdminScheduleEndpoints();
 app.MapAdminTrackingEndpoints();
 
 // =====================================================================
+// Admin Fleet Analytics & Crowding Insights (/api/admin/analytics/*)
+// =====================================================================
+app.MapAdminAnalyticsEndpoints();
+
+// =====================================================================
 // Driver Authentication & Session Endpoints (/api/driver/auth/*)
 // =====================================================================
 app.MapDriverAuthEndpoints();
@@ -215,6 +220,21 @@ app.MapDriverTripEndpoints();
 // Passenger / Customer Public Registration & Auth (/api/passenger/auth/*)
 // =====================================================================
 app.MapPassengerAuthEndpoints();
+
+// =====================================================================
+// Passenger Transit Live Route Finder & Telemetry (/api/passenger/transit/*)
+// =====================================================================
+app.MapPassengerTransitEndpoints();
+
+// =====================================================================
+// Passenger Digital QR Ticketing & Wallet (/api/passenger/tickets/*, /wallet/*)
+// =====================================================================
+app.MapPassengerTicketEndpoints();
+
+// =====================================================================
+// Driver / Conductor Contactless QR Validator (/api/driver/validator/*)
+// =====================================================================
+app.MapDriverValidatorEndpoints();
 
 // =====================================================================
 // System & Admin Health Status

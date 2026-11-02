@@ -15,6 +15,8 @@ import {
   Activity,
   KeyRound,
   Compass,
+  QrCode,
+  Scan,
 } from 'lucide-react';
 
 export default function DriverLayout() {
@@ -29,6 +31,7 @@ export default function DriverLayout() {
 
   const navItems = [
     { name: 'Shift Cockpit', to: '/driver/dashboard', icon: Gauge },
+    { name: 'QR Validator Scanner', to: '/driver/validate', icon: QrCode },
   ];
 
   return (

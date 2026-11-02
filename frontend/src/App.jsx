@@ -16,12 +16,15 @@ import AdminBusesPage from './pages/admin/AdminBusesPage';
 import AdminRoutesPage from './pages/admin/AdminRoutesPage';
 import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
 import AdminTrackingPage from './pages/admin/AdminTrackingPage';
+import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
 import DriverLoginPage from './pages/driver/DriverLoginPage';
 import DriverDashboardPage from './pages/driver/DriverDashboardPage';
+import DriverValidatorPage from './pages/driver/DriverValidatorPage';
 import PassengerHomePage from './pages/PassengerHomePage';
 import PassengerRegisterPage from './pages/passenger/PassengerRegisterPage';
 import PassengerLoginPage from './pages/passenger/PassengerLoginPage';
 import PassengerDashboardPage from './pages/passenger/PassengerDashboardPage';
+import PassengerTicketsPage from './pages/passenger/PassengerTicketsPage';
 
 export default function App() {
   return (
@@ -45,6 +48,7 @@ export default function App() {
                 <Route element={<PassengerLayout />}>
                   <Route index element={<Navigate to="/passenger/dashboard" replace />} />
                   <Route path="dashboard" element={<PassengerDashboardPage />} />
+                  <Route path="tickets" element={<PassengerTicketsPage />} />
                 </Route>
               </Route>
 
@@ -62,6 +66,7 @@ export default function App() {
                   <Route path="tracking" element={<AdminTrackingPage />} />
                   <Route path="routes" element={<AdminRoutesPage />} />
                   <Route path="schedules" element={<AdminSchedulesPage />} />
+                  <Route path="analytics" element={<AdminAnalyticsPage />} />
                   <Route path="telemetry" element={<AdminDashboardPage />} />
                 </Route>
               </Route>
@@ -74,6 +79,7 @@ export default function App() {
                 <Route element={<DriverLayout />}>
                   <Route index element={<Navigate to="/driver/dashboard" replace />} />
                   <Route path="dashboard" element={<DriverDashboardPage />} />
+                  <Route path="validate" element={<DriverValidatorPage />} />
                 </Route>
               </Route>
 
