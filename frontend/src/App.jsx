@@ -12,6 +12,7 @@ import PassengerLayout from './layouts/PassengerLayout';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminDriversPage from './pages/admin/AdminDriversPage';
+import AdminPassengersPage from './pages/admin/AdminPassengersPage';
 import AdminBusesPage from './pages/admin/AdminBusesPage';
 import AdminRoutesPage from './pages/admin/AdminRoutesPage';
 import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
@@ -66,6 +67,7 @@ export default function App() {
                   <Route index element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="dashboard" element={<AdminDashboardPage />} />
                   <Route path="drivers" element={<AdminDriversPage />} />
+                  <Route path="passengers" element={<AdminPassengersPage />} />
                   <Route path="buses" element={<AdminBusesPage />} />
                   <Route path="fleet" element={<AdminBusesPage />} />
                   <Route path="tracking" element={<AdminTrackingPage />} />
