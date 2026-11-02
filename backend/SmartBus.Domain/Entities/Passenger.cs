@@ -19,10 +19,18 @@ public class Passenger
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>
+    /// Digital wallet balance in LKR for contactless tap-to-pay and ticket purchases.
+    /// </summary>
+    public decimal WalletBalance { get; set; } = 0.00m;
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedAtUtc { get; set; }
 
     public DateTime? LastLoginAtUtc { get; set; }
+
+    public ICollection<Ticket> Tickets { get; set; } = new List<Ticket>();
+    public ICollection<WalletTransaction> WalletTransactions { get; set; } = new List<WalletTransaction>();
 }
 

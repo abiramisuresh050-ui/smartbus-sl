@@ -16,6 +16,8 @@ import {
   Compass,
   Phone,
   HelpCircle,
+  QrCode,
+  Ticket,
 } from 'lucide-react';
 
 export default function PassengerLayout() {
@@ -30,6 +32,7 @@ export default function PassengerLayout() {
 
   const navItems = [
     { name: 'Commuter Dashboard', to: '/passenger/dashboard', icon: LayoutDashboard },
+    { name: 'Digital Passes & Tickets', to: '/passenger/tickets', icon: QrCode },
     { name: 'Public Transit Portal', to: '/', icon: Bus },
   ];
 
