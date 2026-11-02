@@ -12,5 +12,6 @@ public class Route
 
     public ICollection<Stop> Stops { get; set; } = new List<Stop>();
     public ICollection<Bus> Buses { get; set; } = new List<Bus>();
+    public ICollection<Schedule> Schedules { get; set; } = new List<Schedule>();
 }
 

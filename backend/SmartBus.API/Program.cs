@@ -187,9 +187,29 @@ app.MapAdminDriverEndpoints();
 app.MapAdminBusEndpoints();
 
 // =====================================================================
+// Admin Route & Stop Management Endpoints (/api/admin/routes/*)
+// =====================================================================
+app.MapAdminRouteEndpoints();
+
+// =====================================================================
+// Admin Schedule & Timetable Management Endpoints (/api/admin/schedules/*)
+// =====================================================================
+app.MapAdminScheduleEndpoints();
+
+// =====================================================================
+// Admin Live Fleet Tracking Endpoints (/api/admin/tracking/*)
+// =====================================================================
+app.MapAdminTrackingEndpoints();
+
+// =====================================================================
 // Driver Authentication & Session Endpoints (/api/driver/auth/*)
 // =====================================================================
 app.MapDriverAuthEndpoints();
+
+// =====================================================================
+// Driver Shift & Live Trip Execution Endpoints (/api/driver/trips/*)
+// =====================================================================
+app.MapDriverTripEndpoints();
 
 // =====================================================================
 // Passenger / Customer Public Registration & Auth (/api/passenger/auth/*)

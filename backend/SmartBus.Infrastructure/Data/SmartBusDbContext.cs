@@ -18,6 +18,7 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
     public DbSet<Bus> Buses => Set<Bus>();
     public DbSet<OccupancyLog> OccupancyLogs => Set<OccupancyLog>();
     public DbSet<GpsLocation> GpsLocations => Set<GpsLocation>();
+    public DbSet<Schedule> Schedules => Set<Schedule>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -195,6 +196,67 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(p => p.UpdatedAtUtc);
             entity.Property(p => p.LastLoginAtUtc);
+        });
+
+        // 9. Schedules Table Configuration
+        modelBuilder.Entity<Schedule>(entity =>
+        {
+            entity.ToTable("Schedules");
+            entity.HasKey(s => s.Id);
+
+            entity.Property(s => s.RouteId)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(s => s.BusId)
+                .HasMaxLength(50);
+
+            entity.Property(s => s.Direction)
+                .HasMaxLength(20)
+                .HasDefaultValue("Outbound")
+                .IsRequired();
+
+            entity.Property(s => s.DaysOfWeek)
+                .HasMaxLength(100)
+                .HasDefaultValue("Daily")
+                .IsRequired();
+
+            entity.Property(s => s.TripType)
+                .HasMaxLength(30)
+                .HasDefaultValue("Regular")
+                .IsRequired();
+
+            entity.Property(s => s.Status)
+                .HasMaxLength(20)
+                .HasDefaultValue("Scheduled")
+                .IsRequired();
+
+            entity.Property(s => s.IsActive)
+                .HasDefaultValue(true);
+
+            entity.Property(s => s.CurrentStopSequence)
+                .HasDefaultValue(1);
+
+            entity.Property(s => s.ActualStartTimeUtc);
+            entity.Property(s => s.ActualEndTimeUtc);
+
+            entity.Property(s => s.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(s => s.Route)
+                .WithMany(r => r.Schedules)
+                .HasForeignKey(s => s.RouteId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Bus)
+                .WithMany()
+                .HasForeignKey(s => s.BusId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(s => s.Driver)
+                .WithMany()
+                .HasForeignKey(s => s.DriverId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

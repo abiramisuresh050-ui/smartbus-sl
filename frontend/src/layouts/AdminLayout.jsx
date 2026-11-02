@@ -15,6 +15,7 @@ import {
   Bell,
   Shield,
   UserCheck,
+  Calendar,
 } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -33,6 +34,7 @@ export default function AdminLayout() {
     { name: 'Manage Buses', to: '/admin/buses', icon: Bus },
     { name: 'Live Fleet Tracking', to: '/admin/tracking', icon: MapPin },
     { name: 'Transit Routes', to: '/admin/routes', icon: Route },
+    { name: 'Schedules & Trips', to: '/admin/schedules', icon: Calendar },
     { name: 'Crowd Telemetry', to: '/admin/telemetry', icon: Users },
   ];
 

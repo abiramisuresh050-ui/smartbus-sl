@@ -13,6 +13,7 @@ public interface IApplicationDbContext
     DbSet<Bus> Buses { get; }
     DbSet<OccupancyLog> OccupancyLogs { get; }
     DbSet<GpsLocation> GpsLocations { get; }
+    DbSet<Schedule> Schedules { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
