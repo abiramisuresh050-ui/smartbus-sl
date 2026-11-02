@@ -3,6 +3,7 @@ import { useDriverAuth } from '../../contexts/DriverAuthContext';
 import driverTripService from '../../services/driverTripService';
 import incidentService from '../../services/incidentService';
 import { rosterService } from '../../services/rosterService';
+import telemetryService from '../../services/telemetryService';
 import {
   Bus,
   MapPin,
@@ -12,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
+  RotateCcw,
   KeyRound,
   X,
   Check,
@@ -272,6 +274,31 @@ export default function DriverDashboardPage() {
     } catch (err) {
       console.error('Failed to update passenger count:', err);
       setFeedback({ type: 'error', message: 'Could not record passenger count.' });
+    }
+  };
+
+  const handleTerminalResetOccupancy = async () => {
+    if (!activeTrip || !activeTrip.busId) return;
+    if (!window.confirm(`Reset passenger count to 0 for bus ${activeTrip.busRegistrationNumber || activeTrip.busId} at terminal turnaround?`)) return;
+
+    setActionLoading(true);
+    try {
+      await telemetryService.resetBusOccupancy(activeTrip.busId);
+      setActiveTrip((prev) => ({
+        ...prev,
+        currentOccupancy: 0,
+        occupancyRate: 0,
+        crowdLevel: 'Low',
+      }));
+      setFeedback({
+        type: 'success',
+        message: 'Onboard occupancy reset to 0 for terminal turnaround calibration.',
+      });
+    } catch (err) {
+      console.error('Failed to reset bus occupancy:', err);
+      setFeedback({ type: 'error', message: 'Could not reset bus occupancy.' });
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -811,6 +838,17 @@ export default function DriverDashboardPage() {
                     <div className="text-lg font-extrabold text-slate-300">-{activeTrip.totalAlighted}</div>
                   </div>
                 </div>
+
+                {/* Terminal Turnaround Reset Button */}
+                <button
+                  onClick={handleTerminalResetOccupancy}
+                  disabled={actionLoading || activeTrip.currentOccupancy === 0}
+                  className="w-full mt-3 py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-amber-300 hover:text-white transition flex items-center justify-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title="Zero out camera counter when arriving at the route terminal"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Terminal Turnaround Reset (Zero Pax)</span>
+                </button>
               </div>
             </div>
           </div>

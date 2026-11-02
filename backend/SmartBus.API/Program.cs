@@ -288,6 +288,11 @@ app.MapPassengerTicketEndpoints();
 app.MapDriverValidatorEndpoints();
 
 // =====================================================================
+// Edge IoT Bus Telemetry & Crowd Occupancy Ingestion (/api/buses/*)
+// =====================================================================
+app.MapBusTelemetryEndpoints();
+
+// =====================================================================
 // System & Admin Health Status
 // =====================================================================
 
