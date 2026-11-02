@@ -41,6 +41,11 @@ public static class PassengerTransitEndpoints
             .WithName("PassengerGetStationArrivals")
             .WithSummary("Retrieve live arrivals board and countdown ETAs for upcoming buses at a specific station");
 
+        // Public commuter service disruption alerts & notices
+        group.MapGet("/alerts", GetPublicTransitAlerts)
+            .WithName("GetPublicTransitAlerts")
+            .WithSummary("Retrieve active public transit disruption alerts and road notices");
+
         // Passenger saved favorite corridors and stations
         group.MapGet("/favorites", GetPassengerFavorites)
             .RequireAuthorization("RequirePassengerRole")
@@ -185,12 +190,115 @@ public static class PassengerTransitEndpoints
 
         if (candidatePairs.Count == 0)
         {
+            // Multi-Leg Transfer Search: Connect routeA (origin stop) with routeB (destination stop) via common transfer hub
+            var allRoutes = await db.Routes
+                .AsNoTracking()
+                .Include(r => r.Stops)
+                .ToListAsync();
+
+            var transferOptions = new List<JourneyOptionDto>();
+
+            foreach (var orig in originStops)
+            {
+                var routeA = allRoutes.FirstOrDefault(r => r.RouteId == orig.RouteId);
+                if (routeA == null) continue;
+
+                foreach (var dest in destStops)
+                {
+                    if (orig.RouteId == dest.RouteId) continue;
+
+                    var routeB = allRoutes.FirstOrDefault(r => r.RouteId == dest.RouteId);
+                    if (routeB == null) continue;
+
+                    var stopsAAfterOrig = routeA.Stops
+                        .Where(s => s.SequenceOrder > orig.SequenceOrder)
+                        .OrderBy(s => s.SequenceOrder)
+                        .ToList();
+
+                    var stopsBBeforeDest = routeB.Stops
+                        .Where(s => s.SequenceOrder < dest.SequenceOrder)
+                        .OrderBy(s => s.SequenceOrder)
+                        .ToList();
+
+                    foreach (var stopA in stopsAAfterOrig)
+                    {
+                        var matchingStopB = stopsBBeforeDest.FirstOrDefault(sB =>
+                            sB.Name.Equals(stopA.Name, StringComparison.OrdinalIgnoreCase) ||
+                            (Math.Abs(sB.Latitude - stopA.Latitude) < 0.008m && Math.Abs(sB.Longitude - stopA.Longitude) < 0.008m));
+
+                        if (matchingStopB != null)
+                        {
+                            var leg1Span = stopA.SequenceOrder - orig.SequenceOrder;
+                            var leg1Dist = Math.Max(1.5m, Math.Round(routeA.TotalDistanceKm * ((decimal)leg1Span / Math.Max(1, routeA.Stops.Count - 1)), 2));
+                            var leg1Dur = Math.Max(5, (int)Math.Round(routeA.EstimatedDurationMin * ((double)leg1Span / Math.Max(1, routeA.Stops.Count - 1))));
+                            var leg1Fare = PassengerTransitHelpers.CalculateEstimatedFareLkr(leg1Dist);
+
+                            var leg2Span = dest.SequenceOrder - matchingStopB.SequenceOrder;
+                            var leg2Dist = Math.Max(1.5m, Math.Round(routeB.TotalDistanceKm * ((decimal)leg2Span / Math.Max(1, routeB.Stops.Count - 1)), 2));
+                            var leg2Dur = Math.Max(5, (int)Math.Round(routeB.EstimatedDurationMin * ((double)leg2Span / Math.Max(1, routeB.Stops.Count - 1))));
+                            var leg2Fare = PassengerTransitHelpers.CalculateEstimatedFareLkr(leg2Dist);
+
+                            var totalDist = leg1Dist + leg2Dist;
+                            var transferWait = 8;
+                            var totalDur = leg1Dur + transferWait + leg2Dur;
+                            var totalFare = leg1Fare + leg2Fare;
+
+                            transferOptions.Add(new JourneyOptionDto
+                            {
+                                RouteId = $"{routeA.RouteId}+{routeB.RouteId}",
+                                RouteNumber = $"{routeA.RouteNumber} ➔ {routeB.RouteNumber}",
+                                RouteName = $"{routeA.Origin} ➔ Transfer at {stopA.Name} ➔ {routeB.Destination}",
+                                OriginStop = new JourneyStopItemDto { StopId = orig.StopId, Name = orig.Name, SequenceOrder = orig.SequenceOrder, Latitude = orig.Latitude, Longitude = orig.Longitude },
+                                DestinationStop = new JourneyStopItemDto { StopId = dest.StopId, Name = dest.Name, SequenceOrder = dest.SequenceOrder, Latitude = dest.Latitude, Longitude = dest.Longitude },
+                                StopsCount = leg1Span + leg2Span,
+                                EstimatedDistanceKm = totalDist,
+                                EstimatedDurationMin = totalDur,
+                                EstimatedFareLkr = totalFare,
+                                IsTransferTrip = true,
+                                TransferStationName = stopA.Name,
+                                TransferWaitMinutes = transferWait,
+                                Legs = new List<JourneyLegDto>
+                                {
+                                    new()
+                                    {
+                                        LegNumber = 1,
+                                        RouteId = routeA.RouteId,
+                                        RouteNumber = routeA.RouteNumber,
+                                        RouteName = $"{routeA.Origin} → {routeA.Destination}",
+                                        BoardingStop = new JourneyStopItemDto { StopId = orig.StopId, Name = orig.Name, SequenceOrder = orig.SequenceOrder, Latitude = orig.Latitude, Longitude = orig.Longitude },
+                                        AlightingStop = new JourneyStopItemDto { StopId = stopA.StopId, Name = stopA.Name, SequenceOrder = stopA.SequenceOrder, Latitude = stopA.Latitude, Longitude = stopA.Longitude },
+                                        StopsCount = leg1Span,
+                                        DistanceKm = leg1Dist,
+                                        DurationMin = leg1Dur,
+                                        FareLkr = leg1Fare
+                                    },
+                                    new()
+                                    {
+                                        LegNumber = 2,
+                                        RouteId = routeB.RouteId,
+                                        RouteNumber = routeB.RouteNumber,
+                                        RouteName = $"{routeB.Origin} → {routeB.Destination}",
+                                        BoardingStop = new JourneyStopItemDto { StopId = matchingStopB.StopId, Name = matchingStopB.Name, SequenceOrder = matchingStopB.SequenceOrder, Latitude = matchingStopB.Latitude, Longitude = matchingStopB.Longitude },
+                                        AlightingStop = new JourneyStopItemDto { StopId = dest.StopId, Name = dest.Name, SequenceOrder = dest.SequenceOrder, Latitude = dest.Latitude, Longitude = dest.Longitude },
+                                        StopsCount = leg2Span,
+                                        DistanceKm = leg2Dist,
+                                        DurationMin = leg2Dur,
+                                        FareLkr = leg2Fare
+                                    }
+                                }
+                            });
+                            break;
+                        }
+                    }
+                }
+            }
+
             return Results.Ok(new JourneyPlanResponseDto
             {
                 OriginQuery = originStopId ?? originQuery ?? string.Empty,
                 DestinationQuery = destinationStopId ?? destinationQuery ?? string.Empty,
-                FoundRoutesCount = 0,
-                Options = new List<JourneyOptionDto>()
+                FoundRoutesCount = transferOptions.Count,
+                Options = transferOptions
             });
         }
 
@@ -368,6 +476,38 @@ public static class PassengerTransitEndpoints
                 EstimatedDistanceKm = segmentDistanceKm,
                 EstimatedDurationMin = segmentDurationMin,
                 EstimatedFareLkr = estimatedFare,
+                IsTransferTrip = false,
+                Legs = new List<JourneyLegDto>
+                {
+                    new()
+                    {
+                        LegNumber = 1,
+                        RouteId = route.RouteId,
+                        RouteNumber = route.RouteNumber,
+                        RouteName = $"{route.Origin} → {route.Destination}",
+                        BoardingStop = new JourneyStopItemDto
+                        {
+                            StopId = pair.Origin.StopId,
+                            Name = pair.Origin.Name,
+                            SequenceOrder = pair.Origin.SequenceOrder,
+                            Latitude = pair.Origin.Latitude,
+                            Longitude = pair.Origin.Longitude
+                        },
+                        AlightingStop = new JourneyStopItemDto
+                        {
+                            StopId = pair.Destination.StopId,
+                            Name = pair.Destination.Name,
+                            SequenceOrder = pair.Destination.SequenceOrder,
+                            Latitude = pair.Destination.Latitude,
+                            Longitude = pair.Destination.Longitude
+                        },
+                        StopsCount = stopsSpan + 1,
+                        DistanceKm = segmentDistanceKm,
+                        DurationMin = segmentDurationMin,
+                        FareLkr = estimatedFare,
+                        ActiveBuses = activeBusDtos
+                    }
+                },
                 ActiveBuses = activeBusDtos.OrderBy(b => b.EtaToOriginMin ?? int.MaxValue).ToList(),
                 NextScheduledRuns = routeScheduledRuns
             });
@@ -911,6 +1051,41 @@ public static class PassengerTransitEndpoints
         await db.SaveChangesAsync();
 
         return Results.NoContent();
+    }
+
+    public static async Task<IResult> GetPublicTransitAlerts(
+        IApplicationDbContext db,
+        [FromQuery] string? routeId = null)
+    {
+        var query = db.Incidents
+            .AsNoTracking()
+            .Include(i => i.AffectedRoute)
+            .Where(i => i.IsPublicBroadcast && i.Status == "Active");
+
+        if (!string.IsNullOrWhiteSpace(routeId))
+        {
+            query = query.Where(i => i.AffectedRouteId == routeId.Trim());
+        }
+
+        var alerts = await query
+            .OrderByDescending(i => i.ReportedAtUtc)
+            .Take(20)
+            .Select(i => new SmartBus.Application.Features.Incidents.DTOs.PublicTransitAlertDto
+            {
+                AlertId = i.IncidentId,
+                Headline = i.BroadcastHeadline ?? i.Title,
+                Description = i.Description,
+                IncidentType = i.IncidentType,
+                Severity = i.Severity,
+                AffectedRouteId = i.AffectedRouteId,
+                AffectedRouteNumber = i.AffectedRoute != null ? i.AffectedRoute.RouteNumber : null,
+                AffectedRouteName = i.AffectedRoute != null ? $"{i.AffectedRoute.Origin} → {i.AffectedRoute.Destination}" : null,
+                ExpectedDelayMinutes = i.ExpectedDelayMinutes,
+                ReportedAtUtc = i.ReportedAtUtc
+            })
+            .ToListAsync();
+
+        return Results.Ok(alerts);
     }
 
     private static int? GetPassengerId(ClaimsPrincipal user)

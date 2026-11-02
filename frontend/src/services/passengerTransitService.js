@@ -88,6 +88,15 @@ const passengerTransitService = {
     const res = await api.delete(`/passenger/transit/favorites/${id}`);
     return res.data;
   },
+
+  /**
+   * Retrieve active public transit service alerts and road notices
+   */
+  getPublicAlerts: async (routeId = null) => {
+    const params = routeId ? { routeId } : {};
+    const res = await api.get('/passenger/transit/alerts', { params });
+    return res.data;
+  },
 };
 
 export default passengerTransitService;

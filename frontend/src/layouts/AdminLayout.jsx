@@ -16,7 +16,9 @@ import {
   Shield,
   UserCheck,
   Calendar,
+  CalendarCheck,
   BarChart3,
+  AlertTriangle,
 } from 'lucide-react';
 
 export default function AdminLayout() {
@@ -36,7 +38,9 @@ export default function AdminLayout() {
     { name: 'Live Fleet Tracking', to: '/admin/tracking', icon: MapPin },
     { name: 'Transit Routes', to: '/admin/routes', icon: Route },
     { name: 'Schedules & Trips', to: '/admin/schedules', icon: Calendar },
+    { name: 'Driver Roster', to: '/admin/roster', icon: CalendarCheck },
     { name: 'Fleet Analytics', to: '/admin/analytics', icon: BarChart3 },
+    { name: 'Incident Dispatch', to: '/admin/incidents', icon: AlertTriangle },
     { name: 'Crowd Telemetry', to: '/admin/telemetry', icon: Users },
   ];
 

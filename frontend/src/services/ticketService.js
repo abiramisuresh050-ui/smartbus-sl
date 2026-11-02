@@ -71,6 +71,22 @@ const ticketService = {
     return res.data;
   },
 
+  /**
+   * Get commuter's full ride history and aggregate distance/spend statistics
+   */
+  getTripHistory: async () => {
+    const res = await api.get('/passenger/tickets/history');
+    return res.data;
+  },
+
+  /**
+   * Get official verifiable tax receipt for a specific completed ride
+   */
+  getTaxReceipt: async (ticketId) => {
+    const res = await api.get(`/passenger/tickets/${ticketId}/receipt`);
+    return res.data;
+  },
+
   // ---------------------------------------------------------------------------
   // DRIVER / CONDUCTOR CONTACTLESS VALIDATOR
   // ---------------------------------------------------------------------------

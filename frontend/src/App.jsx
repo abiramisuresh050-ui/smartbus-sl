@@ -17,6 +17,8 @@ import AdminRoutesPage from './pages/admin/AdminRoutesPage';
 import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
 import AdminTrackingPage from './pages/admin/AdminTrackingPage';
 import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
+import AdminIncidentsPage from './pages/admin/AdminIncidentsPage';
+import AdminRosterPage from './pages/admin/AdminRosterPage';
 import DriverLoginPage from './pages/driver/DriverLoginPage';
 import DriverDashboardPage from './pages/driver/DriverDashboardPage';
 import DriverValidatorPage from './pages/driver/DriverValidatorPage';
@@ -66,7 +68,9 @@ export default function App() {
                   <Route path="tracking" element={<AdminTrackingPage />} />
                   <Route path="routes" element={<AdminRoutesPage />} />
                   <Route path="schedules" element={<AdminSchedulesPage />} />
+                  <Route path="roster" element={<AdminRosterPage />} />
                   <Route path="analytics" element={<AdminAnalyticsPage />} />
+                  <Route path="incidents" element={<AdminIncidentsPage />} />
                   <Route path="telemetry" element={<AdminDashboardPage />} />
                 </Route>
               </Route>
