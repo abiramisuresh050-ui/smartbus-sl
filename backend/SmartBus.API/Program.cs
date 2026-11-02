@@ -193,6 +193,11 @@ app.MapAdminProfileEndpoints();
 app.MapAdminDriverEndpoints();
 
 // =====================================================================
+// Admin Passenger & Commuter Management Endpoints (/api/admin/passengers/*)
+// =====================================================================
+app.MapAdminPassengerEndpoints();
+
+// =====================================================================
 // Admin Fleet / Bus Management Endpoints (/api/admin/buses/*)
 // =====================================================================
 app.MapAdminBusEndpoints();
