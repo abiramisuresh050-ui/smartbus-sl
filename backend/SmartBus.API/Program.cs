@@ -2,8 +2,10 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using SmartBus.API.Endpoints;
+using SmartBus.API.Services;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.AdminAuth.DTOs;
+using SmartBus.Application.Features.Simulation;
 using SmartBus.Infrastructure;
 using SmartBus.Infrastructure.Data;
 
@@ -65,6 +67,10 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
+
+// Fleet Live Simulation Engine & Background Runner
+builder.Services.AddSingleton<IFleetSimulationService, FleetSimulationService>();
+builder.Services.AddHostedService<FleetSimulationHostedService>();
 
 var app = builder.Build();
 
@@ -207,9 +213,19 @@ app.MapAdminScheduleEndpoints();
 app.MapAdminTrackingEndpoints();
 
 // =====================================================================
+// Admin Live Multi-Bus Simulation Engine (/api/admin/simulation/*)
+// =====================================================================
+app.MapAdminSimulationEndpoints();
+
+// =====================================================================
 // Admin Fleet Analytics & Crowding Insights (/api/admin/analytics/*)
 // =====================================================================
 app.MapAdminAnalyticsEndpoints();
+
+// =====================================================================
+// Admin Incident & Emergency Dispatch (/api/admin/incidents/*)
+// =====================================================================
+app.MapAdminIncidentEndpoints();
 
 // =====================================================================
 // Driver Authentication & Session Endpoints (/api/driver/auth/*)
@@ -225,6 +241,21 @@ app.MapDriverProfileEndpoints();
 // Driver Shift & Live Trip Execution Endpoints (/api/driver/trips/*)
 // =====================================================================
 app.MapDriverTripEndpoints();
+
+// =====================================================================
+// Driver Incident & Emergency SOS Endpoints (/api/driver/incidents/*)
+// =====================================================================
+app.MapDriverIncidentEndpoints();
+
+// =====================================================================
+// Admin Shift Attendance & Daily Roster Management (/api/admin/roster/*)
+// =====================================================================
+app.MapAdminRosterEndpoints();
+
+// =====================================================================
+// Driver Shift Attendance & Cockpit Check-In (/api/driver/attendance/*)
+// =====================================================================
+app.MapDriverAttendanceEndpoints();
 
 // =====================================================================
 // Passenger / Customer Public Registration & Auth (/api/passenger/auth/*)

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useDriverAuth } from '../../contexts/DriverAuthContext';
 import driverTripService from '../../services/driverTripService';
+import incidentService from '../../services/incidentService';
+import { rosterService } from '../../services/rosterService';
 import {
   Bus,
   MapPin,
@@ -23,6 +25,8 @@ import {
   Milestone,
   Flag,
   Zap,
+  ShieldAlert,
+  CalendarCheck,
 } from 'lucide-react';
 
 export default function DriverDashboardPage() {
@@ -33,6 +37,11 @@ export default function DriverDashboardPage() {
   const [schedules, setSchedules] = useState([]);
   const [feedback, setFeedback] = useState({ type: null, message: null });
 
+  // Shift Attendance State
+  const [todayShift, setTodayShift] = useState(null);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [dutyTimer, setDutyTimer] = useState(null);
+
   // Password Modal State
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
@@ -42,6 +51,42 @@ export default function DriverDashboardPage() {
   });
   const [passwordError, setPasswordError] = useState('');
   const [passwordSubmitting, setPasswordSubmitting] = useState(false);
+
+  // Emergency SOS State
+  const [isSosConfirmOpen, setIsSosConfirmOpen] = useState(false);
+  const [sosSending, setSosSending] = useState(false);
+
+  const handleTriggerSos = async () => {
+    setSosSending(true);
+    try {
+      let coords = {};
+      if (navigator.geolocation) {
+        try {
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 4000 });
+          });
+          coords = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+          };
+        } catch (e) {
+          console.warn('Geolocation unavailable for SOS:', e);
+        }
+      }
+
+      await incidentService.triggerSos(coords);
+      setFeedback({
+        type: 'error',
+        message: '🚨 EMERGENCY SOS DISTRESS SIGNAL BROADCAST TO FLEET DISPATCH!',
+      });
+      setIsSosConfirmOpen(false);
+    } catch (err) {
+      console.error('Failed to trigger SOS:', err);
+      setFeedback({ type: 'error', message: 'Failed to transmit SOS distress signal.' });
+    } finally {
+      setSosSending(false);
+    }
+  };
 
   // Auto-open modal on first shift if temporary password is active
   useEffect(() => {
@@ -68,9 +113,10 @@ export default function DriverDashboardPage() {
   const fetchTripData = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const [currentRes, schedulesRes] = await Promise.all([
+      const [currentRes, schedulesRes, shiftRes] = await Promise.all([
         driverTripService.getCurrentTrip(),
         driverTripService.getSchedules(),
+        rosterService.getDriverTodayShift().catch(() => null),
       ]);
 
       if (currentRes.hasActiveTrip && currentRes.trip) {
@@ -79,6 +125,9 @@ export default function DriverDashboardPage() {
         setActiveTrip(null);
       }
       setSchedules(schedulesRes || []);
+      if (shiftRes) {
+        setTodayShift(shiftRes);
+      }
     } catch (err) {
       console.error('Failed to load driver trip data:', err);
       if (!isBackground) {
@@ -104,6 +153,64 @@ export default function DriverDashboardPage() {
     }, 8000);
     return () => clearInterval(interval);
   }, [activeTrip]);
+
+  // Periodic duty duration timer
+  useEffect(() => {
+    if (!todayShift?.clockInAtUtc || todayShift.status !== 'ClockedIn') {
+      setDutyTimer(null);
+      return;
+    }
+    const updateDuty = () => {
+      const clockIn = new Date(todayShift.clockInAtUtc).getTime();
+      const now = Date.now();
+      const diffMs = Math.max(0, now - clockIn);
+      const diffMins = Math.floor(diffMs / 60000);
+      const hours = Math.floor(diffMins / 60);
+      const mins = diffMins % 60;
+      setDutyTimer(`${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m`);
+    };
+    updateDuty();
+    const interval = setInterval(updateDuty, 10000);
+    return () => clearInterval(interval);
+  }, [todayShift]);
+
+  const handleClockIn = async () => {
+    setAttendanceLoading(true);
+    try {
+      const res = await rosterService.driverClockIn({ attendanceMethod: 'MobileCockpit' });
+      setFeedback({ type: 'success', message: res.message || 'Clocked in successfully!' });
+      await fetchTripData(true);
+    } catch (err) {
+      console.error('Clock in error:', err);
+      setFeedback({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to clock in.',
+      });
+    } finally {
+      setAttendanceLoading(false);
+    }
+  };
+
+  const handleClockOut = async () => {
+    if (!window.confirm('Are you sure you want to clock out and conclude your duty shift?')) return;
+    setAttendanceLoading(true);
+    try {
+      const res = await rosterService.driverClockOut();
+      setFeedback({
+        type: 'success',
+        message: `Shift ended: ${res.totalHoursWorked || '0'} hrs logged (+${res.overtimeHours || '0'}h overtime).`,
+      });
+      await fetchTripData(true);
+    } catch (err) {
+      console.error('Clock out error:', err);
+      setFeedback({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to clock out.',
+      });
+    } finally {
+      setAttendanceLoading(false);
+    }
+  };
 
   // -------------------------------------------------------------------------
   // TRIP EXECUTION ACTIONS
@@ -320,6 +427,16 @@ export default function DriverDashboardPage() {
             <KeyRound className="w-3.5 h-3.5 text-amber-400" />
             <span>Security</span>
           </button>
+
+          {/* Emergency SOS Panic Distress Button */}
+          <button
+            onClick={() => setIsSosConfirmOpen(true)}
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2.5 rounded-2xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-black cursor-pointer transition shadow-lg shadow-rose-600/20"
+            title="Trigger Emergency SOS Panic Signal"
+          >
+            <ShieldAlert className="w-4 h-4 text-rose-400" />
+            <span>SOS</span>
+          </button>
         </div>
       </div>
 
@@ -341,6 +458,103 @@ export default function DriverDashboardPage() {
           </button>
         </div>
       )}
+
+      {/* Driver Daily Shift & Cockpit Attendance Banner */}
+      <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center space-x-4">
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+              todayShift?.status === 'ClockedIn'
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                : todayShift?.status === 'Completed'
+                ? 'bg-sky-500/15 border-sky-500/30 text-sky-400'
+                : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
+            }`}
+          >
+            <CalendarCheck className="w-6 h-6" />
+          </div>
+
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Daily Shift Status:
+              </span>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold border ${
+                  todayShift?.status === 'ClockedIn'
+                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                    : todayShift?.status === 'Completed'
+                    ? 'bg-sky-500/20 text-sky-400 border-sky-500/30'
+                    : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                }`}
+              >
+                {todayShift?.status === 'ClockedIn' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1"></span>
+                )}
+                {todayShift?.status || 'Scheduled'}
+              </span>
+            </div>
+
+            <div className="text-base font-extrabold text-white mt-0.5 flex flex-wrap items-center gap-2">
+              <span>{todayShift?.shiftType ? todayShift.shiftType.replace('Shift', ' Shift') : 'Morning Shift (06:00 - 14:00)'}</span>
+              {todayShift?.status === 'ClockedIn' && dutyTimer && (
+                <span className="text-emerald-400 font-mono text-xs bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20">
+                  ⏱ Active Duty: {dutyTimer}
+                </span>
+              )}
+            </div>
+
+            <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 font-mono">
+              <span>Bus: <strong className="text-amber-400">{todayShift?.assignedBusRegistration || driver?.assignedBusRegistration || 'Assigned Bus'}</strong></span>
+              {todayShift?.assignedRouteNumber && (
+                <>
+                  <span>•</span>
+                  <span>Route: <strong className="text-sky-400">{todayShift.assignedRouteNumber}</strong></span>
+                </>
+              )}
+              {todayShift?.totalHoursWorked && (
+                <>
+                  <span>•</span>
+                  <span>Hours Worked: <strong className="text-white">{todayShift.totalHoursWorked}h</strong></span>
+                </>
+              )}
+              {todayShift?.overtimeHours > 0 && (
+                <>
+                  <span>•</span>
+                  <span className="text-amber-400 font-bold">Overtime: +{todayShift.overtimeHours}h</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 self-end md:self-auto shrink-0">
+          {todayShift?.status === 'ClockedIn' ? (
+            <button
+              onClick={handleClockOut}
+              disabled={attendanceLoading}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold transition shadow-lg shadow-rose-600/20 cursor-pointer disabled:opacity-50"
+            >
+              <Clock className="w-4 h-4 text-rose-400" />
+              <span>{attendanceLoading ? 'Concluding...' : 'Clock Out (Conclude Shift)'}</span>
+            </button>
+          ) : todayShift?.status === 'Completed' ? (
+            <div className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300 border border-slate-700">
+              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              <span>Shift Concluded ({todayShift.totalHoursWorked || '8'}h logged)</span>
+            </div>
+          ) : (
+            <button
+              onClick={handleClockIn}
+              disabled={attendanceLoading}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg shadow-emerald-600/30 cursor-pointer disabled:opacity-50"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>{attendanceLoading ? 'Checking in...' : 'Clock In (Begin Shift)'}</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* ===================================================================== */}
       {/* ACTIVE TRIP COCKPIT (WHEN A TRIP IS RUNNING)                         */}
@@ -795,6 +1009,51 @@ export default function DriverDashboardPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* EMERGENCY SOS PANIC CONFIRMATION MODAL                         */}
+      {/* ============================================================== */}
+      {isSosConfirmOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center animate-fade-in font-sans">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center animate-pulse">
+              <ShieldAlert className="w-8 h-8" />
+            </div>
+
+            <div>
+              <h3 className="text-lg font-black text-white uppercase tracking-wider">
+                TRANSMIT EMERGENCY SOS?
+              </h3>
+              <p className="text-xs text-rose-200/90 mt-1">
+                This will immediately broadcast a Critical distress priority signal with your bus identifier and current GPS coordinates directly to Central Fleet Dispatch.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-left text-xs space-y-1">
+              <div className="text-slate-400">Driver: <strong className="text-white">{driver?.fullName}</strong></div>
+              <div className="text-slate-400">Assigned Bus: <strong className="text-white">{driver?.assignedBusRegistration || 'Active Shift Bus'}</strong></div>
+            </div>
+
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                onClick={handleTriggerSos}
+                disabled={sosSending}
+                className="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-600/40 transition cursor-pointer disabled:opacity-50"
+              >
+                {sosSending ? 'Transmitting Distress Signal...' : 'CONFIRM & TRANSMIT SOS NOW'}
+              </button>
+
+              <button
+                onClick={() => setIsSosConfirmOpen(false)}
+                disabled={sosSending}
+                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition cursor-pointer"
+              >
+                Cancel / False Alarm
+              </button>
+            </div>
           </div>
         </div>
       )}
