@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDriverAuth } from '../../contexts/DriverAuthContext';
+import driverTripService from '../../services/driverTripService';
 import {
   Bus,
   MapPin,
@@ -9,27 +10,30 @@ import {
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
-  Phone,
-  CreditCard,
-  FileCheck,
-  ShieldCheck,
   KeyRound,
   X,
   Check,
   Radio,
-  Gauge,
   Activity,
-  ChevronRight,
+  Play,
+  Square,
+  UserPlus,
+  UserMinus,
+  ArrowRight,
+  Milestone,
+  Flag,
+  Zap,
 } from 'lucide-react';
 
 export default function DriverDashboardPage() {
   const { driver, refreshProfile, changePassword } = useDriverAuth();
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isOnDuty, setIsOnDuty] = useState(true);
-  const [currentStopIndex, setCurrentStopIndex] = useState(4); // e.g. Battaramulla
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [activeTrip, setActiveTrip] = useState(null);
+  const [schedules, setSchedules] = useState([]);
   const [feedback, setFeedback] = useState({ type: null, message: null });
 
-  // Password Change Modal State
+  // Password Modal State
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -50,7 +54,7 @@ export default function DriverDashboardPage() {
     }
   }, [driver?.mustChangePassword]);
 
-  // Auto-dismiss feedback after 4 seconds
+  // Auto-dismiss feedback
   useEffect(() => {
     if (feedback.message) {
       const timer = setTimeout(() => {
@@ -60,15 +64,129 @@ export default function DriverDashboardPage() {
     }
   }, [feedback]);
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
+  // Fetch active trip and schedules
+  const fetchTripData = async (isBackground = false) => {
+    if (!isBackground) setLoading(true);
     try {
-      await refreshProfile();
-      setFeedback({ type: 'success', message: 'Vehicle and shift telemetry updated.' });
-    } catch {
-      setFeedback({ type: 'error', message: 'Failed to refresh telemetry.' });
+      const [currentRes, schedulesRes] = await Promise.all([
+        driverTripService.getCurrentTrip(),
+        driverTripService.getSchedules(),
+      ]);
+
+      if (currentRes.hasActiveTrip && currentRes.trip) {
+        setActiveTrip(currentRes.trip);
+      } else {
+        setActiveTrip(null);
+      }
+      setSchedules(schedulesRes || []);
+    } catch (err) {
+      console.error('Failed to load driver trip data:', err);
+      if (!isBackground) {
+        setFeedback({
+          type: 'error',
+          message: 'Could not fetch shift trip data. Please verify your connection.',
+        });
+      }
     } finally {
-      setIsRefreshing(false);
+      if (!isBackground) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTripData();
+  }, []);
+
+  // Periodic polling for active trip sync every 8 seconds
+  useEffect(() => {
+    if (!activeTrip) return;
+    const interval = setInterval(() => {
+      fetchTripData(true);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [activeTrip]);
+
+  // -------------------------------------------------------------------------
+  // TRIP EXECUTION ACTIONS
+  // -------------------------------------------------------------------------
+  const handleStartTrip = async (scheduleId) => {
+    setActionLoading(true);
+    try {
+      const res = await driverTripService.startTrip(scheduleId);
+      setActiveTrip(res.trip);
+      setFeedback({
+        type: 'success',
+        message: res.message || 'Shift trip started! Live GPS telemetry is now broadcasting.',
+      });
+      await fetchTripData(true);
+    } catch (err) {
+      console.error('Failed to start trip:', err);
+      const msg = err.response?.data?.message || 'Could not start trip.';
+      setFeedback({ type: 'error', message: msg });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAdvanceStop = async () => {
+    if (!activeTrip) return;
+    setActionLoading(true);
+    try {
+      const res = await driverTripService.advanceStop(activeTrip.scheduleId);
+      setActiveTrip(res.trip);
+      setFeedback({
+        type: 'success',
+        message: res.message || 'Arrived at next station waypoint!',
+      });
+    } catch (err) {
+      console.error('Failed to advance waypoint stop:', err);
+      const msg = err.response?.data?.message || 'Failed to advance stop.';
+      setFeedback({ type: 'error', message: msg });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handlePassengerCountChange = async (inCount, outCount) => {
+    if (!activeTrip) return;
+    try {
+      const res = await driverTripService.recordPassengerCount(
+        activeTrip.scheduleId,
+        inCount,
+        outCount
+      );
+      setActiveTrip((prev) => ({
+        ...prev,
+        currentOccupancy: res.currentOccupancy,
+        occupancyRate: res.occupancyRate,
+        crowdLevel: res.crowdLevel,
+        totalBoarded: res.totalBoarded,
+        totalAlighted: res.totalAlighted,
+      }));
+    } catch (err) {
+      console.error('Failed to update passenger count:', err);
+      setFeedback({ type: 'error', message: 'Could not record passenger count.' });
+    }
+  };
+
+  const handleCompleteTrip = async () => {
+    if (!activeTrip) return;
+    if (!window.confirm('Are you sure you want to complete and end this scheduled run?')) return;
+
+    setActionLoading(true);
+    try {
+      const res = await driverTripService.completeTrip(activeTrip.scheduleId);
+      setFeedback({
+        type: 'success',
+        message: res.message || 'Trip completed successfully! Shift logs recorded.',
+      });
+      setActiveTrip(null);
+      await fetchTripData(true);
+    } catch (err) {
+      console.error('Failed to complete trip:', err);
+      const msg = err.response?.data?.message || 'Could not complete trip.';
+      setFeedback({ type: 'error', message: msg });
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -110,69 +228,94 @@ export default function DriverDashboardPage() {
     }
   };
 
-  // Route 750 Stops Data
-  const routeStops = [
-    { id: 1, name: 'Colombo Fort Main Terminal', code: 'STOP-750-01', dist: '0.0 km', status: 'Passed' },
-    { id: 2, name: 'Maradana Junction', code: 'STOP-750-02', dist: '2.8 km', status: 'Passed' },
-    { id: 3, name: 'Borella Junction', code: 'STOP-750-03', dist: '6.2 km', status: 'Passed' },
-    { id: 4, name: 'Rajagiriya Flyover', code: 'STOP-750-04', dist: '9.4 km', status: 'Passed' },
-    { id: 5, name: 'Battaramulla Clock Tower', code: 'STOP-750-05', dist: '13.1 km', status: 'Next Stop' },
-    { id: 6, name: 'Malabe Junction', code: 'STOP-750-06', dist: '17.5 km', status: 'Upcoming' },
-    { id: 7, name: 'Athurugiriya Central Terminal', code: 'STOP-750-07', dist: '21.5 km', status: 'Terminal' },
-  ];
+  const getCrowdBadge = (crowd) => {
+    switch (crowd) {
+      case 'Full':
+        return 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+      case 'High':
+        return 'bg-orange-500/20 text-orange-400 border-orange-500/40';
+      case 'Medium':
+        return 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+      case 'Low':
+      default:
+        return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+    }
+  };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto font-sans pb-12">
+      {/* Toast Feedback */}
+      {feedback.message && (
+        <div
+          className={`fixed top-5 right-5 z-50 flex items-center space-x-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md transition-all duration-300 animate-slide-in ${
+            feedback.type === 'success'
+              ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200'
+              : 'bg-rose-950/90 border-rose-500/50 text-rose-200'
+          }`}
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+          )}
+          <span className="text-sm font-medium">{feedback.message}</span>
+          <button
+            onClick={() => setFeedback({ type: null, message: null })}
+            className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Top Welcome / Driver Duty Banner */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 shadow-xl">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-slate-800 shadow-xl">
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold border border-amber-500/30 mb-3">
             <Radio className="w-3.5 h-3.5 mr-1 text-amber-400 animate-pulse" />
-            <span>Driver Shift Console</span>
+            <span>Driver Cockpit & Trip Console</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Welcome, {driver?.fullName || 'Certified Transit Driver'}
+            Captain {driver?.fullName || 'Transit Driver'}
           </h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mt-2 font-mono">
             <span>Badge: <strong className="text-white">{driver?.driverNumber}</strong></span>
             <span>•</span>
-            <span>NIC: <strong className="text-slate-300">{driver?.nicNumber}</strong></span>
+            <span>Assigned Bus: <strong className="text-amber-400">{driver?.assignedBusRegistration || 'ND-1001'}</strong></span>
             <span>•</span>
-            <span>License: <strong className="text-slate-300">{driver?.licenseNumber}</strong></span>
+            <span>Corridor: <strong className="text-sky-400">{driver?.assignedRouteName || 'Transit Route'}</strong></span>
           </div>
         </div>
 
-        {/* Shift Controls & Refresh */}
+        {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Duty Status Switch */}
-          <button
-            onClick={() => setIsOnDuty(!isOnDuty)}
-            className={`inline-flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border ${
-              isOnDuty
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-lg shadow-emerald-500/10'
+          <div
+            className={`inline-flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold border ${
+              activeTrip
+                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-lg shadow-emerald-500/10'
                 : 'bg-slate-800 text-slate-400 border-slate-700'
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isOnDuty ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                activeTrip ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'
               }`}
             ></span>
-            <span>{isOnDuty ? 'Active On-Duty' : 'Standby / Off-Duty'}</span>
-          </button>
+            <span>{activeTrip ? 'Trip In Progress' : 'Standby / Station'}</span>
+          </div>
 
           <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="p-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all cursor-pointer disabled:opacity-50"
+            onClick={() => fetchTripData(false)}
+            disabled={loading}
+            className="p-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer disabled:opacity-50"
             title="Refresh Shift Telemetry"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-amber-400' : ''}`} />
           </button>
 
           <button
             onClick={() => setIsPasswordModalOpen(true)}
-            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition-all"
+            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition"
           >
             <KeyRound className="w-3.5 h-3.5 text-amber-400" />
             <span>Security</span>
@@ -180,7 +323,7 @@ export default function DriverDashboardPage() {
         </div>
       </div>
 
-      {/* Required Password Change Notice */}
+      {/* Temporary Password Notice */}
       {driver?.mustChangePassword && (
         <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-200 shadow-lg">
           <div className="flex items-center space-x-2.5">
@@ -192,259 +335,404 @@ export default function DriverDashboardPage() {
           </div>
           <button
             onClick={() => setIsPasswordModalOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all cursor-pointer self-start sm:self-auto shrink-0"
+            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition cursor-pointer self-start sm:self-auto shrink-0"
           >
             Set Password Now
           </button>
         </div>
       )}
 
-      {/* Global Feedback Banner */}
-      {feedback.message && (
-        <div
-          className={`p-4 rounded-2xl border flex items-center justify-between transition-all ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          }`}
-        >
-          <div className="flex items-center space-x-3">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
-            <span className="text-sm font-medium">{feedback.message}</span>
-          </div>
-          <button
-            onClick={() => setFeedback({ type: null, message: null })}
-            className="p-1 text-slate-400 hover:text-white cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      {/* ===================================================================== */}
+      {/* ACTIVE TRIP COCKPIT (WHEN A TRIP IS RUNNING)                         */}
+      {/* ===================================================================== */}
+      {activeTrip ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left 2 Cols: Waypoint Station Progression & Active Trip Header */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Active Run Banner */}
+            <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-      {/* Operational Cockpit Cards (4 Columns) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Assigned Fleet Bus */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Assigned Bus</span>
-            <div className="p-2 rounded-xl bg-amber-500/15 text-amber-400">
-              <Bus className="w-5 h-5" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-800">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-extrabold text-sm border border-emerald-500/30">
+                    R-{activeTrip.routeNumber}
+                  </div>
+                  <div>
+                    <div className="text-lg font-extrabold text-white flex items-center space-x-2">
+                      <span>{activeTrip.origin}</span>
+                      <ArrowRight className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>{activeTrip.destination}</span>
+                    </div>
+                    <div className="text-xs text-slate-400 font-mono">
+                      Direction: <strong className="text-emerald-400">{activeTrip.direction}</strong> •{' '}
+                      {activeTrip.tripType} Service
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleCompleteTrip}
+                  disabled={actionLoading}
+                  className="flex items-center space-x-2 px-4 py-2.5 rounded-2xl bg-rose-600/90 hover:bg-rose-600 text-white font-bold text-xs shadow-lg shadow-rose-600/20 transition active:scale-95 disabled:opacity-50 self-start sm:self-auto"
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                  <span>End / Complete Run</span>
+                </button>
+              </div>
+
+              {/* Waypoint Advance Control Hero */}
+              <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
+                    <Milestone className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Current Station Stop</span>
+                  </div>
+                  <div className="text-xl font-extrabold text-white">
+                    {activeTrip.currentStopName || `Station #${activeTrip.currentStopSequence}`}
+                  </div>
+                  <div className="text-xs text-slate-400 flex items-center space-x-2">
+                    <span>Next Station:</span>
+                    <strong className="text-sky-400">
+                      {activeTrip.nextStopName || 'Approaching Terminal'}
+                    </strong>
+                  </div>
+                </div>
+
+                {activeTrip.isAtTerminalStop ? (
+                  <div className="px-5 py-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 font-bold text-sm flex items-center space-x-2">
+                    <Flag className="w-4 h-4 text-emerald-400" />
+                    <span>Terminal Destination Reached!</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleAdvanceStop}
+                    disabled={actionLoading}
+                    className="flex items-center justify-center space-x-2.5 px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition active:scale-95 disabled:opacity-50"
+                  >
+                    {actionLoading ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Navigation className="w-4 h-4 fill-current" />
+                    )}
+                    <span>Arrive at Next Station Stop →</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Waypoint Station Track */}
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
+                  <span>Corridor Waypoint Progression ({activeTrip.allStops.length} Stops)</span>
+                  <span className="text-[10px] font-mono text-emerald-400">
+                    Stop #{activeTrip.currentStopSequence} of {activeTrip.allStops.length}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {activeTrip.allStops.map((st) => (
+                    <div
+                      key={st.stopId}
+                      className={`flex items-center justify-between p-3 rounded-xl border transition ${
+                        st.isCurrent
+                          ? 'bg-emerald-950/40 border-emerald-500 text-white shadow-lg shadow-emerald-500/10'
+                          : st.isVisited
+                          ? 'bg-slate-950/40 border-slate-800/80 text-slate-400 opacity-60'
+                          : 'bg-slate-950/60 border-slate-800 text-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-bold ${
+                            st.isCurrent
+                              ? 'bg-emerald-500 text-slate-950'
+                              : st.isVisited
+                              ? 'bg-slate-800 text-emerald-400'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          {st.isVisited ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : st.sequenceOrder}
+                        </div>
+                        <div>
+                          <div className={`text-xs font-bold ${st.isCurrent ? 'text-white' : ''}`}>
+                            {st.name}
+                          </div>
+                          <div className="text-[10px] text-slate-500 font-mono">
+                            Lat: {parseFloat(st.latitude).toFixed(4)}, Lng: {parseFloat(st.longitude).toFixed(4)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        {st.isCurrent && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-extrabold uppercase">
+                            Current Stop
+                          </span>
+                        )}
+                        {st.isVisited && (
+                          <span className="text-[10px] text-slate-500 font-medium">Passed</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-          <div className="text-2xl font-black text-white font-mono">
-            {driver?.assignedBusRegistration || 'Unassigned'}
+
+          {/* Right Col: Passenger Boarding Counter & Telemetry Meter */}
+          <div className="space-y-6">
+            {/* Passenger Boarding Counter Card */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                  <div className="flex items-center space-x-2">
+                    <Users className="w-4 h-4 text-emerald-400" />
+                    <h3 className="font-bold text-white text-sm">Passenger Counter</h3>
+                  </div>
+                  <span
+                    className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${getCrowdBadge(
+                      activeTrip.crowdLevel
+                    )}`}
+                  >
+                    {activeTrip.crowdLevel} Crowd
+                  </span>
+                </div>
+
+                {/* Big Number Occupancy Display */}
+                <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 text-center mb-5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Passengers Onboard
+                  </div>
+                  <div className="text-5xl font-black text-white font-mono tracking-tight mb-2">
+                    {activeTrip.currentOccupancy}
+                    <span className="text-xl text-slate-500 font-normal"> / {activeTrip.busCapacity}</span>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        activeTrip.occupancyRate >= 90
+                          ? 'bg-rose-500'
+                          : activeTrip.occupancyRate >= 70
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${Math.min(100, activeTrip.occupancyRate)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-mono">
+                    {activeTrip.occupancyRate}% of seating capacity
+                  </div>
+                </div>
+
+                {/* Touch Counter Buttons */}
+                <div className="space-y-3 mb-6">
+                  {/* Boarding (+In) */}
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center space-x-1">
+                      <UserPlus className="w-3 h-3" />
+                      <span>Passenger Boarding (+In)</span>
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        onClick={() => handlePassengerCountChange(1, 0)}
+                        className="py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-black text-sm border border-emerald-500/40 transition active:scale-95 cursor-pointer"
+                      >
+                        +1
+                      </button>
+                      <button
+                        onClick={() => handlePassengerCountChange(2, 0)}
+                        className="py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-black text-sm border border-emerald-500/40 transition active:scale-95 cursor-pointer"
+                      >
+                        +2
+                      </button>
+                      <button
+                        onClick={() => handlePassengerCountChange(5, 0)}
+                        className="py-3 rounded-xl bg-emerald-500/30 hover:bg-emerald-500 text-emerald-200 hover:text-slate-950 font-black text-sm border border-emerald-500/50 transition active:scale-95 cursor-pointer"
+                      >
+                        +5 Quick
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Alighting (-Out) */}
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-1.5 flex items-center space-x-1">
+                      <UserMinus className="w-3 h-3" />
+                      <span>Passenger Alighting (-Out)</span>
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        onClick={() => handlePassengerCountChange(0, 1)}
+                        className="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white font-black text-sm border border-rose-500/40 transition active:scale-95 cursor-pointer"
+                      >
+                        -1
+                      </button>
+                      <button
+                        onClick={() => handlePassengerCountChange(0, 2)}
+                        className="py-3 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white font-black text-sm border border-rose-500/40 transition active:scale-95 cursor-pointer"
+                      >
+                        -2
+                      </button>
+                      <button
+                        onClick={() => handlePassengerCountChange(0, 5)}
+                        className="py-3 rounded-xl bg-rose-500/30 hover:bg-rose-500 text-rose-200 hover:text-white font-black text-sm border border-rose-500/50 transition active:scale-95 cursor-pointer"
+                      >
+                        -5 Quick
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Trip Boarding Totals */}
+                <div className="grid grid-cols-2 gap-3 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 text-center font-mono">
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-bold uppercase">Total Boarded</div>
+                    <div className="text-lg font-extrabold text-emerald-400">+{activeTrip.totalBoarded}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-bold uppercase">Total Alighted</div>
+                    <div className="text-lg font-extrabold text-slate-300">-{activeTrip.totalAlighted}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 text-xs text-slate-400">
-            {driver?.assignedBusId ? (
-              <span className="text-emerald-400 flex items-center">
-                <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                {driver.assignedBusId} • {driver.assignedBusModel || 'Ashok Leyland Viking'}
-              </span>
+        </div>
+      ) : (
+        /* ===================================================================== */
+        /* STANDBY / SCHEDULED TRIPS LIST (WHEN NO TRIP IS RUNNING)              */
+        /* ===================================================================== */
+        <div className="space-y-6">
+          <div className="p-8 rounded-3xl bg-slate-900/60 border border-slate-800 text-center max-w-xl mx-auto shadow-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
+              <Bus className="w-8 h-8" />
+            </div>
+            <h2 className="text-xl font-extrabold text-white mb-2">Ready for Next Scheduled Run</h2>
+            <p className="text-xs text-slate-400 leading-relaxed mb-6">
+              You are currently on standby. Select an assigned scheduled timetable run below and tap{' '}
+              <strong className="text-amber-400">"Start Run"</strong> to begin waypoint tracking and open
+              passenger doors.
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-4 px-1">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                <Clock className="w-4 h-4 text-amber-400" />
+                <span>Today's Assigned Timetable Runs</span>
+              </h3>
+              <span className="text-xs text-slate-500 font-mono">{schedules.length} Scheduled Trips</span>
+            </div>
+
+            {schedules.length === 0 ? (
+              <div className="py-12 text-center text-xs text-slate-500 italic bg-slate-900/40 rounded-2xl border border-slate-800">
+                No trips scheduled for your bus or badge today. Contact fleet dispatch administration.
+              </div>
             ) : (
-              <span className="text-amber-400">Standby: Awaiting dispatch assignment</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {schedules.map((sch) => {
+                  const isCompleted = sch.status === 'Completed';
+
+                  return (
+                    <div
+                      key={sch.scheduleId}
+                      className={`p-5 rounded-2xl border transition flex flex-col justify-between ${
+                        isCompleted
+                          ? 'bg-slate-950/40 border-slate-800/60 opacity-60'
+                          : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 shadow-lg'
+                      }`}
+                    >
+                      <div>
+                        {/* Header: Route & Time */}
+                        <div className="flex items-start justify-between mb-3">
+                          <span className="px-2.5 py-1 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 font-extrabold text-xs">
+                            Route {sch.routeNumber}
+                          </span>
+
+                          <div className="text-right">
+                            <div className="text-sm font-black text-white font-mono">{sch.departureTime}</div>
+                            <div className="text-[10px] text-slate-500">arr ~{sch.arrivalTime}</div>
+                          </div>
+                        </div>
+
+                        {/* Endpoints */}
+                        <div className="text-sm font-bold text-white mb-2 flex items-center space-x-2">
+                          <span className="truncate">{sch.origin}</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <span className="truncate">{sch.destination}</span>
+                        </div>
+
+                        {/* Specs */}
+                        <div className="text-[11px] text-slate-400 space-y-1 mb-4">
+                          <div>Direction: <strong className="text-slate-300">{sch.direction}</strong></div>
+                          <div>Service: <strong className="text-slate-300">{sch.tripType}</strong></div>
+                          <div>Waypoints: <strong className="text-slate-300">{sch.totalStopsCount} Stops</strong></div>
+                        </div>
+                      </div>
+
+                      {/* Action */}
+                      <div>
+                        {isCompleted ? (
+                          <div className="py-2.5 rounded-xl bg-slate-800/60 text-slate-500 font-bold text-xs text-center border border-slate-800">
+                            Run Completed
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => handleStartTrip(sch.scheduleId)}
+                            disabled={actionLoading}
+                            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs flex items-center justify-center space-x-2 shadow-lg shadow-amber-500/20 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Start Trip Run →</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
+      )}
 
-        {/* Card 2: Transit Route */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Active Route</span>
-            <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
-              <Navigation className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-emerald-400">
-            {driver?.assignedRouteNumber ? `Route ${driver.assignedRouteNumber}` : 'Route 750'}
-          </div>
-          <div className="mt-2 text-xs text-slate-400 truncate">
-            {driver?.assignedRouteName || 'Colombo Fort ↔ Athurugiriya (21.5 km)'}
-          </div>
-        </div>
-
-        {/* Card 3: Live Passenger Crowd Density (Awaiting Live Camera Sensor Feed) */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Passenger Density</span>
-            <div className="p-2 rounded-xl bg-teal-500/15 text-teal-400">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-slate-200">
-            0 / {driver?.assignedBusCapacity || 54}
-          </div>
-          <div className="mt-2 flex items-center text-xs text-slate-400 font-medium">
-            <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 mr-1.5 font-bold text-slate-300">
-              STANDBY
-            </span>
-            <span>Awaiting in-cabin camera feed</span>
-          </div>
-        </div>
-
-        {/* Card 4: Vehicle Telemetry Sensors */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Vehicle Speed</span>
-            <div className="p-2 rounded-xl bg-indigo-500/15 text-indigo-400">
-              <Gauge className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-white">0 km/h</div>
-          <div className="mt-2 flex items-center text-xs text-slate-400 font-medium">
-            <span className="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>
-            <span>Ignition Standby • GPS Ready</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Next Stop Alert Card */}
-      <div className="p-5 rounded-2xl bg-slate-900/90 border border-amber-500/30 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-            <MapPin className="w-6 h-6 animate-pulse" />
-          </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Corridor Waypoint Schedule
-            </span>
-            <h3 className="text-lg font-bold text-white">
-              Stop #{routeStops[currentStopIndex]?.id}: {routeStops[currentStopIndex]?.name}
-            </h3>
-            <p className="text-xs text-slate-400">
-              Scheduled stop on Route 750 • Advance waypoint manually or sync via vehicle GPS module
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={() => setCurrentStopIndex((prev) => (prev < 6 ? prev + 1 : 0))}
-            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
-          >
-            Advance to Next Stop
-          </button>
-        </div>
-      </div>
-
-      {/* Route 750 Timeline / Station Progress */}
-      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-lg font-bold text-white">Route 750 Station Sequence</h2>
-            <p className="text-xs text-slate-400">
-              Complete scheduled waypoint progression from Colombo Fort to Athurugiriya
-            </p>
-          </div>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-            7 Official Stops
-          </span>
-        </div>
-
-        <div className="space-y-3">
-          {routeStops.map((stop, idx) => {
-            const isCurrent = idx === currentStopIndex;
-            const isPast = idx < currentStopIndex;
-
-            return (
-              <div
-                key={stop.id}
-                className={`p-3.5 rounded-xl border transition-all flex items-center justify-between ${
-                  isCurrent
-                    ? 'bg-amber-500/10 border-amber-500/40 text-white shadow-md'
-                    : isPast
-                    ? 'bg-slate-950/40 border-slate-800/80 text-slate-400'
-                    : 'bg-slate-950/20 border-slate-800/40 text-slate-500'
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${
-                      isCurrent
-                        ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                        : isPast
-                        ? 'bg-emerald-500/20 text-emerald-400'
-                        : 'bg-slate-800 text-slate-500'
-                    }`}
-                  >
-                    {isPast ? <Check className="w-4 h-4" /> : stop.id}
-                  </div>
-                  <div>
-                    <span
-                      className={`text-sm font-semibold ${
-                        isCurrent ? 'text-amber-300 font-bold' : isPast ? 'text-slate-300' : 'text-slate-400'
-                      }`}
-                    >
-                      {stop.name}
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-500 ml-2">({stop.code})</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-3 text-xs">
-                  <span className="font-mono text-slate-400">{stop.dist}</span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-md font-semibold text-[11px] ${
-                      isCurrent
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse'
-                        : isPast
-                        ? 'bg-slate-800 text-slate-400'
-                        : 'bg-slate-900 text-slate-600'
-                    }`}
-                  >
-                    {isCurrent ? 'Current Station' : isPast ? 'Cleared' : 'Upcoming'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* =====================================================================
-          Change / First-Time Password Setup Modal
-      ====================================================================== */}
+      {/* ===================================================================== */}
+      {/* CHANGE PASSWORD MODAL                                                 */}
+      {/* ===================================================================== */}
       {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center space-x-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-scale-in">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2.5">
                 <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
                   <KeyRound className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-base text-white">
-                  {driver?.mustChangePassword ? 'First-Time Shift Activation' : 'Change Shift Password'}
-                </h3>
+                <h3 className="font-bold text-white text-base">Set Private Password</h3>
               </div>
               {!driver?.mustChangePassword && (
                 <button
                   onClick={() => setIsPasswordModalOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                  className="p-1 rounded-lg text-slate-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {driver?.mustChangePassword && (
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start space-x-2.5">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
-                <div>
-                  <span className="font-bold block text-white">Required Onboarding Security Step</span>
-                  You logged in using a temporary dispatch password. For transit safety and compliance, please set your private permanent password before operating.
-                </div>
-              </div>
-            )}
-
             {passwordError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
-                {passwordError}
+              <div className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{passwordError}</span>
               </div>
             )}
 
-            <form onSubmit={handleChangePasswordSubmit} className="space-y-3.5">
+            <form onSubmit={handleChangePasswordSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Current (Temporary) Password
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Current / Temporary Password
                 </label>
                 <input
                   type="password"
@@ -452,14 +740,13 @@ export default function DriverDashboardPage() {
                   onChange={(e) =>
                     setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
                   }
-                  placeholder="Enter current temporary password (e.g. Driver@123)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
-                  required
+                  placeholder="e.g. Driver@123"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   New Private Password (min 6 characters)
                 </label>
                 <input
@@ -468,14 +755,13 @@ export default function DriverDashboardPage() {
                   onChange={(e) =>
                     setPasswordForm({ ...passwordForm, newPassword: e.target.value })
                   }
-                  placeholder="Enter your new permanent password"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
-                  required
+                  placeholder="Enter strong password"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Confirm New Password
                 </label>
                 <input
@@ -484,18 +770,17 @@ export default function DriverDashboardPage() {
                   onChange={(e) =>
                     setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
                   }
-                  placeholder="Repeat your new permanent password"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500 font-mono"
-                  required
+                  placeholder="Confirm password"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+              <div className="pt-2 flex justify-end space-x-2">
                 {!driver?.mustChangePassword && (
                   <button
                     type="button"
                     onClick={() => setIsPasswordModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                   >
                     Cancel
                   </button>
@@ -503,13 +788,10 @@ export default function DriverDashboardPage() {
                 <button
                   type="submit"
                   disabled={passwordSubmitting}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center space-x-1.5 shadow-lg shadow-amber-500/20 disabled:opacity-50"
                 >
-                  {passwordSubmitting
-                    ? 'Activating...'
-                    : driver?.mustChangePassword
-                    ? 'Set Password & Activate Shift'
-                    : 'Update Password'}
+                  {passwordSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
+                  <span>Activate Password</span>
                 </button>
               </div>
             </form>
@@ -519,4 +801,3 @@ export default function DriverDashboardPage() {
     </div>
   );
 }
-

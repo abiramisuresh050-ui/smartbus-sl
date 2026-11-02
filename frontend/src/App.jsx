@@ -13,6 +13,9 @@ import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminDriversPage from './pages/admin/AdminDriversPage';
 import AdminBusesPage from './pages/admin/AdminBusesPage';
+import AdminRoutesPage from './pages/admin/AdminRoutesPage';
+import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
+import AdminTrackingPage from './pages/admin/AdminTrackingPage';
 import DriverLoginPage from './pages/driver/DriverLoginPage';
 import DriverDashboardPage from './pages/driver/DriverDashboardPage';
 import PassengerHomePage from './pages/PassengerHomePage';
@@ -56,8 +59,9 @@ export default function App() {
                   <Route path="drivers" element={<AdminDriversPage />} />
                   <Route path="buses" element={<AdminBusesPage />} />
                   <Route path="fleet" element={<AdminBusesPage />} />
-                  <Route path="tracking" element={<AdminDashboardPage />} />
-                  <Route path="routes" element={<AdminDashboardPage />} />
+                  <Route path="tracking" element={<AdminTrackingPage />} />
+                  <Route path="routes" element={<AdminRoutesPage />} />
+                  <Route path="schedules" element={<AdminSchedulesPage />} />
                   <Route path="telemetry" element={<AdminDashboardPage />} />
                 </Route>
               </Route>
