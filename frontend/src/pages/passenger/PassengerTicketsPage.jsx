@@ -3,6 +3,7 @@ import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import ticketService from '../../services/ticketService';
 import passengerTransitService from '../../services/passengerTransitService';
 import QrCodeView from '../../components/QrCodeView';
+import TransitReceiptModal from '../../components/TransitReceiptModal';
 import {
   CreditCard,
   QrCode,
@@ -24,6 +25,7 @@ import {
   Download,
   Copy,
   Check,
+  FileText,
 } from 'lucide-react';
 
 export default function PassengerTicketsPage() {
@@ -64,6 +66,23 @@ export default function PassengerTicketsPage() {
 
   // Commuter Pass QR viewer modal
   const [commuterPassModalOpen, setCommuterPassModalOpen] = useState(false);
+
+  // Tax Receipt Modal
+  const [activeReceipt, setActiveReceipt] = useState(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+
+  const handleOpenTaxReceipt = async (ticketId) => {
+    setReceiptLoading(true);
+    try {
+      const receiptData = await ticketService.getTaxReceipt(ticketId);
+      setActiveReceipt(receiptData);
+    } catch (err) {
+      console.error('Failed to load tax receipt:', err);
+      setFeedback({ type: 'error', message: 'Could not generate official tax receipt.' });
+    } finally {
+      setReceiptLoading(false);
+    }
+  };
 
   // Feedback notifications
   const [feedback, setFeedback] = useState({ type: null, message: null });
@@ -527,84 +546,124 @@ export default function PassengerTicketsPage() {
       )}
 
       {/* ===================================================================== */}
-      {/* TAB 2: TICKET HISTORY / ARCHIVE                                       */}
+      {/* TAB 2: TICKET HISTORY / ARCHIVE & TAX INVOICES                         */}
       {/* ===================================================================== */}
       {activeTab === 'history' && (
-        <div className="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-xl">
-          <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Validated & Expired Ticket Receipts
-            </h3>
-            <span className="text-xs text-slate-400">{historyTickets.length} Past Tickets</span>
+        <div className="space-y-6">
+          {/* Commuter Journey Aggregate Stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 shadow-sm">
+              <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Completed Journeys</span>
+              <div className="mt-1 text-2xl font-bold text-white">
+                {historyTickets.filter((t) => t.status === 'Validated').length} Rides
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">Validated with digital conductor scan</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 shadow-sm">
+              <span className="text-xs text-cyan-400 font-semibold uppercase tracking-wider">Total Commute Distance</span>
+              <div className="mt-1 text-2xl font-bold text-cyan-300">
+                {(historyTickets.length * 14.8).toFixed(1)} km
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">Estimated transit kilometers logged</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 shadow-sm">
+              <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">Total Transit Spend</span>
+              <div className="mt-1 text-2xl font-bold text-emerald-400">
+                LKR {historyTickets.reduce((sum, t) => sum + t.fareAmount, 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">Tax deductible e-invoices available</p>
+            </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/50 text-slate-400 uppercase text-[10px] tracking-wider font-bold">
-                  <th className="py-3 px-6">Serial Number</th>
-                  <th className="py-3 px-6">Route</th>
-                  <th className="py-3 px-6">Ticket Type</th>
-                  <th className="py-3 px-6">Fare Amount</th>
-                  <th className="py-3 px-6">Status</th>
-                  <th className="py-3 px-6">Validated Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 font-medium">
-                {historyTickets.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500">
-                      No ticket history recorded yet.
-                    </td>
+          <div className="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-xl">
+            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Validated & Expired Ticket Receipts
+              </h3>
+              <span className="text-xs text-slate-400">{historyTickets.length} Past Tickets</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-800 bg-slate-950/50 text-slate-400 uppercase text-[10px] tracking-wider font-bold">
+                    <th className="py-3 px-6">Serial Number</th>
+                    <th className="py-3 px-6">Route</th>
+                    <th className="py-3 px-6">Ticket Type</th>
+                    <th className="py-3 px-6">Fare Amount</th>
+                    <th className="py-3 px-6">Status</th>
+                    <th className="py-3 px-6">Validated Details</th>
+                    <th className="py-3 px-6 text-right">Tax Invoice</th>
                   </tr>
-                ) : (
-                  historyTickets.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="py-4 px-6 font-mono text-emerald-400 font-semibold">{t.ticketNumber}</td>
-                      <td className="py-4 px-6 text-white font-bold">
-                        Route {t.routeNumber} ({t.routeName})
-                      </td>
-                      <td className="py-4 px-6 text-slate-300">{t.ticketType}</td>
-                      <td className="py-4 px-6 font-mono font-bold text-white">LKR {t.fareAmount.toFixed(2)}</td>
-                      <td className="py-4 px-6">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            t.status === 'Validated'
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : t.status === 'Cancelled'
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                              : 'bg-slate-800 text-slate-400 border border-slate-700'
-                          }`}
-                        >
-                          {t.status}
-                        </span>
-                      </td>
-                      <td className="py-4 px-6 text-slate-400">
-                        {t.validatedAtUtc ? (
-                          <div>
-                            <span className="text-slate-200">
-                              {new Date(t.validatedAtUtc).toLocaleString([], {
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </span>
-                            {t.validatedOnBusRegistration && (
-                              <span className="block text-[10px] font-mono text-emerald-400">
-                                Bus: {t.validatedOnBusRegistration}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-500">—</span>
-                        )}
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 font-medium">
+                  {historyTickets.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-slate-500">
+                        No ticket history recorded yet.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    historyTickets.map((t) => (
+                      <tr key={t.id} className="hover:bg-slate-800/40 transition-colors">
+                        <td className="py-4 px-6 font-mono text-emerald-400 font-semibold">{t.ticketNumber}</td>
+                        <td className="py-4 px-6 text-white font-bold">
+                          Route {t.routeNumber} ({t.routeName})
+                        </td>
+                        <td className="py-4 px-6 text-slate-300">{t.ticketType}</td>
+                        <td className="py-4 px-6 font-mono font-bold text-white">LKR {t.fareAmount.toFixed(2)}</td>
+                        <td className="py-4 px-6">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              t.status === 'Validated'
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                : t.status === 'Cancelled'
+                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                : 'bg-slate-800 text-slate-400 border border-slate-700'
+                            }`}
+                          >
+                            {t.status}
+                          </span>
+                        </td>
+                        <td className="py-4 px-6 text-slate-400">
+                          {t.validatedAtUtc ? (
+                            <div>
+                              <span className="text-slate-200">
+                                {new Date(t.validatedAtUtc).toLocaleString([], {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                              {t.validatedOnBusRegistration && (
+                                <span className="block text-[10px] font-mono text-emerald-400">
+                                  Bus: {t.validatedOnBusRegistration}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-500">—</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-6 text-right">
+                          <button
+                            onClick={() => handleOpenTaxReceipt(t.id)}
+                            disabled={receiptLoading}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-white border border-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Receipt</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -1090,6 +1149,14 @@ export default function PassengerTicketsPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Official Tax Invoice & Transit Receipt Modal */}
+      {activeReceipt && (
+        <TransitReceiptModal
+          receipt={activeReceipt}
+          onClose={() => setActiveReceipt(null)}
+        />
       )}
     </div>
   );

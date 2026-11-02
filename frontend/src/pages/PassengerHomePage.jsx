@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePassengerAuth } from '../contexts/PassengerAuthContext';
+import ServiceAlertBanner from '../components/ServiceAlertBanner';
 import {
   Bus,
   MapPin,
@@ -78,6 +79,10 @@ export default function PassengerHomePage() {
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20 mb-8">
           <Radio className="w-3.5 h-3.5 animate-pulse" />
           <span>Pilot Route 750: Colombo Fort ↔ Battaramulla ↔ Athurugiriya</span>
+        </div>
+
+        <div className="max-w-2xl mx-auto mb-8 text-left">
+          <ServiceAlertBanner />
         </div>
 
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">

@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import passengerTransitService from '../../services/passengerTransitService';
+import ServiceAlertBanner from '../../components/ServiceAlertBanner';
 import {
   Bus,
   MapPin,
@@ -674,6 +675,9 @@ export default function PassengerDashboardPage() {
           </div>
         </div>
 
+        {/* Real-Time Public Service Alerts Banner */}
+        <ServiceAlertBanner routeId={selectedRouteId || null} />
+
         {/* Saved Daily Favorites Quick Strip */}
         {favorites.length > 0 && (
           <div className="mt-5 pt-4 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto pb-1 text-xs">
@@ -881,7 +885,11 @@ export default function PassengerDashboardPage() {
                       {/* Corridor Header */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
                         <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-lg font-mono">
+                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm font-mono ${
+                            option.isTransferTrip
+                              ? 'bg-indigo-500/20 border border-indigo-500/40 text-indigo-300'
+                              : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
+                          }`}>
                             {option.routeNumber}
                           </div>
                           <div>
@@ -899,8 +907,14 @@ export default function PassengerDashboardPage() {
                                 />
                               </button>
                             </div>
-                            <span className="text-xs text-slate-400">
-                              Direct Transit Corridor • Route ID: {option.routeId}
+                            <span className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                              {option.isTransferTrip ? (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                  1 Transfer at {option.transferStationName} (~{option.transferWaitMinutes}m wait)
+                                </span>
+                              ) : (
+                                <span>Direct Transit Corridor • Route ID: {option.routeId}</span>
+                              )}
                             </span>
                           </div>
                         </div>
@@ -923,6 +937,29 @@ export default function PassengerDashboardPage() {
                           </div>
                         </div>
                       </div>
+
+                      {/* Multi-Leg Transfer Route Plan Box */}
+                      {option.isTransferTrip && option.legs && option.legs.length > 0 && (
+                        <div className="p-3.5 rounded-xl bg-slate-950/70 border border-indigo-500/30 space-y-2 text-xs">
+                          <div className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <Compass className="w-3.5 h-3.5 text-indigo-400" />
+                            <span>Multi-Leg Transfer Route Plan</span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                            {option.legs.map((leg) => (
+                              <div key={leg.legNumber} className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+                                <div className="flex justify-between font-bold text-white">
+                                  <span>Leg {leg.legNumber}: Route {leg.routeNumber}</span>
+                                  <span className="text-emerald-400 font-mono">LKR {Number(leg.fareLkr).toFixed(2)}</span>
+                                </div>
+                                <div className="text-slate-400 text-[10px]">
+                                  {leg.boardingStop?.name} ➔ {leg.alightingStop?.name} ({leg.distanceKm} km • ~{leg.durationMin}m)
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Intermediate Stops Accordion Toggle */}
                       <div>

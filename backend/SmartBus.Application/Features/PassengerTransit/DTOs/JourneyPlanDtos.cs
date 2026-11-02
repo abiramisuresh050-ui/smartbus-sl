@@ -24,8 +24,28 @@ public class JourneyOptionDto
     public int EstimatedDurationMin { get; set; }
     public decimal EstimatedFareLkr { get; set; }
 
+    public bool IsTransferTrip { get; set; } = false;
+    public string? TransferStationName { get; set; }
+    public int? TransferWaitMinutes { get; set; }
+    public List<JourneyLegDto> Legs { get; set; } = new();
+
     public List<PassengerActiveBusDto> ActiveBuses { get; set; } = new();
     public List<PassengerScheduledRunDto> NextScheduledRuns { get; set; } = new();
+}
+
+public class JourneyLegDto
+{
+    public int LegNumber { get; set; } = 1;
+    public string RouteId { get; set; } = string.Empty;
+    public string RouteNumber { get; set; } = string.Empty;
+    public string RouteName { get; set; } = string.Empty;
+    public JourneyStopItemDto BoardingStop { get; set; } = new();
+    public JourneyStopItemDto AlightingStop { get; set; } = new();
+    public int StopsCount { get; set; }
+    public decimal DistanceKm { get; set; }
+    public int DurationMin { get; set; }
+    public decimal FareLkr { get; set; }
+    public List<PassengerActiveBusDto> ActiveBuses { get; set; } = new();
 }
 
 public class JourneyStopItemDto

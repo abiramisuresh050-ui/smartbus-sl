@@ -22,6 +22,8 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
     public DbSet<PassengerFavorite> PassengerFavorites => Set<PassengerFavorite>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
+    public DbSet<TransitIncident> Incidents => Set<TransitIncident>();
+    public DbSet<DriverAttendance> DriverAttendances => Set<DriverAttendance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -419,6 +421,113 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
                 .WithMany(p => p.WalletTransactions)
                 .HasForeignKey(w => w.PassengerId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // 13. TransitIncidents Table Configuration
+        modelBuilder.Entity<TransitIncident>(entity =>
+        {
+            entity.ToTable("TransitIncidents");
+            entity.HasKey(i => i.IncidentId);
+
+            entity.Property(i => i.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(i => i.Description)
+                .HasMaxLength(2000)
+                .IsRequired();
+
+            entity.Property(i => i.IncidentType)
+                .HasMaxLength(64)
+                .IsRequired();
+
+            entity.Property(i => i.Severity)
+                .HasMaxLength(32)
+                .IsRequired();
+
+            entity.Property(i => i.Status)
+                .HasMaxLength(32)
+                .IsRequired();
+
+            entity.Property(i => i.Latitude)
+                .HasPrecision(9, 6);
+
+            entity.Property(i => i.Longitude)
+                .HasPrecision(9, 6);
+
+            entity.Property(i => i.BroadcastHeadline)
+                .HasMaxLength(300);
+
+            entity.Property(i => i.ResolutionNotes)
+                .HasMaxLength(2000);
+
+            entity.Property(i => i.ReportedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(i => i.AffectedRoute)
+                .WithMany()
+                .HasForeignKey(i => i.AffectedRouteId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(i => i.AffectedBus)
+                .WithMany()
+                .HasForeignKey(i => i.AffectedBusId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(i => i.ReportedByDriver)
+                .WithMany()
+                .HasForeignKey(i => i.ReportedByDriverId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // 13. Driver Attendance & Roster Configuration
+        modelBuilder.Entity<DriverAttendance>(entity =>
+        {
+            entity.ToTable("DriverAttendances");
+            entity.HasKey(a => a.Id);
+
+            entity.Property(a => a.ShiftType)
+                .HasMaxLength(32)
+                .IsRequired();
+
+            entity.Property(a => a.Status)
+                .HasMaxLength(32)
+                .HasDefaultValue("Scheduled")
+                .IsRequired();
+
+            entity.Property(a => a.AttendanceMethod)
+                .HasMaxLength(32)
+                .HasDefaultValue("MobileCockpit");
+
+            entity.Property(a => a.TotalHoursWorked)
+                .HasPrecision(5, 2);
+
+            entity.Property(a => a.OvertimeHours)
+                .HasPrecision(5, 2);
+
+            entity.Property(a => a.Notes)
+                .HasMaxLength(500);
+
+            entity.Property(a => a.ApprovedByAdminId)
+                .HasMaxLength(64);
+
+            entity.Property(a => a.CreatedAtUtc)
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+
+            entity.HasOne(a => a.Driver)
+                .WithMany()
+                .HasForeignKey(a => a.DriverId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(a => a.AssignedBus)
+                .WithMany()
+                .HasForeignKey(a => a.AssignedBusId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(a => a.AssignedRoute)
+                .WithMany()
+                .HasForeignKey(a => a.AssignedRouteId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

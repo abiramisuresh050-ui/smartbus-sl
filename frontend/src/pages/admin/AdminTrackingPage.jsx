@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import trackingService from '../../services/trackingService';
+import SimulationControlBar from '../../components/SimulationControlBar';
 import {
   MapPin,
   Bus,
@@ -25,6 +26,7 @@ import {
   X,
   Eye,
   SlidersHorizontal,
+  Radio,
 } from 'lucide-react';
 
 export default function AdminTrackingPage() {
@@ -41,6 +43,7 @@ export default function AdminTrackingPage() {
   // Auto-refresh interval (in seconds)
   const [refreshInterval, setRefreshInterval] = useState(5);
   // Auto-simulation toggle
+  const [showSimStudio, setShowSimStudio] = useState(true);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationLoading, setSimulationLoading] = useState(false);
 
@@ -489,32 +492,21 @@ export default function AdminTrackingPage() {
           </div>
         </div>
 
-        {/* Controls (Simulation & Auto-refresh) */}
+        {/* Controls (Simulation Studio & Auto-refresh) */}
         <div className="flex items-center space-x-3">
-          {/* Simulation Toggle */}
-          <div className="flex items-center space-x-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
-            <button
-              onClick={() => setIsSimulating(!isSimulating)}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                isSimulating
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-              title="Continuous live simulation of fleet buses driving along corridors"
-            >
-              {isSimulating ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-              <span>{isSimulating ? 'Simulating Live' : 'Auto Simulate'}</span>
-            </button>
-
-            <button
-              onClick={handleManualSimulateStep}
-              disabled={simulationLoading}
-              className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-50 transition"
-              title="Advance one GPS step along route waypoints"
-            >
-              <Zap className={`w-3.5 h-3.5 text-amber-400 ${simulationLoading ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
+          {/* Simulation Studio Toggle Button */}
+          <button
+            onClick={() => setShowSimStudio(!showSimStudio)}
+            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
+              showSimStudio
+                ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/30'
+                : 'bg-slate-950 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
+            }`}
+            title="Toggle Live Fleet Simulation Control Studio"
+          >
+            <Radio className={`w-3.5 h-3.5 ${showSimStudio ? 'animate-pulse' : 'text-indigo-400'}`} />
+            <span>Simulation Studio</span>
+          </button>
 
           {/* Refresh Polling Dropdown */}
           <div className="flex items-center space-x-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
@@ -536,13 +528,20 @@ export default function AdminTrackingPage() {
           <button
             onClick={() => fetchTelemetryData(false)}
             disabled={loading}
-            className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 transition disabled:opacity-50"
+            className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 transition disabled:opacity-50 cursor-pointer"
             title="Manual refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
           </button>
         </div>
       </div>
+
+      {/* Embedded Simulation Studio Control Bar */}
+      {showSimStudio && (
+        <div className="px-6 py-2.5 bg-slate-950/95 border-b border-slate-800 shrink-0">
+          <SimulationControlBar onTickCompleted={() => fetchTelemetryData(true)} />
+        </div>
+      )}
 
       {/* Main Workspace (Map on Left + Telemetry List on Right) */}
       <div className="flex-1 flex flex-col md:flex-row relative min-h-0 overflow-hidden">
