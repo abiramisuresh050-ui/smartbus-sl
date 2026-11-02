@@ -41,6 +41,14 @@ export function AuthProvider({ children }) {
     setToken(null);
   };
 
+  const updateAdmin = (updatedAdmin) => {
+    setAdmin((prev) => {
+      const merged = { ...prev, ...updatedAdmin };
+      localStorage.setItem('smartbus_admin_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const value = {
     admin,
     token,
@@ -48,6 +56,7 @@ export function AuthProvider({ children }) {
     loading,
     login,
     logout,
+    updateAdmin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

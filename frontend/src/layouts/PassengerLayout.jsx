@@ -33,6 +33,7 @@ export default function PassengerLayout() {
   const navItems = [
     { name: 'Commuter Dashboard', to: '/passenger/dashboard', icon: LayoutDashboard },
     { name: 'Digital Passes & Tickets', to: '/passenger/tickets', icon: QrCode },
+    { name: 'Commuter Profile & Pass', to: '/passenger/profile', icon: User },
     { name: 'Public Transit Portal', to: '/', icon: Bus },
   ];
 
@@ -125,22 +126,26 @@ export default function PassengerLayout() {
 
         {/* Bottom Profile & Sign Out (Pinned to bottom) */}
         <div className="pt-4 border-t border-slate-800/80 mt-auto shrink-0">
-          <div className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 border border-slate-800 mb-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+          <NavLink
+            to="/passenger/profile"
+            className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 mb-3 transition group cursor-pointer"
+            title="Edit Commuter Profile & Settings"
+          >
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm group-hover:scale-105 transition">
               {passenger?.fullName ? passenger.fullName.charAt(0) : 'C'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white truncate">
+              <p className="text-xs font-semibold text-white truncate group-hover:text-teal-400 transition">
                 {passenger?.fullName || 'Commuter'}
               </p>
               <div className="flex items-center space-x-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
                 <span className="text-[10px] text-emerald-400 font-mono font-medium truncate">
-                  {passenger?.phoneNumber || 'Verified'}
+                  {passenger?.phoneNumber || 'Verified'} &bull; Pass
                 </span>
               </div>
             </div>
-          </div>
+          </NavLink>
 
           <button
             onClick={handleLogout}

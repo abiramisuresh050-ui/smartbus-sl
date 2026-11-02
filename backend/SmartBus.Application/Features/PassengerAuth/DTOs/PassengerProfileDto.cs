@@ -7,6 +7,8 @@ public class PassengerProfileDto
     public string Email { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     public string? NicNumber { get; set; }
+    public decimal WalletBalance { get; set; }
+    public int TotalTicketsPurchased { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime? LastLoginAtUtc { get; set; }

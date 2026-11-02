@@ -32,6 +32,7 @@ export default function DriverLayout() {
   const navItems = [
     { name: 'Shift Cockpit', to: '/driver/dashboard', icon: Gauge },
     { name: 'QR Validator Scanner', to: '/driver/validate', icon: QrCode },
+    { name: 'Driver Profile & License', to: '/driver/profile', icon: User },
   ];
 
   return (
@@ -125,12 +126,16 @@ export default function DriverLayout() {
 
         {/* Bottom Profile & Sign Out (Pinned to bottom) */}
         <div className="pt-4 border-t border-slate-800/80 mt-auto shrink-0">
-          <div className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 border border-slate-800 mb-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">
+          <NavLink
+            to="/driver/profile"
+            className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 mb-3 transition group cursor-pointer"
+            title="Edit Driver Profile & Security"
+          >
+            <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm group-hover:scale-105 transition">
               {driver?.fullName ? driver.fullName.charAt(0) : 'D'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white truncate">
+              <p className="text-xs font-semibold text-white truncate group-hover:text-amber-400 transition">
                 {driver?.fullName || 'Shift Driver'}
               </p>
               <div className="flex items-center space-x-1">
@@ -138,10 +143,10 @@ export default function DriverLayout() {
                   {driver?.driverNumber || 'DRV'}
                 </span>
                 <span className="text-slate-600">&bull;</span>
-                <span className="text-[10px] text-emerald-400 font-medium">On Shift</span>
+                <span className="text-[10px] text-emerald-400 font-medium">Settings</span>
               </div>
             </div>
-          </div>
+          </NavLink>
 
           <button
             onClick={handleLogout}

@@ -227,6 +227,8 @@ public static class PassengerAuthEndpoints
         Email = passenger.Email,
         PhoneNumber = passenger.PhoneNumber,
         NicNumber = passenger.NicNumber,
+        WalletBalance = passenger.WalletBalance,
+        TotalTicketsPurchased = passenger.Tickets?.Count ?? 0,
         IsActive = passenger.IsActive,
         CreatedAtUtc = passenger.CreatedAtUtc,
         LastLoginAtUtc = passenger.LastLoginAtUtc

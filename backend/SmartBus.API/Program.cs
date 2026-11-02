@@ -177,6 +177,11 @@ app.MapGet("/api/admin/auth/me", (ClaimsPrincipal user) =>
 .WithTags("Admin Auth");
 
 // =====================================================================
+// Admin Profile & Account Settings Endpoints (/api/admin/profile/*)
+// =====================================================================
+app.MapAdminProfileEndpoints();
+
+// =====================================================================
 // Admin Driver Management Endpoints (/api/admin/drivers/*)
 // =====================================================================
 app.MapAdminDriverEndpoints();
@@ -212,6 +217,11 @@ app.MapAdminAnalyticsEndpoints();
 app.MapDriverAuthEndpoints();
 
 // =====================================================================
+// Driver Profile & Cockpit Settings Endpoints (/api/driver/profile/*)
+// =====================================================================
+app.MapDriverProfileEndpoints();
+
+// =====================================================================
 // Driver Shift & Live Trip Execution Endpoints (/api/driver/trips/*)
 // =====================================================================
 app.MapDriverTripEndpoints();
@@ -220,6 +230,11 @@ app.MapDriverTripEndpoints();
 // Passenger / Customer Public Registration & Auth (/api/passenger/auth/*)
 // =====================================================================
 app.MapPassengerAuthEndpoints();
+
+// =====================================================================
+// Passenger Profile & Commuter Settings Endpoints (/api/passenger/profile/*)
+// =====================================================================
+app.MapPassengerProfileEndpoints();
 
 // =====================================================================
 // Passenger Transit Live Route Finder & Telemetry (/api/passenger/transit/*)

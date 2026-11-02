@@ -17,14 +17,17 @@ import AdminRoutesPage from './pages/admin/AdminRoutesPage';
 import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
 import AdminTrackingPage from './pages/admin/AdminTrackingPage';
 import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
+import AdminProfilePage from './pages/admin/AdminProfilePage';
 import DriverLoginPage from './pages/driver/DriverLoginPage';
 import DriverDashboardPage from './pages/driver/DriverDashboardPage';
 import DriverValidatorPage from './pages/driver/DriverValidatorPage';
+import DriverProfilePage from './pages/driver/DriverProfilePage';
 import PassengerHomePage from './pages/PassengerHomePage';
 import PassengerRegisterPage from './pages/passenger/PassengerRegisterPage';
 import PassengerLoginPage from './pages/passenger/PassengerLoginPage';
 import PassengerDashboardPage from './pages/passenger/PassengerDashboardPage';
 import PassengerTicketsPage from './pages/passenger/PassengerTicketsPage';
+import PassengerProfilePage from './pages/passenger/PassengerProfilePage';
 
 export default function App() {
   return (
@@ -49,6 +52,7 @@ export default function App() {
                   <Route index element={<Navigate to="/passenger/dashboard" replace />} />
                   <Route path="dashboard" element={<PassengerDashboardPage />} />
                   <Route path="tickets" element={<PassengerTicketsPage />} />
+                  <Route path="profile" element={<PassengerProfilePage />} />
                 </Route>
               </Route>
 
@@ -67,6 +71,7 @@ export default function App() {
                   <Route path="routes" element={<AdminRoutesPage />} />
                   <Route path="schedules" element={<AdminSchedulesPage />} />
                   <Route path="analytics" element={<AdminAnalyticsPage />} />
+                  <Route path="profile" element={<AdminProfilePage />} />
                   <Route path="telemetry" element={<AdminDashboardPage />} />
                 </Route>
               </Route>
@@ -80,6 +85,7 @@ export default function App() {
                   <Route index element={<Navigate to="/driver/dashboard" replace />} />
                   <Route path="dashboard" element={<DriverDashboardPage />} />
                   <Route path="validate" element={<DriverValidatorPage />} />
+                  <Route path="profile" element={<DriverProfilePage />} />
                 </Route>
               </Route>
 

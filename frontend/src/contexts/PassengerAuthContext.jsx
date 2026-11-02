@@ -61,6 +61,14 @@ export function PassengerAuthProvider({ children }) {
     }
   };
 
+  const updatePassenger = (updatedPassenger) => {
+    setPassenger((prev) => {
+      const merged = { ...prev, ...updatedPassenger };
+      localStorage.setItem('smartbus_passenger_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const value = {
     passenger,
     token,
@@ -70,6 +78,7 @@ export function PassengerAuthProvider({ children }) {
     register,
     logout,
     refreshProfile,
+    updatePassenger,
   };
 
   return (

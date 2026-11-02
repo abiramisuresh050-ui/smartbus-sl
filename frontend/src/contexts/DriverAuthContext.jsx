@@ -58,6 +58,14 @@ export function DriverAuthProvider({ children }) {
     return await driverAuthService.changePassword(currentPassword, newPassword);
   };
 
+  const updateDriver = (updatedDriver) => {
+    setDriver((prev) => {
+      const merged = { ...prev, ...updatedDriver };
+      localStorage.setItem('smartbus_driver_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const value = {
     driver,
     token,
@@ -67,6 +75,7 @@ export function DriverAuthProvider({ children }) {
     logout,
     refreshProfile,
     changePassword,
+    updateDriver,
   };
 
   return (
