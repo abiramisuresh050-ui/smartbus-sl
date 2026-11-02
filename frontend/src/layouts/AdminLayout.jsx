@@ -111,22 +111,26 @@ export default function AdminLayout() {
 
         {/* Bottom Profile & Logout (Pinned to bottom) */}
         <div className="pt-4 border-t border-slate-800/80 mt-auto shrink-0">
-          <div className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 border border-slate-800 mb-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+          <NavLink
+            to="/admin/profile"
+            className="flex items-center space-x-3 p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 mb-3 transition group cursor-pointer"
+            title="Edit Admin Profile & Security"
+          >
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm group-hover:scale-105 transition">
               {admin?.fullName ? admin.fullName.charAt(0) : 'A'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white truncate">
+              <p className="text-xs font-semibold text-white truncate group-hover:text-emerald-400 transition">
                 {admin?.fullName || 'Administrator'}
               </p>
               <div className="flex items-center space-x-1">
                 <Shield className="w-3 h-3 text-emerald-400" />
                 <span className="text-[10px] text-emerald-400 font-mono font-medium truncate">
-                  {admin?.role || 'Admin'}
+                  {admin?.role || 'Admin'} &bull; Settings
                 </span>
               </div>
             </div>
-          </div>
+          </NavLink>
 
           <button
             onClick={handleLogout}
@@ -164,4 +168,3 @@ export default function AdminLayout() {
     </div>
   );
 }
-

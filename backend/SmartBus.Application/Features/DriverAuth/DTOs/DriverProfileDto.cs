@@ -11,6 +11,7 @@ public class DriverProfileDto
     public string? Email { get; set; }
     public bool IsActive { get; set; }
     public bool MustChangePassword { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
     public DateTime? LastLoginAtUtc { get; set; }
 
     // Assigned Fleet Vehicle Context
