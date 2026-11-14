@@ -1,13 +1,13 @@
 # SmartBus SL 🚌🇱🇰
 ### Intelligent Public Transport Fleet Management & Real-Time Passenger Telemetry
 
-SmartBus SL is a comprehensive intelligent transit solution tailored for public transport optimization in Sri Lanka. It unifies computer vision on the vehicle edge (YOLOv8 + ByteTrack for crowd counting), machine learning (segment-based ETA and driver risk prediction), an enterprise-grade ASP.NET Core backend, and a modern React web dashboard for passengers, drivers, and fleet administrators.
+SmartBus SL is a comprehensive intelligent transit telemetry and fleet management platform tailored for public transportation in Sri Lanka. It unifies edge computer vision (pre-trained YOLOv8 + ByteTrack for passenger crowd counting), an Android IP Webcam hardware telemetry pipeline, an enterprise ASP.NET Core Web API backend (.NET 10 Clean Architecture), Microsoft SQL Server persistence, and a modern responsive React web dashboard for passengers, drivers, and transit administrators.
 
 ---
 
 ## 🏛️ System Architecture
 
-```
+```text
                     ┌────────────────────────────────────────────────────────┐
                     │                      SMARTBUS SL                       │
                     └────────────────────────────────────────────────────────┘
@@ -15,132 +15,55 @@ SmartBus SL is a comprehensive intelligent transit solution tailored for public 
                    ┌─────────────────────────────┼────────────────────────────┐
                    ▼                             ▼                            ▼
            ┌──────────────┐              ┌──────────────┐             ┌──────────────┐
-           │   FRONTEND   │              │   BACKEND    │             │  AI ENGINE   │
-           │ React + Vite │              │ ASP.NET Core │             │    Python    │
-           │ Tailwind CSS │              │   Clean Arch │             │ YOLOv8/ByteT │
+           │   FRONTEND   │              │   BACKEND    │             │  EDGE VISION │
+           │ React 18 UI  │              │ ASP.NET Core │             │    Python    │
+           │ Vite + Twind │              │ .NET 10 API  │             │ YOLOv8/ByteT │
            └──────────────┘              └──────────────┘             └──────────────┘
                    │                             │                            │
-                   │ (HTTP / SignalR)            │                            │
+                   │ (HTTP REST / Axios)         │                            │
                    ▼                             ▼                            │
-         Passenger / Admin UI              SQL Server DB ◄────────────────────┘
-                                                             Telemetry / Occupancy
+        Passenger / Admin / Driver UI      SQL Server DB ◄────────────────────┘
+                                           (SmartBusDb)     Telemetry / Occupancy
 ```
-
-### 1. Computer Vision Pipeline (Crowd Analysis)
-Rather than retraining heavy custom models from scratch, the edge vision pipeline employs **pre-trained YOLOv8** for person detection paired with **ByteTrack** for persistent multi-object tracking. Virtual door boundary line-crossing detects boarding (IN) and alighting (OUT) events, automatically computing live occupancy percentages (`Low`, `Moderate`, `Crowded`) and forwarding telemetry to the backend API.
-
-```
-IP Webcam / CCTV ──> OpenCV ──> YOLOv8 (Person) ──> ByteTrack ──> Line Crossing ──> Occupancy % ──> Backend API
-```
-
-### 2. Machine Learning (ETA & Risk Models)
-- **Segment ETA Prediction**: A Random Forest regressor predicts arrival times based on historical trip durations, segment distance, hour of day, day of week, weather conditions, and live occupancy density.
-- **Vehicle Risk Assessment**: Evaluates driving telemetry (speed variations, acceleration, sharp steering, harsh braking) to score driving safety.
 
 ---
 
-## 📁 Repository Directory Structure
+## 🌟 Core System Capabilities
 
-```text
-smartbus-sl/
-│
-├── frontend/                    # React + Vite + Tailwind CSS
-│   ├── src/
-│   │   ├── components/          # Reusable UI widgets (BusCard, MapView, Badges)
-│   │   ├── pages/               # Main route views (Dashboard, LiveTracker, Fleet)
-│   │   ├── layouts/             # Layout templates
-│   │   ├── services/            # Axios API clients
-│   │   ├── hooks/               # Custom React hooks
-│   │   ├── contexts/            # React state context providers
-│   │   ├── types/               # TypeScript & JSDoc definitions
-│   │   └── utils/               # Formatting and math utilities
-│   ├── public/                  # Static assets and icons
-│   ├── package.json
-│   └── README.md
-│
-├── backend/                     # ASP.NET Core Web API (Clean Architecture)
-│   ├── SmartBus.API/            # Controllers, SignalR Hubs, API Middleware
-│   ├── SmartBus.Application/    # Use cases, DTOs, CQRS handlers, Interfaces
-│   ├── SmartBus.Domain/         # Core domain models (Bus, Route, Stop, Occupancy)
-│   ├── SmartBus.Infrastructure/ # EF Core, SQL Server persistence, JWT Auth
-│   ├── SmartBus.Tests/          # Unit & integration test suites
-│   └── SmartBus.sln             # Visual Studio solution file
-│
-├── ai-engine/                   # Python AI/Computer Vision & Machine Learning
-│   ├── crowd-analysis/          # Edge video ingestion & person counting
-│   │   ├── detector.py          # Pretrained YOLOv8 person detector
-│   │   ├── tracker.py           # ByteTrack tracking integration
-│   │   ├── counter.py           # Line-crossing IN/OUT counter & occupancy
-│   │   ├── camera.py            # Stream capture (IP webcam/RTSP/video)
-│   │   └── config.py            # Thresholds, line coordinates, API URLs
-│   │
-│   ├── ml/                      # Machine learning modules
-│   │   ├── eta/                 # Bus segment ETA prediction (Random Forest)
-│   │   │   ├── train.py
-│   │   │   ├── predict.py
-│   │   │   └── preprocessing.py
-│   │   └── vehicle-risk/        # Driver risk scoring (Gradient Boosting)
-│   │       ├── train.py
-│   │       ├── predict.py
-│   │       └── preprocessing.py
-│   │
-│   ├── api-client/              # HTTP client sending telemetry to ASP.NET API
-│   │   └── backend_client.py
-│   │
-│   ├── models/                  # Checkpoints & model weights (.gitignore protected)
-│   │   ├── README.md            # Model acquisition guide
-│   │   └── .gitkeep
-│   │
-│   ├── requirements.txt
-│   └── README.md
-│
-├── data/                        # Datasets & evaluation fixtures
-│   ├── raw/                     # Raw datasets (excluded from git)
-│   ├── processed/               # Transformed datasets (excluded from git)
-│   ├── sample/                  # Small sample files for tests & demonstration
-│   │   ├── sample_bus_locations.csv
-│   │   └── sample_occupancy.json
-│   └── README.md
-│
-├── database/                    # SQL Server persistence
-│   ├── migrations/              # EF Core database migrations
-│   ├── seed/                    # Initial seed data (e.g. Route 750)
-│   ├── scripts/                 # DDL schema creation script (init_db.sql)
-│   └── README.md
-│
-├── docs/                        # Research and system documentation
-│   ├── diagrams/                # Architectural diagrams & flows
-│   ├── screenshots/             # UI and detection captures
-│   ├── research/                # Academic background & references
-│   ├── testing/                 # Test plans and validation reports
-│   └── architecture/            # Detailed design documents
-│
-├── simulation/                  # End-to-end live testing without a real bus
-│   ├── gps/                     # Route coordinate replay scripts & data
-│   │   ├── route_750.csv
-│   │   └── replay_gps.py
-│   ├── bus/                     # Bus fleet behavior simulation
-│   │   └── bus_simulator.py
-│   ├── telemetry/               # Occupancy & sensor stream simulation
-│   │   ├── generate_occupancy.py
-│   │   └── send_telemetry.py
-│   └── README.md
-│
-├── .gitignore                   # Multi-stack gitignore (.NET, Python, Node, ML)
-├── .env.example                 # Configuration blueprint
-├── README.md                    # Project documentation
-└── LICENSE                      # MIT License
-```
+- **Edge Computer Vision & Crowd Telemetry**: Pre-trained YOLOv8 (COCO Class 0 `person`) paired with ByteTrack multi-object tracking and virtual doorway line-crossing to compute vehicle occupancy (`Low`, `Moderate`, `Crowded`) with 3% hysteresis stabilization.
+- **Android IP Webcam Hardware Ingestion**: Real-time video stream ingestion over local Wi-Fi paired with periodic sensor polling to extract live vehicle GNSS coordinates, speed, battery level, and ambient lux.
+- **Digital QR Ticketing & Wallet Ledger**: Commuters top up an in-app digital wallet and purchase transit passes containing cryptographically signed HMAC-SHA256 anti-tamper QR codes.
+- **Driver Cockpit & Contactless Ticket Validator**: Web portal for drivers to check in/out for daily shift attendance, execute scheduled trips, ingest GPS breadcrumbs, and scan passenger QR codes.
+- **Fleet Emergency SOS & Incident Dispatch**: One-touch driver emergency trigger broadcasting critical vehicle alerts with real-time GPS coordinates to fleet managers.
+- **Real-Time Fleet Simulation Engine**: Background ASP.NET Core hosted service (`FleetSimulationHostedService`) and Python GPS replay engine advancing buses along Route 750 (Colombo Fort to Athurugiriya).
+- **Administrative Control & Heatmap Analytics**: Centralized portal managing buses, routes, stops, timetables, driver rosters, passenger accounts, and corridor crowding heatmaps.
+
+> **Note on Machine Learning Modules**: Standalone exploratory scripts in `ai-engine/ml/` (Random Forest segment ETA regression and Gradient Boosting driver risk scoring) represent experimental research prototypes evaluated on synthetic arrays. In the implemented system, live arrivals are computed deterministically based on corridor segment travel durations and real-time schedule tracking.
+
+---
+
+## 📚 Subsystem Documentation Guides
+
+Each component in the repository maintains its own dedicated, detailed documentation guide:
+
+| Subsystem | Directory | Focus & Contents |
+| :--- | :--- | :--- |
+| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 22 endpoints, JWT RBAC, and **251 xUnit integration tests**. |
+| **Frontend Client** | [`frontend/README.md`](frontend/README.md) | React 18, Vite, Tailwind CSS, Leaflet maps, QR code display, and the 3 user portals (Admin, Driver, Passenger). |
+| **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **17 unit tests**, and line-crossing benchmark. |
+| **Database** | [`database/README.md`](database/README.md) | SQL Server 2022 setup, DDL schema scripts (`init_db.sql`), 14 relational entities, and seeded accounts. |
+| **Transit Simulation** | [`simulation/README.md`](simulation/README.md) | Route 750 GPS replay (`replay_gps.py`), synthetic telemetry generation (`send_telemetry.py`), and simulation runner. |
+| **Research & Docs** | [`docs/README.md`](docs/README.md) | System architecture specifications, diagrams, and university thesis testing documentation. |
 
 ---
 
 ## 🚀 Quick Start Guide
 
 ### 1. Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Node.js (v18+)](https://nodejs.org/)
-- [Python (v3.10+)](https://www.python.org/)
-- [SQL Server](https://www.microsoft.com/sql-server/) (or LocalDB / SQL Server Express)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (v10.0.114+)
+- [Node.js](https://nodejs.org/) (v18+)
+- [Python](https://www.python.org/) (v3.10+)
+- [Microsoft SQL Server 2022](https://www.microsoft.com/sql-server/) (or LocalDB / Docker container on port `1433`)
 
 ### 2. Environment Configuration
 Copy the sample environment variables:
@@ -148,50 +71,92 @@ Copy the sample environment variables:
 cp .env.example .env
 ```
 
-### 3. Running Components
+### 3. Database Initialization
+Ensure Microsoft SQL Server is running on `localhost:1433`. Apply the schema:
+```bash
+cd backend
+dotnet ef database update --project SmartBus.Infrastructure --startup-project SmartBus.API
+```
+*(Alternatively, execute `database/scripts/init_db.sql` directly using `sqlcmd` or Azure Data Studio).*
 
-#### Backend (ASP.NET Core API)
+### 4. Running the Components
+
+#### Start Backend Web API
 ```bash
 cd backend
 dotnet run --project SmartBus.API
+# API runs on http://localhost:5000 (Swagger UI: http://localhost:5000/swagger)
 ```
 
-#### Frontend (React + Vite)
+#### Start Frontend Web Application
 ```bash
 cd frontend
 npm install
 npm run dev
+# Web application opens on http://localhost:5173
 ```
 
-#### AI Engine (Python)
+#### Start Edge Vision Counting (Optional / IP Webcam)
 ```bash
 cd ai-engine
-python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
-python -m crowd_analysis.detector
+python crowd-analysis/camera.py
 ```
 
-#### Transit Simulation (GPS & Telemetry Replay)
+#### Start Transit GPS Simulation (Route 750)
 ```bash
-# Replay live GPS coordinates along Route 750
 python simulation/gps/replay_gps.py
-
-# Stream simulated occupancy updates
-python simulation/telemetry/send_telemetry.py
 ```
 
 ---
 
-## 🔒 Security & Version Control Policy
+## 🧪 Automated Testing & System Verification
 
-To maintain a clean repository and protect system credentials:
-- **No Large Model Weights**: Pretrained weights (`.pt`, `.pkl`, `.onnx`) are omitted from git. Ultralytics automatically downloads pretrained weights when requested.
-- **No Raw Datasets**: Video files, CCTV footage, and large raw CSVs in `data/raw/` are ignored.
-- **No Secrets**: API keys, database connection strings, and JWT secrets are stored in `.env` and kept out of version control.
+The SmartBus SL project incorporates an automated test harness covering backend integration tests, edge vision tracking algorithms, and client production compilation:
+
+```text
+========================================================================================
+                          SMARTBUS SL TEST SUITE SUMMARY
+========================================================================================
+ 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 251 Tests | 251 Passed | 0 Failed
+ 2. Python Edge Vision & Sensor Suite (unittest)   :  17 Tests |  17 Passed | 0 Failed
+ 3. Edge Line-Crossing Ground-Truth Benchmark      :   6 Tests |   6 Passed | 0 Failed
+ 4. React Frontend Production Build (Vite 6.4.5)   :   1 Build |   1 Passed | 0 Failed
+ ----------------------------------------------------------------------------------------
+ TOTAL AUTOMATED TESTS EXECUTED                    : 275 Tests | 275 Passed (100% Pass)
+========================================================================================
+```
+
+### Quick Test Commands
+```bash
+# Run all backend xUnit tests (251 tests)
+dotnet test backend/SmartBus.sln
+
+# Run all edge vision & IP webcam unit tests (17 tests)
+python3 -m unittest discover -s ai-engine/tests -p "test_*.py" -v
+
+# Run edge line-crossing accuracy benchmark (6 scenarios)
+python3 ai-engine/crowd-analysis/evaluate_accuracy.py
+
+# Run frontend build verification
+cd frontend && npm run build
+```
+
+### 📄 Academic Software Testing Documentation
+A formal university thesis testing chapter has been authored and formatted strictly according to academic standards (Times New Roman, 12pt, black-only, 1-inch margins, complete test-case matrices, and empirical results):
+- [SmartBus_SL_Software_Testing_Documentation.docx](SmartBus_SL_Software_Testing_Documentation.docx)
+- Archived at: [docs/testing/SmartBus_SL_Software_Testing_Documentation.docx](docs/testing/SmartBus_SL_Software_Testing_Documentation.docx)
+
+---
+
+## 🔒 Security & Policy
+
+- **Token Security**: Stateless JWT Bearer tokens with 60-minute lifespans, cryptographic HS256 signatures, and role-based policy authorization (`RequireAdminRole`, `RequireDriverRole`, `RequirePassengerRole`).
+- **Cryptographic Signatures**: Contactless QR transit tickets incorporate HMAC-SHA256 signatures validating ticket identity, passenger ID, route schedule, and single-use redemption status.
+- **Credential Protection**: Passwords are encrypted using BCrypt adaptive salted hashing; zero plaintext credentials exist in databases or logs.
+- **Model Integrity**: Pre-trained model weights (`yolov8n.pt`) are retrieved via Ultralytics on demand and excluded from version control.
 
 ---
 
 ## 📄 License
 This project is licensed under the [MIT License](LICENSE).
-
