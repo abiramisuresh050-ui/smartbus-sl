@@ -1,0 +1,218 @@
+@startuml EntityRelationshipDiagram
+!pragma layout smetana
+title SmartBus SL - Relational Database Schema ERD (SQL Server 2022 - A4 Portrait)
+
+' === CRISP 1:1 A4 PORTRAIT STYLING (ZERO BLUR / ZERO ZOOM) ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 20
+skinparam ranksep 28
+
+skinparam entity {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.0
+    FontColor #17202A
+    FontSize 10
+    AttributeFontSize 9
+    ArrowColor #34495E
+    ArrowFontSize 9
+}
+
+top to bottom direction
+
+' === TIER 1: CORE ROOTS (MAX 3 WIDE) ===
+entity "Routes" as Routes #EBF5FB {
+    * Id : int <<PK, Identity>>
+    --
+    * RouteNumber : nvarchar(20)
+    * Origin : nvarchar(100)
+    * Destination : nvarchar(100)
+    * BaseFare : decimal(18,2)
+    * DistanceKm : float
+    * EstimatedDurationMinutes : int
+    * IsActive : bit
+}
+
+entity "Drivers" as Drivers #EAFAF1 {
+    * Id : int <<PK, Identity>>
+    --
+    * Name : nvarchar(100)
+    * Email : nvarchar(100)
+    * PasswordHash : nvarchar(255)
+    * LicenseNumber : nvarchar(50)
+    * Status : nvarchar(20)
+    AssignedBusId : nvarchar(20) <<FK>>
+}
+
+entity "Admins" as Admins #EAECEE {
+    * Id : int <<PK, Identity>>
+    --
+    * Username : nvarchar(50)
+    * PasswordHash : nvarchar(255)
+    * Email : nvarchar(100)
+    * Role : nvarchar(20)
+    * CreatedAt : datetime2
+}
+
+Routes -[hidden]right- Drivers
+Drivers -[hidden]right- Admins
+
+' === TIER 2: NETWORK & ATTENDANCE (MAX 3 WIDE) ===
+entity "Stops" as Stops #EBF5FB {
+    * Id : int <<PK, Identity>>
+    --
+    * RouteId : int <<FK>>
+    * Name : nvarchar(100)
+    * Latitude : float
+    * Longitude : float
+    * SequenceOrder : int
+    * FareFromOrigin : decimal(18,2)
+}
+
+entity "Buses" as Buses #EBF5FB {
+    * Id : nvarchar(20) <<PK>>
+    --
+    * RegistrationNumber : nvarchar(20)
+    * TotalCapacity : int
+    * MaxCapacity : int
+    * CurrentOccupancy : int
+    * Status : nvarchar(20)
+    AssignedRouteId : nvarchar(20)
+}
+
+entity "DriverAttendances" as DriverAttendances #EAFAF1 {
+    * Id : int <<PK, Identity>>
+    --
+    * DriverId : int <<FK>>
+    * ClockInTime : datetime2
+    ClockOutTime : datetime2
+    TotalHours : float
+    * Status : nvarchar(20)
+}
+
+' === TIER 3: TELEMETRY & SCHEDULES (MAX 3 WIDE) ===
+entity "Schedules" as Schedules #EBF5FB {
+    * Id : int <<PK, Identity>>
+    --
+    * RouteId : nvarchar(20)
+    * BusId : nvarchar(20) <<FK>>
+    * DriverId : int <<FK>>
+    * DepartureTime : datetime2
+    * ArrivalTime : datetime2
+    * Status : nvarchar(20)
+    ActualDeparture : datetime2
+    ActualArrival : datetime2
+}
+
+entity "OccupancyLogs" as OccupancyLogs #EAFAF1 {
+    * Id : bigint <<PK, Identity>>
+    --
+    * BusId : nvarchar(20) <<FK>>
+    * InCount : int
+    * OutCount : int
+    * CurrentOccupancy : int
+    * CrowdDensityStatus : nvarchar(20)
+    * Timestamp : datetime2
+}
+
+entity "GpsLocations" as GpsLocations #EAFAF1 {
+    * Id : bigint <<PK, Identity>>
+    --
+    * BusId : nvarchar(20) <<FK>>
+    * Latitude : float
+    * Longitude : float
+    * SpeedKmh : float
+    * RecordedAt : datetime2
+}
+
+' === TIER 4: INCIDENTS & COMMUTER ROOT (2 WIDE) ===
+entity "TransitIncidents" as TransitIncidents #EAFAF1 {
+    * Id : int <<PK, Identity>>
+    --
+    * IncidentId : nvarchar(50)
+    DriverId : int <<FK>>
+    BusId : nvarchar(20) <<FK>>
+    RouteId : nvarchar(20)
+    * Severity : nvarchar(20)
+    * Status : nvarchar(20)
+    * Description : nvarchar(1000)
+    Latitude : float
+    Longitude : float
+    * ReportedAt : datetime2
+    ResolvedAt : datetime2
+}
+
+entity "Passengers" as Passengers #FDEDEC {
+    * Id : int <<PK, Identity>>
+    --
+    * FullName : nvarchar(100)
+    * Email : nvarchar(100)
+    * PasswordHash : nvarchar(255)
+    * ContactNumber : nvarchar(20)
+    * WalletBalance : decimal(18,2)
+    * CreatedAt : datetime2
+}
+
+' === TIER 5: TICKETING & FINANCE (MAX 3 WIDE) ===
+entity "Tickets" as Tickets #FDEDEC {
+    * Id : bigint <<PK, Identity>>
+    --
+    * TicketNumber : nvarchar(50)
+    * PassengerId : int <<FK>>
+    * RouteId : nvarchar(20)
+    BusId : nvarchar(20) <<FK>>
+    * FareAmount : decimal(18,2)
+    * Status : nvarchar(20)
+    * IssuedAtUtc : datetime2
+    * ExpiresAtUtc : datetime2
+    ValidatedAtUtc : datetime2
+    ValidatedByDriverId : int <<FK>>
+}
+
+entity "WalletTransactions" as WalletTransactions #FDEDEC {
+    * Id : bigint <<PK, Identity>>
+    --
+    * PassengerId : int <<FK>>
+    * Amount : decimal(18,2)
+    * Type : nvarchar(20)
+    * Status : nvarchar(20)
+    Reference : nvarchar(100)
+    * Timestamp : datetime2
+}
+
+entity "PassengerFavorites" as PassengerFavorites #FDEDEC {
+    * Id : int <<PK, Identity>>
+    --
+    * PassengerId : int <<FK>>
+    * RouteId : nvarchar(20)
+    * CreatedAt : datetime2
+}
+
+' === VERTICAL LAYOUT ANCHORS (GUARANTEES <= 3 TABLES PER ROW) ===
+Schedules -[hidden]down- TransitIncidents
+OccupancyLogs -[hidden]down- Passengers
+
+' === CROW'S FOOT RELATIONSHIPS ===
+Routes ||--o{ Stops : "RouteId"
+Routes |o--o{ Buses : "AssignedRouteId"
+Drivers ||--o{ DriverAttendances : "DriverId"
+
+Buses ||--o{ Schedules : "BusId"
+Routes ||--o{ Schedules : "RouteId"
+Drivers ||--o{ Schedules : "DriverId"
+
+Buses ||--o{ OccupancyLogs : "BusId"
+Buses ||--o{ GpsLocations : "BusId"
+Buses |o--o{ TransitIncidents : "BusId"
+Drivers |o--o{ TransitIncidents : "DriverId"
+
+Passengers ||--o{ Tickets : "PassengerId"
+Passengers ||--o{ WalletTransactions : "PassengerId"
+Passengers ||--o{ PassengerFavorites : "PassengerId"
+Buses |o--o{ Tickets : "BusId"
+Drivers |o--o{ Tickets : "ValidatedByDriverId"
+
+@enduml

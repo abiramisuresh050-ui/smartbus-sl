@@ -1,0 +1,165 @@
+<mxGraphModel dx="1575" dy="-142" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-155" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontColor=#1A252F;" value="SmartBus SL - DFD Level 2 (Process 3.0 &amp; 4.0 Decomposition)" vertex="1">
+      <mxGeometry height="35" width="650" x="430" y="1585" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-156" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=9;fontColor=#566573;" value="Detailed Micro-Processes for Edge AI Telemetry Ingestion &amp; Cryptographic QR Ticketing (A4 Portrait)" vertex="1">
+      <mxGeometry height="20" width="650" x="430" y="1620" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-157" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=10;fontStyle=1;fillColor=#FEFDF5;strokeColor=#D6B656;dashed=1;dashPattern=3 3;fontColor=#9A7D0A;spacingLeft=10;spacingTop=6;" value="Decomposition: 3.0 Live Telemetry &amp; Edge Vision Ingestion Pipeline" vertex="1">
+      <mxGeometry height="420" width="870" x="320" y="1650" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-158" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=9.5;fontStyle=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#7E5109;" value="IP WEBCAM(RTSP / MJPEG)" vertex="1">
+      <mxGeometry height="45" width="130" x="340" y="1705" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-159" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=9.5;fontStyle=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#7E5109;" value="GNSS SENSOR(NMEA / GPS)" vertex="1">
+      <mxGeometry height="45" width="130" x="340" y="1855" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-160" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.1 Frame Capture &amp;Preprocessing (640x640)" vertex="1">
+      <mxGeometry height="45" width="150" x="560" y="1705" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-161" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.2 YOLOv8n PersonDetection (Confidence &gt;= 0.5)" vertex="1">
+      <mxGeometry height="45" width="150" x="780" y="1705" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-162" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.3 ByteTrack Association&amp; Trajectory Kalman Filter" vertex="1">
+      <mxGeometry height="45" width="150" x="1020" y="1705" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-163" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.4 Virtual Line Crossing &amp;Debounce Hysteresis" vertex="1">
+      <mxGeometry height="50" width="150" x="1030" y="1835" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-164" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.5 Telemetry Packager(JSON Ingestion Payload)" vertex="1">
+      <mxGeometry height="50" width="150" x="790" y="1835" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-165" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="3.6 Occupancy Aggregator&amp; Capacity Status Sync" vertex="1">
+      <mxGeometry height="50" width="150" x="520" y="1835" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-166" parent="1" style="shape=partialRectangle;top=0;bottom=0;fillColor=#FCF3CF;strokeColor=#B7950B;strokeWidth=1.5;fontSize=8.5;fontStyle=1;fontColor=#7D6608;align=center;" value="D3 | FleetBuses (CurrentOccupancy, Lat/Lon)" vertex="1">
+      <mxGeometry height="35" width="190" x="610" y="1965" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-167" parent="1" style="shape=partialRectangle;top=0;bottom=0;fillColor=#FCF3CF;strokeColor=#B7950B;strokeWidth=1.5;fontSize=8.5;fontStyle=1;fontColor=#7D6608;align=center;" value="D3.1 | TelemetryLogs (History Audit)" vertex="1">
+      <mxGeometry height="35" width="200" x="840" y="1965" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-168" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=10;fontStyle=1;fillColor=#FAF7FC;strokeColor=#A569BD;dashed=1;dashPattern=3 3;fontColor=#6C3483;spacingLeft=10;spacingTop=6;" value="Decomposition: 4.0 Commuter Wallet &amp; Cryptographic QR Ticketing Engine" vertex="1">
+      <mxGeometry height="420" width="990" x="260" y="2105" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-169" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=9.5;fontStyle=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#1D3557;" value="COMMUTER /PASSENGER" vertex="1">
+      <mxGeometry height="45" width="130" x="280" y="2155" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-170" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=9.5;fontStyle=1;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#1E4620;" value="BUS DRIVER /VALIDATOR" vertex="1">
+      <mxGeometry height="45" width="130" x="280" y="2345" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-171" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.1 Origin/Destination StopFare Calculation" vertex="1">
+      <mxGeometry height="45" width="150" x="530" y="2155" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-173" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.3 HMAC-SHA256 TokenGeneration &amp; QR Render" vertex="1">
+      <mxGeometry height="45" width="150" x="1070" y="2155" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-174" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.4 QR Code PayloadDecode &amp; Decrypt" vertex="1">
+      <mxGeometry height="45" width="150" x="1080" y="2345" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-175" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.5 Cryptographic Verification&amp; Replay Attack Check" vertex="1">
+      <mxGeometry height="45" width="150" x="810" y="2345" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-176" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.6 Ticket Status Transition(Active -&gt; Used)" vertex="1">
+      <mxGeometry height="45" width="150" x="560" y="2345" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-177" parent="1" style="shape=partialRectangle;top=0;bottom=0;fillColor=#FCF3CF;strokeColor=#B7950B;strokeWidth=1.5;fontSize=8.5;fontStyle=1;fontColor=#7D6608;align=center;" value="D4.1 | Wallets (Ledger &amp; Top-Ups)" vertex="1">
+      <mxGeometry height="35" width="190" x="550" y="2260" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-178" parent="1" style="shape=partialRectangle;top=0;bottom=0;fillColor=#FCF3CF;strokeColor=#B7950B;strokeWidth=1.5;fontSize=8.5;fontStyle=1;fontColor=#7D6608;align=center;" value="D4.2 | Tickets (HMAC Token, Status)" vertex="1">
+      <mxGeometry height="35" width="200" x="780" y="2260" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-179" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#BDC3C7;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;DFD Level 2 Technical Micro-Decompositions:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Subsystem 3.0 (Edge AI):&lt;/b&gt; Implemented in Python 3.12 using Ultralytics YOLOv8n for edge person detection and ByteTrack for cross-frame object trajectory association. Virtual line crossing is filtered via hysteresis debounce buffers to prevent double-counting vibrating door passengers.&lt;br&gt;• &lt;b&gt;Subsystem 4.0 (Ticketing Security):&lt;/b&gt; Implemented in ASP.NET Core 10 using cryptographic HMAC-SHA256 tokens signed with server-side secret keys. Prevents barcode screenshot replay attacks through atomic state validation and single-use status transition." vertex="1">
+      <mxGeometry height="90" width="770" x="260" y="2545" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-180" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-158" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-160" value="RTSP Video Stream">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-181" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-160" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-161" value="RGB Tensors">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-182" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-161" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-162" value="BBoxes [x,y,w,h]">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-183" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-162" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-163" value="Tracked Centroids">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-184" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-163" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-164" value="In/Out Counts">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-185" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-159" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.115;entryY=-0.028;entryDx=0;entryDy=0;entryPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-164" value="Lat / Lon / Speed">
+      <mxGeometry relative="1" x="0.0093" as="geometry">
+        <Array as="points">
+          <mxPoint x="437.5" y="1810" />
+          <mxPoint x="727.25" y="1810" />
+        </Array>
+        <mxPoint x="440" y="1811.0565789473683" as="sourcePoint" />
+        <mxPoint x="680" y="1800.003947368421" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-186" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-164" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-165" value="HTTP Telemetry POST">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-187" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-165" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-166" value="Update Occupancy">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-188" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-164" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-167" value="Insert Audit Record">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-189" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-169" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-171" value="Select Route &amp; Stops">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-190" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-171" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-172" value="Required Base Fare">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-191" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-172" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-177" value="Deduct Balance">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-192" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-172" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-173" value="Payment Confirmed">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-193" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-173" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-178" value="Save Token &amp; ValidWindow">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-194" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-172" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-169" value="Deliver Signed QR Code">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="590" y="2230" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-195" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-170" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-174" value="Scan Camera QR Frame">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="750" y="2470" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-196" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-174" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-175" value="Extracted Token Hash">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-197" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-175" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-178" value="Check Active State">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-198" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-175" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-176" value="Signature Valid">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-199" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-176" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-178" value="Update Status = Used">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-200" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-176" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-170" value="Green Access Granted Beep">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-201" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-173" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-172" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="950" y="2178" as="sourcePoint" />
+        <mxPoint x="410" y="2178" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-172" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;" value="4.2 Atomic Wallet BalanceDebit &amp; Ledger Update" vertex="1">
+      <mxGeometry height="45" width="150" x="780" y="2155" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

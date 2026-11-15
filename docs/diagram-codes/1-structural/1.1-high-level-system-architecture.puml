@@ -1,0 +1,74 @@
+@startuml HighLevelSystemArchitecture
+!pragma layout smetana
+title SmartBus SL - High-Level System Architecture (IEEE 42010 Macro View)
+
+' === A4 PORTRAIT CLEAN STYLING ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 20
+skinparam ranksep 25
+
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    FontStyle bold
+}
+
+skinparam rectangle {
+    BackgroundColor #F8F9FA
+    BorderColor #2C3E50
+    BorderThickness 1.0
+}
+
+skinparam database {
+    BackgroundColor #E8F8F5
+    BorderColor #117A65
+    BorderThickness 1.2
+}
+
+skinparam node {
+    BackgroundColor #FEF9E7
+    BorderColor #B7950B
+    BorderThickness 1.0
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.0
+skinparam ArrowFontSize 9
+
+' === TIER 1: PRESENTATION TIER & EDGE SENSING TIER (INPUTS TO APPLICATION) ===
+package "1. Presentation Tier (React 18.3 SPA)" {
+    rectangle "Admin Operations Portal\n• Live Fleet Tracking & Dispatch\n• Route, Bus & Schedule Admin\n• Emergency SOS Triage" as UI_Admin #FDEDEC
+    rectangle "Driver Cockpit & Validator\n• Trip Waypoint Navigation\n• Contactless QR Scanner\n• Attendance & SOS Panic" as UI_Driver #FDEDEC
+    rectangle "Passenger Mobile Portal\n• Route Finder & Live Density\n• Digital Wallet Top-Up\n• Signed QR Ticket Purchase" as UI_Passenger #FDEDEC
+}
+
+package "4. Edge Vision & Sensor Tier (On-Vehicle IoT)" {
+    node "Android Phone (IP Webcam)\n• Video Stream (:8080/video)\n• GNSS Speed & Lat/Lon (/sensors.json)" as HardwareCam
+    node "Python 3.12 Edge Daemon\n• Pre-trained YOLOv8n (Class 0: Person)\n• ByteTrack Centroid Tracking\n• Line Crossing (15px) & 3% Hysteresis" as EdgeDaemon
+}
+
+' === TIER 2: APPLICATION & API TIER (CENTER) ===
+package "2. Application & API Tier (Central Server)" {
+    rectangle "ASP.NET Core 10 Web API\n• 22 RESTful Minimal API Modules  |  JWT HS256 & RBAC\n• FleetSimulationHostedService (Route 750 Simulator)\n• Entity Framework Core 10.0 ORM Provider" as AppServer #EAFAF1
+}
+
+' === TIER 3: PERSISTENCE TIER (BOTTOM) ===
+package "3. Persistence Tier (Database)" {
+    database "Microsoft SQL Server 2022 (SmartBusDb)\n• 14 Relational Tables (ACID Transactions)\n• Telemetry (OccupancyLogs, GpsLocations)\n• Financial Ledger (Tickets, WalletTransactions)" as SQLDB
+}
+
+' === NON-CROSSING PROTOCOL FLOWS ===
+UI_Admin <--> AppServer : "REST / JWT (:5000)"
+UI_Driver <--> AppServer : "REST / JWT (:5000)"
+UI_Passenger <--> AppServer : "REST / JWT (:5000)"
+
+HardwareCam -right-> EdgeDaemon : "Wi-Fi MJPEG\n& Sensors (:8080)"
+EdgeDaemon --> AppServer : "HTTP POST\n/occupancy & /location"
+
+AppServer <--> SQLDB : "ADO.NET / TDS Protocol (Port 1433)"
+
+@enduml

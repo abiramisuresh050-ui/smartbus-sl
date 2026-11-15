@@ -1,0 +1,67 @@
+@startuml ActivityLineCrossingAlgorithm
+!pragma layout smetana
+title SmartBus SL - Doorway Line-Crossing Algorithm Activity Flow (UML 2.5 A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+
+skinparam activity {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    StartColor #27AE60
+    EndColor #C0392B
+    DiamondBackgroundColor #FEF9E7
+    DiamondBorderColor #D4AC0D
+}
+
+start
+:Receive Video Frame Tracks from ByteTrack;
+:Compute threshold_y = line_y * frame_height;
+:Reset latest_event = null;
+
+while (More active tracks in current frame?) is (yes)
+    :Extract track_id and centroid (cx, cy);
+    
+    if (track_id in track_origins?) then (no)
+        :Initialize track_origins[track_id] = cy;
+    endif
+
+    if (track_id in tracked_positions?) then (yes)
+        :prev_y = tracked_positions[track_id]
+        origin_y = track_origins[track_id]
+        displacement = cy - origin_y;
+
+        if (prev_y < threshold_y <= cy\nAND displacement >= 15.0 px\nAND track_id not in counted_in_ids?) then (yes)
+            :Boarding Event (IN) Detected;
+            :in_count += 1;
+            :counted_in_ids.add(track_id);
+            :counted_out_ids.discard(track_id);
+            :latest_event = "IN";
+        elseif (prev_y > threshold_y >= cy\nAND displacement <= -15.0 px\nAND track_id not in counted_out_ids?) then (yes)
+            :Alighting Event (OUT) Detected;
+            :out_count += 1;
+            :counted_out_ids.add(track_id);
+            :counted_in_ids.discard(track_id);
+            :latest_event = "OUT";
+        endif
+    endif
+
+    :tracked_positions[track_id] = cy;
+endwhile (no)
+
+:raw_occupancy = in_count - out_count;
+:current_occupancy = max(0, min(max_capacity, raw_occupancy));
+:occupancy_rate = min(100.0, (current_occupancy / total_capacity) * 100.0);
+:crowd_level = _classify_with_hysteresis(occupancy_rate);
+:seats_available = max(0, total_capacity - current_occupancy);
+
+:Package Telemetry Payload\n{in_count, out_count, current_occupancy, occupancy_rate, crowd_level};
+:Dispatch HTTP POST to /api/buses/{id}/occupancy;
+
+stop
+
+@enduml

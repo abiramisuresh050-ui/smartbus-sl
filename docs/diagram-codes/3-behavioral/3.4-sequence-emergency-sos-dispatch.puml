@@ -1,0 +1,106 @@
+@startuml SequenceEmergencySosDispatch
+!pragma layout smetana
+title SmartBus SL - Emergency SOS Panic Signal & Incident Resolution (A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+actor "Transit Driver" as Driver
+box "Driver Mobile Console" #FEF9E7
+    participant "Driver Cockpit\n(DriverSosModal.jsx)" as DUI
+end box
+
+box "Backend & Persistence" #EAFAF1
+    participant "Driver Incident API\n(DriverIncidentEndpoints)" as DriverAPI
+    database "SQL Server 2022\n(TransitIncidents)" as DB
+    participant "Admin Incident API\n(AdminIncidentEndpoints)" as AdminAPI
+end box
+
+box "Operations Control Center" #FDEDEC
+    participant "Dispatcher Dashboard\n(IncidentManagement.jsx)" as AUI
+    actor "Safety Dispatcher" as Disp
+end box
+
+== Phase 1: High-Priority Emergency SOS Ingestion ==
+Driver -> DUI: Press and hold "EMERGENCY SOS" Button (3s)
+activate DUI
+DUI -> DUI: Capture GPS Coordinates (Lat: 6.9147, Lon: 79.9729)
+DUI -> DriverAPI: POST /api/driver/incidents/sos\nHeader: Bearer {DriverJWT}\nPayload: {Latitude, Longitude, Reason: "Emergency"}
+activate DriverAPI
+
+DriverAPI -> DB: INSERT INTO TransitIncidents (\nIncidentId = 'SOS-20261103-X89B1',\nDriverId = 12, BusId = 'BUS-01', RouteId = 'ROUTE-750',\nSeverity = 'Critical', Status = 'Open',\nReportedAt = GETUTCDATE(), Latitude = 6.9147, Longitude = 79.9729)
+activate DB
+DB --> DriverAPI: 201 Created (Id: 88, IncidentId: 'SOS-20261103-X89B1')
+deactivate DB
+
+DriverAPI --> DUI: 200 OK {success: true, incidentId: "SOS-...", message: "Emergency team notified"}
+deactivate DriverAPI
+DUI --> Driver: Screen pulses RED with emergency hotlines (119 / 1990)
+deactivate DUI
+
+== Phase 2: Dispatcher Triage & Resolution ==
+loop Dispatcher Polling Interval (~3 seconds)
+    AUI -> AdminAPI: GET /api/admin/incidents?status=Open
+    activate AUI
+    activate AdminAPI
+    AdminAPI -> DB: SELECT * FROM TransitIncidents WHERE Status = 'Open' ORDER BY ReportedAt DESC
+    activate DB
+    DB --> AdminAPI: 1 Critical Record ('SOS-20261103-X89B1')
+    deactivate DB
+    AdminAPI --> AUI: JSON Array with Critical Incident
+    deactivate AdminAPI
+    deactivate AUI
+end
+
+AUI -> AUI: Trigger Red Blinking Banner & High-Priority Audio Alarm
+Disp -> AUI: Click SOS Alert Banner
+activate AUI
+AUI --> Disp: Open Incident Dossier (Bus BUS-01, Driver contact, GPS map pin)
+
+Disp -> AUI: Click "Acknowledge & Investigate"
+AUI -> AdminAPI: PUT /api/admin/incidents/88\nPayload: {Status: "Investigating", ResolutionNotes: "Emergency dispatched"}
+activate AdminAPI
+AdminAPI -> DB: UPDATE TransitIncidents SET Status = 'Investigating' WHERE Id = 88
+activate DB
+DB --> AdminAPI: Updated
+deactivate DB
+AdminAPI --> AUI: 200 OK {status: "Investigating"}
+deactivate AdminAPI
+AUI --> Disp: Status updated to 'Investigating'
+
+note over Disp
+  Safety Dispatcher coordinates on-site assistance:
+  - Sri Lanka Police (119)
+  - 1990 Suwa Seriya Emergency Ambulance
+  - Operational replacement bus dispatched
+end note
+
+Disp -> AUI: Click "Resolve Incident"
+AUI -> AdminAPI: PUT /api/admin/incidents/88\nPayload: {Status: "Resolved", ResolutionNotes: "Patient evacuated; service resumed"}
+activate AdminAPI
+AdminAPI -> DB: UPDATE TransitIncidents SET Status = 'Resolved', ResolvedAt = GETUTCDATE() WHERE Id = 88
+activate DB
+DB --> AdminAPI: Updated
+deactivate DB
+AdminAPI --> AUI: 200 OK {status: "Resolved"}
+deactivate AdminAPI
+AUI --> Disp: Incident badge turns Green; Audio siren ceases
+deactivate AUI
+
+@enduml

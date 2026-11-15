@@ -1,0 +1,197 @@
+@startuml UMLDomainClassDiagram
+!pragma layout smetana
+title SmartBus SL - Domain Entity Class Diagram (UML 2.5 - A4 Portrait)
+
+' === CRISP 1:1 A4 PORTRAIT STYLING (ZERO BLUR / ZERO ZOOM) ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 20
+skinparam ranksep 28
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.0
+    FontColor #17202A
+    FontSize 10
+    AttributeFontSize 9
+    ArrowColor #34495E
+    ArrowFontSize 9
+}
+
+top to bottom direction
+
+' === TIER 1: CORE ROOTS (MAX 3 WIDE) ===
+class Route <<Transit Network>> #EBF5FB {
+    +int Id
+    +string RouteNumber
+    +string Origin
+    +string Destination
+    +decimal BaseFare
+    +double DistanceKm
+    +bool IsActive
+}
+
+class Driver <<Operations>> #EAFAF1 {
+    +int Id
+    +string Name
+    +string Email
+    +string LicenseNumber
+    +string Status
+    +string? AssignedBusId
+}
+
+class Admin <<Governance>> #EAECEE {
+    +int Id
+    +string Username
+    +string Email
+    +string Role
+}
+
+Route -[hidden]right- Driver
+Driver -[hidden]right- Admin
+
+' === TIER 2: NETWORK & SHIFT ENTITIES (MAX 3 WIDE) ===
+class Stop <<Transit Network>> #EBF5FB {
+    +int Id
+    +int RouteId
+    +string Name
+    +double Latitude
+    +double Longitude
+    +int SequenceOrder
+    +decimal FareFromOrigin
+}
+
+class Bus <<Transit Network>> #EBF5FB {
+    +string Id <<PK>>
+    +string RegistrationNumber
+    +int TotalCapacity
+    +int MaxCapacity
+    +int CurrentOccupancy
+    +string Status
+    +string AssignedRouteId
+}
+
+class DriverAttendance <<Operations>> #EAFAF1 {
+    +int Id
+    +int DriverId
+    +DateTime ClockInTime
+    +DateTime? ClockOutTime
+    +double? TotalHours
+    +string Status
+}
+
+' === TIER 3: TELEMETRY & SCHEDULES (MAX 3 WIDE) ===
+class Schedule <<Transit Network>> #EBF5FB {
+    +int Id
+    +string RouteId
+    +string BusId
+    +int DriverId
+    +DateTime DepartureTime
+    +DateTime ArrivalTime
+    +string Status
+    +DateTime? ActualDeparture
+    +DateTime? ActualArrival
+}
+
+class OccupancyLog <<Telemetry>> #EAFAF1 {
+    +long Id
+    +string BusId
+    +int InCount
+    +int OutCount
+    +int CurrentOccupancy
+    +string CrowdDensityStatus
+    +DateTime Timestamp
+}
+
+class GpsLocation <<Telemetry>> #EAFAF1 {
+    +long Id
+    +string BusId
+    +double Latitude
+    +double Longitude
+    +double SpeedKmh
+    +DateTime RecordedAt
+}
+
+' === TIER 4: INCIDENTS & COMMUTER ROOT (2 WIDE) ===
+class TransitIncident <<Operations>> #EAFAF1 {
+    +int Id
+    +string IncidentId
+    +int? DriverId
+    +string? BusId
+    +string? RouteId
+    +string Severity
+    +string Status
+    +string Description
+    +double? Latitude
+    +double? Longitude
+    +DateTime ReportedAt
+    +DateTime? ResolvedAt
+}
+
+class Passenger <<Commuter>> #FDEDEC {
+    +int Id
+    +string FullName
+    +string Email
+    +decimal WalletBalance
+    +string ContactNumber
+}
+
+' === TIER 5: TICKETING & FINANCE (MAX 3 WIDE) ===
+class Ticket <<Ticketing>> #FDEDEC {
+    +long Id
+    +string TicketNumber
+    +int PassengerId
+    +string RouteId
+    +string? BusId
+    +decimal FareAmount
+    +string Status
+    +DateTime IssuedAtUtc
+    +DateTime ExpiresAtUtc
+    +DateTime? ValidatedAtUtc
+    +int? ValidatedByDriverId
+}
+
+class WalletTransaction <<Finance>> #FDEDEC {
+    +long Id
+    +int PassengerId
+    +decimal Amount
+    +string Type
+    +string Status
+    +string Reference
+    +DateTime Timestamp
+}
+
+class PassengerFavorite <<Commuter>> #FDEDEC {
+    +int Id
+    +int PassengerId
+    +string RouteId
+    +DateTime CreatedAt
+}
+
+' === VERTICAL LAYOUT ANCHORS (GUARANTEES <= 3 BOXES PER ROW) ===
+Schedule -[hidden]down- TransitIncident
+OccupancyLog -[hidden]down- Passenger
+
+' === DOMAIN RELATIONSHIPS & MULTIPLICITIES ===
+Route "1" *-- "0..*" Stop : has
+Route "1" o-- "0..*" Bus : routes
+Driver "1" *-- "0..*" DriverAttendance : logs
+
+Bus "1" o-- "0..*" Schedule : operates
+Route "1" o-- "0..*" Schedule : timetabled
+Driver "1" o-- "0..*" Schedule : drives
+
+Bus "1" *-- "0..*" OccupancyLog : emits
+Bus "1" *-- "0..*" GpsLocation : tracks
+Bus "0..1" o-- "0..*" TransitIncident : involves
+Driver "0..1" o-- "0..*" TransitIncident : reports
+
+Passenger "1" *-- "0..*" Ticket : purchases
+Passenger "1" *-- "0..*" WalletTransaction : conducts
+Passenger "1" *-- "0..*" PassengerFavorite : saves
+Driver "0..1" -- "0..*" Ticket : validates
+
+@enduml
