@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -44,7 +44,7 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.StopId,
                         principalTable: "Stops",
                         principalColumn: "StopId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(

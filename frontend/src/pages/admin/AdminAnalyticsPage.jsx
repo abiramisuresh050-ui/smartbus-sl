@@ -44,7 +44,7 @@ export default function AdminAnalyticsPage() {
 
   // Load available routes for corridor filter
   useEffect(() => {
-    routeService.getAll()
+    routeService.getRoutes()
       .then(routes => setAvailableRoutes(routes || []))
       .catch(err => console.warn('Could not load routes for filter:', err));
   }, []);

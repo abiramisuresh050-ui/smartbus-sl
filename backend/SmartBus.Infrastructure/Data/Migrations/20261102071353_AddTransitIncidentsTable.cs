@@ -21,8 +21,8 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     IncidentType = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     Severity = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    AffectedRouteId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    AffectedBusId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    AffectedRouteId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    AffectedBusId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     ReportedByDriverId = table.Column<int>(type: "int", nullable: true),
                     Latitude = table.Column<decimal>(type: "decimal(9,6)", precision: 9, scale: 6, nullable: true),
                     Longitude = table.Column<decimal>(type: "decimal(9,6)", precision: 9, scale: 6, nullable: true),
@@ -42,19 +42,19 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.AffectedBusId,
                         principalTable: "Buses",
                         principalColumn: "BusId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_TransitIncidents_Drivers_ReportedByDriverId",
                         column: x => x.ReportedByDriverId,
                         principalTable: "Drivers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_TransitIncidents_Routes_AffectedRouteId",
                         column: x => x.AffectedRouteId,
                         principalTable: "Routes",
                         principalColumn: "RouteId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(

@@ -20,8 +20,10 @@ class CrowdAnalysisConfig:
     # Person class index in standard COCO dataset (0 = Person)
     target_class_id: int = 0
 
-    # Doorway virtual line crossing ratio (normalized vertical position 0.0 - 1.0)
+    # Doorway virtual line crossing ratio (normalized vertical or horizontal position 0.0 - 1.0)
     line_y: float = float(os.getenv("LINE_Y", "0.5"))
+    line_orientation: str = os.getenv("LINE_ORIENTATION", "horizontal").lower()  # "horizontal" or "vertical"
+    in_direction: Optional[str] = os.getenv("IN_DIRECTION", None)  # "top_to_bottom", "bottom_to_top", "left_to_right", "right_to_left"
 
     # Minimum vertical displacement in pixels to register a valid crossing (stationary filter)
     min_displacement_px: float = float(os.getenv("MIN_DISPLACEMENT_PX", "15.0"))

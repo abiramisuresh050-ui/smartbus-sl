@@ -57,7 +57,9 @@ class EdgeVisionEngine:
             total_capacity=config.bus_capacity,
             max_capacity=config.max_capacity,
             min_displacement_px=config.min_displacement_px,
-            hysteresis_percent=config.hysteresis_percent
+            hysteresis_percent=config.hysteresis_percent,
+            orientation=config.line_orientation,
+            in_direction=config.in_direction,
         )
         self.api_client = BackendApiClient(config.backend_api_url, config.api_key)
 
@@ -168,7 +170,7 @@ class EdgeVisionEngine:
                 tracks = self.tracker.update(detections, frame_shape=(frame_h, frame_w))
 
                 # 3. Line-Crossing & Occupancy
-                telemetry = self.counter.update(tracks, frame_h)
+                telemetry = self.counter.update(tracks, frame_h, frame_w)
                 self._last_telemetry = telemetry
 
                 # Calculate instantaneous FPS
@@ -224,14 +226,24 @@ class EdgeVisionEngine:
     def _render_gui(self, frame: Any, tracks: list, telemetry: dict, fps: float, w: int, h: int) -> int:
         """Render HUD telemetry, line overlays, and bounding boxes onto frame."""
         cv2 = self._cv2
-        line_y_px = int(self.config.line_y * h)
+        is_vertical = self.config.line_orientation == "vertical"
 
-        # Draw virtual door line
-        cv2.line(frame, (0, line_y_px), (w, line_y_px), (0, 255, 255), 2)
-        cv2.putText(
-            frame, "DOORWAY THRESHOLD (IN v / OUT ^)", (15, line_y_px - 8),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA
-        )
+        if is_vertical:
+            line_x_px = int(self.config.line_y * w)
+            cv2.line(frame, (line_x_px, 0), (line_x_px, h), (0, 255, 255), 2)
+            label = "DOORWAY (IN > / OUT <)" if self.counter.in_direction == "left_to_right" else "DOORWAY (IN < / OUT >)"
+            cv2.putText(
+                frame, label, (max(10, line_x_px - 140), 90),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255), 1, cv2.LINE_AA
+            )
+        else:
+            line_y_px = int(self.config.line_y * h)
+            # Draw virtual door line
+            cv2.line(frame, (0, line_y_px), (w, line_y_px), (0, 255, 255), 2)
+            cv2.putText(
+                frame, "DOORWAY THRESHOLD (IN v / OUT ^)", (15, line_y_px - 8),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA
+            )
 
         # Draw tracked bounding boxes and trajectory trails
         for trk in tracks:
@@ -240,7 +252,10 @@ class EdgeVisionEngine:
             cx, cy = int(trk["centroid"][0]), int(trk["centroid"][1])
 
             x1, y1, x2, y2 = [int(v) for v in bbox]
-            color = (0, 255, 0) if cy < line_y_px else (255, 120, 0)
+            if is_vertical:
+                color = (0, 255, 0) if cx < line_x_px else (255, 120, 0)
+            else:
+                color = (0, 255, 0) if cy < line_y_px else (255, 120, 0)
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
             cv2.circle(frame, (cx, cy), 4, (0, 0, 255), -1)
 
@@ -300,6 +315,8 @@ def main():
     parser.add_argument("--capacity", type=int, default=54, help="Bus seating capacity")
     parser.add_argument("--max-capacity", type=int, default=69, help="Total capacity including standees")
     parser.add_argument("--line-y", type=float, default=0.5, help="Doorway crossing threshold ratio (0.1 to 0.9)")
+    parser.add_argument("--orientation", type=str, default="horizontal", choices=["horizontal", "vertical"], help="Threshold line orientation ('horizontal' or 'vertical')")
+    parser.add_argument("--in-direction", type=str, default=None, choices=["top_to_bottom", "bottom_to_top", "left_to_right", "right_to_left"], help="Crossing direction that counts as boarding (IN)")
     parser.add_argument("--conf", type=float, default=0.45, help="YOLO confidence detection threshold")
     parser.add_argument("--headless", action="store_true", help="Run in headless console mode without GUI window")
     parser.add_argument("--api-url", type=str, default="http://localhost:5000/api", help="Backend API base URL")
@@ -315,6 +332,8 @@ def main():
         bus_capacity=args.capacity,
         max_capacity=args.max_capacity,
         line_y=args.line_y,
+        line_orientation=args.orientation,
+        in_direction=args.in_direction,
         confidence_threshold=args.conf,
         display_gui=not args.headless,
         backend_api_url=args.api_url,
