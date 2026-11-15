@@ -92,9 +92,9 @@ export default function AdminRosterPage() {
   const fetchMetadata = async () => {
     try {
       const [driversData, busesData, routesData] = await Promise.all([
-        driverService.getAllDrivers().catch(() => []),
-        busService.getAllBuses().catch(() => []),
-        routeService.getAllRoutes().catch(() => []),
+        driverService.getDrivers().catch(() => []),
+        busService.getBuses().catch(() => []),
+        routeService.getRoutes().catch(() => []),
       ]);
       setDrivers(driversData);
       setBuses(busesData);

@@ -21,23 +21,32 @@ class LineCrossingCounter:
         total_capacity: int = 54,
         max_capacity: int = 69,
         min_displacement_px: float = 15.0,
-        hysteresis_percent: float = 3.0
+        hysteresis_percent: float = 3.0,
+        orientation: str = "horizontal",
+        in_direction: Optional[str] = None
     ):
+        self.orientation = orientation.lower()
         self.line_y = line_y
+        self.line_pos = line_y
         self.total_capacity = max(1, total_capacity)
         self.max_capacity = max(self.total_capacity, max_capacity)
         self.min_displacement_px = min_displacement_px
         self.hysteresis_percent = hysteresis_percent
+
+        if in_direction:
+            self.in_direction = in_direction.lower()
+        else:
+            self.in_direction = "left_to_right" if self.orientation == "vertical" else "top_to_bottom"
 
         self.in_count = 0
         self.out_count = 0
         self.current_occupancy = 0
         self.crowd_level = "Low"
 
-        # Previous centroid Y coordinates per track ID: {track_id: cy}
+        # Previous centroid coordinates per track ID: {track_id: position}
         self.tracked_positions: Dict[int, float] = {}
 
-        # Trajectory history for displacement validation: {track_id: [cy_start, cy_latest]}
+        # Trajectory history for displacement validation: {track_id: origin_pos}
         self.track_origins: Dict[int, float] = {}
 
         # Track IDs that have triggered crossing events: prevents multi-counting on jitter
@@ -48,18 +57,27 @@ class LineCrossingCounter:
         self.latest_event: Optional[str] = None
         self.latest_event_track_id: Optional[int] = None
 
-    def update(self, tracks: List[Dict[str, Any]], frame_height: int) -> Dict[str, Any]:
+    def update(
+        self,
+        tracks: List[Dict[str, Any]],
+        frame_height: int,
+        frame_width: int = 640
+    ) -> Dict[str, Any]:
         """
         Process tracks, calculate line transitions, and update total occupancy.
 
         Args:
             tracks: List of tracked objects from tracker (with 'track_id', 'centroid', etc.)
             frame_height: Height of video frame in pixels.
+            frame_width: Width of video frame in pixels.
 
         Returns:
             Dictionary with counts, net occupancy, occupancy rate, and crowd level.
         """
-        threshold_y = self.line_y * frame_height if self.line_y <= 1.0 else self.line_y
+        dim = frame_width if self.orientation == "vertical" else frame_height
+        threshold = self.line_pos * dim if self.line_pos <= 1.0 else self.line_pos
+        coord_idx = 0 if self.orientation == "vertical" else 1
+
         self.latest_event = None
         self.latest_event_track_id = None
 
@@ -67,24 +85,29 @@ class LineCrossingCounter:
 
         for track in tracks:
             track_id = track["track_id"]
-            cy = track["centroid"][1]
+            pos = track["centroid"][coord_idx]
             active_ids.add(track_id)
 
             if track_id not in self.track_origins:
-                self.track_origins[track_id] = cy
+                self.track_origins[track_id] = pos
 
             if track_id in self.tracked_positions:
-                prev_y = self.tracked_positions[track_id]
-                origin_y = self.track_origins[track_id]
-                displacement = cy - origin_y
+                prev_pos = self.tracked_positions[track_id]
+                origin_pos = self.track_origins[track_id]
+                displacement = pos - origin_pos
 
-                # Boarding Event (IN): Moving downwards past threshold
-                # From above threshold (y < threshold_y) to on/below threshold (cy >= threshold_y)
-                if (
-                    prev_y < threshold_y <= cy
-                    and displacement >= self.min_displacement_px
-                    and track_id not in self.counted_in_ids
-                ):
+                # Determine whether positive displacement corresponds to IN or OUT
+                is_forward_in = self.in_direction in ("top_to_bottom", "left_to_right")
+
+                if is_forward_in:
+                    crossed_in = (prev_pos < threshold <= pos) and (displacement >= self.min_displacement_px)
+                    crossed_out = (prev_pos > threshold >= pos) and (displacement <= -self.min_displacement_px)
+                else:
+                    crossed_in = (prev_pos > threshold >= pos) and (displacement <= -self.min_displacement_px)
+                    crossed_out = (prev_pos < threshold <= pos) and (displacement >= self.min_displacement_px)
+
+                # Boarding Event (IN)
+                if crossed_in and track_id not in self.counted_in_ids:
                     self.in_count += 1
                     self.counted_in_ids.add(track_id)
                     # If this ID was previously counted as out, clear that state
@@ -93,13 +116,8 @@ class LineCrossingCounter:
                     self.latest_event_track_id = track_id
                     logger.info(f"Passenger #{track_id} BOARDED (IN) - Total In: {self.in_count}")
 
-                # Alighting Event (OUT): Moving upwards past threshold
-                # From below threshold (y > threshold_y) to on/above threshold (cy <= threshold_y)
-                elif (
-                    prev_y > threshold_y >= cy
-                    and displacement <= -self.min_displacement_px
-                    and track_id not in self.counted_out_ids
-                ):
+                # Alighting Event (OUT)
+                elif crossed_out and track_id not in self.counted_out_ids:
                     self.out_count += 1
                     self.counted_out_ids.add(track_id)
                     self.counted_in_ids.discard(track_id)
@@ -107,7 +125,7 @@ class LineCrossingCounter:
                     self.latest_event_track_id = track_id
                     logger.info(f"Passenger #{track_id} ALIGHTED (OUT) - Total Out: {self.out_count}")
 
-            self.tracked_positions[track_id] = cy
+            self.tracked_positions[track_id] = pos
 
         # Clean up stale memory for IDs that have permanently left the frame
         all_tracked_ids = list(self.tracked_positions.keys())

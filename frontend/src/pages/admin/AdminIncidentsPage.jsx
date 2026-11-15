@@ -87,8 +87,8 @@ export default function AdminIncidentsPage() {
   useEffect(() => {
     // Load routes & buses for form dropdowns
     Promise.all([
-      routeService.getAll().catch(() => []),
-      busService.getAll().catch(() => []),
+      routeService.getRoutes().catch(() => []),
+      busService.getBuses().catch(() => []),
     ]).then(([routesData, busesData]) => {
       setRoutes(routesData || []);
       setBuses(busesData || []);

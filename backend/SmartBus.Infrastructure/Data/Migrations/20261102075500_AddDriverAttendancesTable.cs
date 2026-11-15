@@ -20,8 +20,8 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     DriverId = table.Column<int>(type: "int", nullable: false),
                     Date = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ShiftType = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    AssignedBusId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    AssignedRouteId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    AssignedBusId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    AssignedRouteId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     ClockInAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ClockOutAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     TotalHoursWorked = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: true),
@@ -40,7 +40,7 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.AssignedBusId,
                         principalTable: "Buses",
                         principalColumn: "BusId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_DriverAttendances_Drivers_DriverId",
                         column: x => x.DriverId,
@@ -52,7 +52,7 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         column: x => x.AssignedRouteId,
                         principalTable: "Routes",
                         principalColumn: "RouteId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(

@@ -148,6 +148,37 @@ class TestLineCrossingCounter(unittest.TestCase):
         self.assertEqual(self.counter.current_occupancy, 0)
         self.assertEqual(self.counter.crowd_level, "Low")
 
+    def test_vertical_line_crossing_left_to_right(self):
+        # Vertical counter: x threshold at 0.5 * 640 = 320px
+        vertical_counter = LineCrossingCounter(
+            line_y=0.5,
+            total_capacity=50,
+            orientation="vertical",
+            in_direction="left_to_right",
+            min_displacement_px=15.0
+        )
+        frame_w = 640
+        frame_h = 480
+
+        # Frame 1: Person #10 on the left (x=280 < 320)
+        vertical_counter.update([{"track_id": 10, "centroid": (280.0, 240.0), "bbox": [0,0,0,0]}], frame_h, frame_w)
+        self.assertEqual(vertical_counter.in_count, 0)
+
+        # Frame 2: Person #10 walks to the RIGHT side (x=350 > 320, +70px displacement)
+        res = vertical_counter.update([{"track_id": 10, "centroid": (350.0, 240.0), "bbox": [0,0,0,0]}], frame_h, frame_w)
+        self.assertEqual(res["in_count"], 1)
+        self.assertEqual(res["out_count"], 0)
+        self.assertEqual(res["current_occupancy"], 1)
+        self.assertEqual(res["recent_event"], "IN")
+
+        # Frame 3: Person #20 on the right (x=360 > 320)
+        vertical_counter.update([{"track_id": 20, "centroid": (360.0, 240.0), "bbox": [0,0,0,0]}], frame_h, frame_w)
+        # Frame 4: Person #20 walks to the LEFT side (x=270 < 320, -90px displacement)
+        res2 = vertical_counter.update([{"track_id": 20, "centroid": (270.0, 240.0), "bbox": [0,0,0,0]}], frame_h, frame_w)
+        self.assertEqual(res2["out_count"], 1)
+        self.assertEqual(res2["current_occupancy"], 0)
+        self.assertEqual(res2["recent_event"], "OUT")
+
 
 class TestMultiObjectTracker(unittest.TestCase):
     def setUp(self):
