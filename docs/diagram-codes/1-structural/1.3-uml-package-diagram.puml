@@ -1,0 +1,119 @@
+@startuml UMLPackageDiagram
+!pragma layout smetana
+
+title SmartBus SL - Clean Architecture Package Structure (UML 2.5)
+
+' ==========================================
+' A4 PORTRAIT CLEAN STYLING (NO ZOOM BLOAT)
+' ==========================================
+skinparam shadowing false
+skinparam roundcorner 2
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 25
+skinparam ranksep 28
+
+skinparam packageStyle frame
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor #111111
+    BorderThickness 1.2
+    FontColor #000000
+    FontSize 10
+    FontStyle bold
+}
+
+skinparam class {
+    BackgroundColor #FAFAFA
+    BorderColor #333333
+    BorderThickness 0.8
+    FontColor #000000
+    FontSize 9
+}
+
+skinparam ArrowColor #111111
+skinparam ArrowThickness 1.0
+skinparam ArrowFontSize 9
+
+' ==========================================
+' 1. PRESENTATION LAYER (TOP)
+' ==========================================
+package "SmartBus.API  [Presentation & Hosting]" {
+    class "Minimal API Modules & Host" as APIModule {
+        .. Host & Security ..
+        Program.cs, ServiceCollectionExtensions, JWT (HS256)
+        .. Fleet & Live Tracking Endpoints ..
+        BusEndpoints, AdminRouteEndpoints,
+        AdminScheduleEndpoints, AdminDriverEndpoints,
+        AdminTrackingEndpoints, AdminSimulationEndpoints
+        .. Driver & Commuter Endpoints ..
+        DriverTripEndpoints, DriverValidatorEndpoints,
+        DriverAttendanceEndpoints, DriverIncidentEndpoints,
+        PassengerTicketEndpoints, PassengerTransitEndpoints
+    }
+}
+
+' ==========================================
+' 2. MIDDLE TIER (APPLICATION & INFRASTRUCTURE)
+' ==========================================
+package "SmartBus.Application  [Business Logic]" {
+    class "Contracts, Features & Security" as AppModule {
+        .. Common.Interfaces ..
+        IApplicationDbContext, ICurrentUserService
+        .. Features & Helpers ..
+        TicketSecurityHelper (HMAC-SHA256)
+        PurchaseTicketCommand, LiveTrackingService
+        IncidentTriageService
+    }
+}
+
+package "SmartBus.Infrastructure  [Persistence & Jobs]" {
+    class "EF Core & Background Workers" as InfraModule {
+        .. Persistence ..
+        SmartBusDbContext (EF Core 10)
+        14 EntityConfigurations, SQL Migrations
+        .. Hosted Services ..
+        FleetSimulationHostedService (Route 750)
+    }
+}
+
+' ==========================================
+' 3. DOMAIN LAYER (CORE - 0 DEPENDENCIES)
+' ==========================================
+package "SmartBus.Domain  [Enterprise Core - 0 Dependencies]" {
+    class "14 Enterprise Domain Entities" as DomainModule {
+        .. Transit Network ..
+        Route, Stop, Bus, Schedule
+        .. Operations & Telemetry ..
+        Driver, DriverAttendance, OccupancyLog,
+        GpsLocation, TransitIncident
+        .. Commuter & Financial Ledger ..
+        Passenger, Ticket, WalletTransaction,
+        PassengerFavorite, Admin
+    }
+}
+
+' ==========================================
+' 4. AUTOMATED VERIFICATION SUITE (BOTTOM)
+' ==========================================
+package "SmartBus.Tests  [251 Automated Tests]" {
+    class "xUnit Test Fixtures" as TestModule {
+        DomainEntityTests, SimulationEngineTests
+        PassengerTicketEndpointTests,
+        DriverValidatorEndpointTests,
+        BusTelemetryEndpointTests,
+        DriverAttendanceEndpointTests
+    }
+}
+
+' ==========================================
+' NON-CROSSING DEPENDENCY ARROWS
+' ==========================================
+APIModule ..> AppModule : "<<calls>>\nCommands & DTOs"
+APIModule ..> InfraModule : "<<registers>>\nDI Services"
+InfraModule .left.|> AppModule : "<<implements>>\nIApplicationDbContext"
+AppModule ..> DomainModule : "<<uses>>\nCore Entities"
+InfraModule ..> DomainModule : "<<maps>>\nEF Configurations"
+DomainModule <.. TestModule : "<<verifies>>\nModels & Rules"
+
+@enduml

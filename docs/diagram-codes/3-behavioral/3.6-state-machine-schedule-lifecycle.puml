@@ -1,0 +1,73 @@
+@startuml StateMachineScheduleLifecycle
+!pragma layout smetana
+title SmartBus SL - Trip Schedule Lifecycle State Machine (UML 2.5 A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+
+skinparam state {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    StartColor #27AE60
+    EndColor #C0392B
+}
+
+top to bottom direction
+
+[*] --> Scheduled : **Create Schedule / Bulk Generate**\n/ Assign RouteId, BusId, DriverId, Timetable
+
+state Scheduled #FEF9E7 {
+    state "Pending Departure" as Pending
+    state "Driver Assigned" as Assigned
+    [*] --> Pending
+    Pending --> Assigned : Driver clocks in for shift
+}
+
+Scheduled --> Active : **Driver Starts Trip**\n[Driver authenticated && Bus ready]\n/ POST /api/driver/trip/{id}/start,\nSet ActualDeparture = GETUTCDATE(),\nSet Bus.Status = 'Active'
+
+Scheduled --> Delayed : **Schedule Delay Flagged**\n[Departure deferred > 15 mins]\n/ PATCH /api/admin/schedules/{id}/status (Delayed)
+
+Scheduled --> Cancelled : **Administrative Cancellation**\n[Disruption / Route closure]\n/ PATCH /api/admin/schedules/{id}/status (Cancelled)
+
+Delayed --> Active : **Delayed Service Commences**\n/ Driver starts trip
+
+Delayed --> Cancelled : **Service Abandoned**\n/ Cannot fulfill timetable
+
+state Active #E8F8F5 {
+    state "In-Transit Corridor" as Corridor
+    state "At Waypoint Stop" as Waypoint
+    
+    [*] --> Corridor
+    Corridor --> Waypoint : Arrival at stop / Advance stop index
+    Waypoint --> Corridor : Departure / Stream live GPS telemetry
+}
+
+Active --> Completed : **Terminus Reached & Driver Ends Trip**\n/ POST /api/driver/trip/{id}/complete,\nSet ActualArrival = GETUTCDATE(),\nReset Bus.CurrentOccupancy = 0,\nSet Bus.Status = 'Idle'
+
+Active --> Cancelled : **Mid-Trip Critical Breakdown**\n[Collision / Mechanical breakdown SOS]\n/ Admin marks Cancelled, replacement dispatched
+
+Completed --> [*] : **Trip Archived**\nPunctuality metrics logged
+
+Cancelled --> [*] : **Disruption Broadcast**\nPassenger alerts emitted
+
+note right of Scheduled
+  Visible in passenger route searches.
+  Accepts advance digital ticket bookings.
+end note
+
+note right of Active
+  Transmitting live GPS pings.
+  Occupancy sensors updating crowd level.
+  Commuters track live marker on map.
+end note
+
+note right of Completed
+  Terminal reached safely.
+  Cumulative occupancy drift zeroed.
+end note
+
+@enduml

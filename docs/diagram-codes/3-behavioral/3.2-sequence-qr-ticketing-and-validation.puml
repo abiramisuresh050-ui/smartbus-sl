@@ -1,0 +1,110 @@
+@startuml SequenceQrTicketingAndValidation
+!pragma layout smetana
+title SmartBus SL - Digital QR Ticketing & Contactless Validation (A4 Portrait)
+
+' === CRISP 1:1 A4 PORTRAIT STYLING (ZERO BLUR) ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+actor "Commuter" as User
+box "Passenger UI" #FDEDEC
+    participant "Passenger Web\n(TicketsPage)" as PUI
+end box
+
+box "Backend & Security" #EAFAF1
+    participant "ASP.NET API\n(Tickets & Validator)" as API
+    participant "Security Helper\n(HMAC-SHA256)" as Sec
+    database "SQL Server\n(SmartBusDb)" as DB
+end box
+
+box "Driver Console" #FEF9E7
+    participant "Driver Scanner\n(DriverValidator)" as DUI
+end box
+
+== Phase 1: Digital Ticket Purchase & Wallet Debit ==
+User -> PUI: Select Route & Click "Purchase Ticket"
+activate PUI
+PUI -> API: POST /api/passenger/tickets/purchase\nPayload: {ScheduleId, RouteId, FareAmount}
+activate API
+
+API -> DB: SELECT WalletBalance FROM Passengers
+activate DB
+DB --> API: WalletBalance = 500.00 LKR
+deactivate DB
+
+alt Insufficient Wallet Balance (< Fare)
+    API --> PUI: 400 Bad Request ("Insufficient balance")
+    PUI --> User: Show Top-Up Prompt
+else Sufficient Funds Available
+    API -> Sec: GenerateTicketNumber() & GenerateQrPayload()
+    activate Sec
+    note over Sec
+      Sign ticketNum|pId|routeId|fare|exp
+      via HMAC-SHA256 Salt
+    end note
+    Sec --> API: Signed Payload "SMARTBUS:TKT:..."
+    deactivate Sec
+
+    API -> DB: BEGIN TX: Debit Wallet + INSERT WalletTransactions + INSERT Tickets (Active)
+    activate DB
+    DB --> API: 201 Created (TicketId: 1042)
+    deactivate DB
+
+    API --> PUI: 201 Created {ticketNumber, qrPayload, expiresAt}
+    deactivate API
+    PUI --> User: Render Animated QR Boarding Pass
+    deactivate PUI
+end
+
+== Phase 2: Contactless Onboard Scanning & Validation ==
+User -> DUI: Presents QR Code to Bus Driver Scanner
+activate DUI
+DUI -> API: POST /api/driver/validator/scan\nPayload: {QrPayload: "SMARTBUS:TKT:...", BusId}
+activate API
+
+API -> Sec: ParseQrScan() & VerifySignature()
+activate Sec
+Sec --> API: Signature Result (True / False)
+deactivate Sec
+
+alt Invalid Signature (Tampered Payload)
+    API --> DUI: 400 Bad Request ("Security signature mismatch")
+    DUI --> User: Sound Red Error Buzzer & Reject
+else Valid Signature
+    API -> DB: SELECT * FROM Tickets WHERE TicketNumber = 'TKT-...'
+    activate DB
+    DB --> API: Ticket Record (Status: 'Active')
+    deactivate DB
+
+    alt Already Used or Expired
+        API --> DUI: 400 Bad Request ("Already validated" or "Expired")
+        DUI --> User: Refuse Boarding
+    else Active & Valid
+        API -> DB: UPDATE Tickets SET Status = 'Validated', ValidatedAtUtc = GETUTCDATE()
+        activate DB
+        DB --> API: Rows Affected: 1
+        deactivate DB
+
+        API --> DUI: 200 OK {success: true, fare, ticketNumber}
+        deactivate API
+        DUI --> User: Green Checkmark & Boarding Approved
+        deactivate DUI
+    end
+end
+
+@enduml

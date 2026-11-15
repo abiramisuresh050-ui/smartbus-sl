@@ -1,0 +1,76 @@
+@startuml ComponentAndCapabilityMap
+!pragma layout smetana
+title SmartBus SL - Component & Capability Architecture Map
+
+' === A4 PORTRAIT CLEAN STYLING ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 20
+skinparam ranksep 25
+
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.0
+}
+
+skinparam package {
+    BackgroundColor #F8F9FA
+    BorderColor #7F8C8D
+    BorderThickness 1.0
+    FontStyle bold
+}
+
+skinparam database {
+    BackgroundColor #E8F8F5
+    BorderColor #16A085
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.0
+skinparam ArrowFontSize 9
+
+package "Client Components (React 18.3 + Vite)" {
+    [Admin Portal Components\nLiveFleetMap, IncidentManagement,\nRouteEditor, SimulationModal] as CompAdminUI #FDEDEC
+    [Driver Cockpit Components\nDriverTripView, DriverValidator,\nDriverAttendance, DriverSosModal] as CompDriverUI #FDEDEC
+    [Passenger Portal Components\nLiveTransitMap, TicketsPage,\nPassengerWallet, FavoritesList] as CompPassengerUI #FDEDEC
+}
+
+package "Edge Vision Engine (Python 3.12)" {
+    [Stream & Sensors\nip_webcam.py, camera.py] as CompStream #FEF9E7
+    [YOLOv8n + ByteTrack\ndetector.py, tracker.py] as CompAI #FEF9E7
+    [Line Counter & Client\ncounter.py, api_client] as CompCounter #FEF9E7
+}
+
+package "Backend Core Modules (ASP.NET Core 10)" {
+    [Auth & Cryptographic Security\nJWT HS256, RBAC, HMAC-SHA256 QR] as CompSecurity #EAFAF1
+    [Fleet Tracking & Simulation\nAdminTracking, FleetSimulationHostedService] as CompTracking #EAFAF1
+    [Operations & Incident Dispatch\nBusTelemetry, DriverTrip, DriverValidator,\nDriverIncident, AdminIncident] as CompOps #EAFAF1
+    [Commuter Ticketing & Wallet\nPassengerTicketEndpoints, TransitSearch] as CompTicketing #EAFAF1
+    [Entity Framework Core 10\nSmartBusDbContext] as CompEF #D5F5E3
+}
+
+database "SQL Server 2022 (SmartBusDb)" {
+    [14 Domain Tables\nBuses, Routes, Stops, Drivers, Passengers,\nSchedules, OccupancyLogs, GpsLocations,\nTickets, WalletTransactions, Incidents] as DBEntities
+}
+
+' === CLEAN COMPONENT WIRES ===
+CompAdminUI --> CompTracking : "REST / JWT"
+CompDriverUI --> CompOps : "REST / JWT"
+CompPassengerUI --> CompTicketing : "REST / JWT"
+
+CompStream -right-> CompAI : "MJPEG Frames"
+CompAI -right-> CompCounter : "Tracked Centroids"
+CompCounter --> CompOps : "HTTP POST Telemetry"
+
+CompTracking --> CompEF
+CompOps --> CompEF
+CompTicketing --> CompEF
+CompOps ..> CompSecurity : "Verify HMAC"
+CompTicketing ..> CompSecurity : "Sign HMAC"
+
+CompEF --> DBEntities : "TDS / SQL"
+
+@enduml

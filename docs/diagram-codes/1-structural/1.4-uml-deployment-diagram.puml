@@ -1,0 +1,62 @@
+@startuml UMLDeploymentDiagram
+!pragma layout smetana
+title SmartBus SL - Physical Deployment & Network Topology (UML 2.5)
+
+' === A4 PORTRAIT CLEAN STYLING ===
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 20
+skinparam ranksep 25
+
+skinparam node {
+    BackgroundColor #F8F9FA
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    FontStyle bold
+}
+
+skinparam artifact {
+    BackgroundColor #FFFFFF
+    BorderColor #16A085
+    BorderThickness 1.0
+}
+
+skinparam database {
+    BackgroundColor #E8F8F5
+    BorderColor #117A65
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.0
+skinparam ArrowFontSize 9
+
+node "Transit Vehicle (Bus #BUS-01)" #FDEDEC {
+    artifact "Android Camera Node\nIP Webcam v1.15+\n• /video (Port 8080)\n• /sensors.json (GNSS)" as ArtPhone
+    artifact "Edge Laptop / SBC\nPython 3.12 Runtime\n• yolov8n.pt + ByteTrack\n• LineCrossingCounter" as ArtEdge
+    artifact "Driver Mobile Tablet\nReact 18 Driver PWA\n• QR Boarding Scanner\n• Trip Waypoint Cockpit" as ArtDriverUI
+}
+
+node "Commuter Client" #EBF5FB {
+    artifact "Passenger Smartphone\nReact 18 Web Portal\n• Live Fleet Map\n• Dynamic QR Wallet" as ArtPassengerUI
+}
+
+node "Operations Control Center" #FEF9E7 {
+    artifact "Dispatcher Workstation\nReact 18 Admin Portal\n• Leaflet GIS Fleet View\n• SOS Alert Monitor" as ArtAdminUI
+}
+
+node "Central Cloud / On-Premise Server" #EAFAF1 {
+    artifact "Application Host (Kestrel)\nASP.NET Core 10 Web API\n• Port 5000 (REST / JWT)\n• FleetSimulationHostedService" as ArtBackend
+    database "SQL Server 2022\nInstance: SmartBusDb (:1433)\n• 14 Relational Tables" as ArtDatabase
+}
+
+' === LEAF-TO-LEAF NETWORK WIRES ===
+ArtPhone -right-> ArtEdge : "Wi-Fi LAN\nMJPEG (:8080)"
+ArtEdge --> ArtBackend : "4G/LTE WAN\nHTTP POST Telemetry"
+ArtDriverUI --> ArtBackend : "4G/LTE WAN\nHTTPS REST / JWT"
+ArtPassengerUI --> ArtBackend : "4G/LTE / Wi-Fi\nHTTPS REST / JWT"
+ArtAdminUI --> ArtBackend : "Corporate LAN/WAN\nHTTPS REST / JWT"
+ArtBackend --> ArtDatabase : "TDS / TCP Port 1433"
+
+@enduml

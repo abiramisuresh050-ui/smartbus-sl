@@ -1,0 +1,125 @@
+<mxGraphModel dx="1390" dy="846" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-87" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;fontColor=#1A252F;" value="SmartBus SL - DFD Level 0 (Context Diagram)" vertex="1">
+      <mxGeometry height="40" width="650" x="130" y="480" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-88" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=9.5;fontColor=#566573;" value="System Boundary, External Entities &amp; Primary Data Flows (A4 Portrait)" vertex="1">
+      <mxGeometry height="25" width="650" x="130" y="512" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-89" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;strokeWidth=2.5;fontColor=#1B4F72;" value="0.0SmartBus SL TransitPlatform Backend&amp; Minimal APIs" vertex="1">
+      <mxGeometry height="260" width="300" x="305" y="880" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-90" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontColor=#1D3557;" value="COMMUTER /PASSENGER" vertex="1">
+      <mxGeometry height="70" width="160" x="20" y="650" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontColor=#1E4620;" value="BUS DRIVER /CREW" vertex="1">
+      <mxGeometry height="70" width="160" x="90" y="1290" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-92" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontColor=#4A235A;" value="SYSTEMADMINISTRATOR" vertex="1">
+      <mxGeometry height="70" width="160" x="660" y="620" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-93" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=1.5;fontColor=#7E5109;" value="EDGE VISIONIoT NODE (YOLOv8)" vertex="1">
+      <mxGeometry height="70" width="160" x="660" y="1290" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-94" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#F8F9F9;strokeColor=#7F8C8D;strokeWidth=1.2;fontColor=#2C3E50;" value="OPENSTREETMAP (OSM)TILE SERVER" vertex="1">
+      <mxGeometry height="55" width="150" x="380" y="580" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-95" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#BDC3C7;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Context Diagram Specifications (DFD Level 0):&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Primary System:&lt;/b&gt; SmartBus SL Transit Platform (ASP.NET Core 10 Minimal APIs + SQL Server 2022).&lt;br&gt;• &lt;b&gt;External Entities:&lt;/b&gt; Commuters, Drivers, System Administrators, Edge Vision Node (Python YOLOv8n + ByteTrack), and OSM Tiles.&lt;br&gt;• &lt;b&gt;Architectural Principle:&lt;/b&gt; All edge computer vision processing (frame analysis &amp; line-crossing hysteresis) happens on the Edge Node; only filtered count deltas and GNSS telemetry cross the network boundary into Process 0.0." vertex="1">
+      <mxGeometry height="90" width="730" x="90" y="1420" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-96" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-90" style="endArrow=block;html=0;strokeColor=#2E86C1;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0.234;entryY=0.066;entryDx=0;entryDy=0;entryPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Login &amp; Wallet Top-Up Details">
+      <mxGeometry relative="1" x="-0.3662" y="16" as="geometry">
+        <mxPoint as="offset" />
+        <mxPoint x="410" y="870" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-97" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-90" style="endArrow=block;html=0;strokeColor=#2E86C1;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Route Query &amp;&#xa; Ticket Purchase Request">
+      <mxGeometry relative="1" x="-0.5582" y="-10" as="geometry">
+        <mxPoint y="-1" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-98" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#2E86C1;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.047;exitY=0.271;exitDx=0;exitDy=0;exitPerimeter=0;" value="Live Bus Locations &amp; Crowd Level Status">
+      <mxGeometry relative="1" x="0.4363" y="23" as="geometry">
+        <mxPoint as="offset" />
+        <mxPoint x="300" y="990" as="sourcePoint" />
+        <mxPoint x="30" y="730" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-99" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#2E86C1;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.088;exitY=0.221;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-90" value="HMAC-SHA256 Signed &#xa;QR Ticket &amp; Balance">
+      <mxGeometry relative="1" x="-0.1307" y="-12" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-100" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-91" style="endArrow=block;html=0;strokeColor=#239B56;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.02;entryY=0.65;exitDx=0;exitDy=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Driver Attendance &#xa;Clock-In &amp; Trip Begin">
+      <mxGeometry relative="1" x="-0.7173" y="12" as="geometry">
+        <mxPoint y="1" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-101" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-91" style="endArrow=block;html=0;strokeColor=#239B56;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.75;exitY=0;entryX=0.08;entryY=0.8;exitDx=0;exitDy=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Scanned QR Code &#xa;Validation Request">
+      <mxGeometry relative="1" x="0.4666" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-102" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-91" style="endArrow=block;html=0;strokeColor=#C0392B;strokeWidth=1.4;fontSize=8;labelBackgroundColor=#FFFFFF;entryX=0.2;entryY=0.92;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Emergency SOS I&#xa;ncident Alert">
+      <mxGeometry relative="1" x="-0.2831" y="-20" as="geometry">
+        <mxPoint as="offset" />
+        <mxPoint x="320" y="1380" as="sourcePoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-103" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#239B56;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.0;exitY=0.55;entryX=0;entryY=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-91" value="Assigned Route, Stops &#xa;&amp; Shift Schedule">
+      <mxGeometry relative="1" x="0.3272" y="-16" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-104" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#239B56;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0;exitY=1;entryX=0.9;entryY=0.2;exitDx=0;exitDy=0;" value="QR Validation Status &#xa;(Valid / Replay / Invalid)">
+      <mxGeometry relative="1" x="0.1" as="geometry">
+        <mxPoint x="334.668234226137" y="1089.3218481177325" as="sourcePoint" />
+        <mxPoint x="240" y="1290" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-105" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-92" style="endArrow=block;html=0;strokeColor=#6C3483;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.3;" target="LxD6BNUYh7x7tExv1x4V-89" value="Fleet Config, Bus Records &#xa;&amp; Driver Rosters">
+      <mxGeometry relative="1" x="-0.2847" y="-23" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-106" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-92" style="endArrow=block;html=0;strokeColor=#6C3483;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.079;exitY=0.991;entryX=1;entryY=0;entryDx=0;entryDy=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Route 750 Simulator &#xa;Commands &amp; SOS Triage">
+      <mxGeometry relative="1" x="-0.318" y="6" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-107" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#6C3483;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.931;exitY=0.22;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-92" value="Real-Time Fleet &#xa;Telemetry &amp; Live Map">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-108" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#C0392B;strokeWidth=1.4;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.974;exitY=0.302;exitDx=0;exitDy=0;exitPerimeter=0;" value="High-Priority Emergency&#xa; SOS Broadcasts">
+      <mxGeometry relative="1" x="0.5624" y="-6" as="geometry">
+        <mxPoint x="-1" as="offset" />
+        <mxPoint x="800" y="700" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-109" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-93" style="endArrow=block;html=0;strokeColor=#B9770E;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.584;exitY=-0.041;entryX=0.956;entryY=0.735;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Real-Time GNSS &#xa;Coordinates (Lat / Lon / Spd)">
+      <mxGeometry relative="1" x="-0.7118" y="13" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-110" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-93" style="endArrow=block;html=0;strokeColor=#B9770E;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.066;exitY=-0.041;entryX=0.882;entryY=0.825;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="Filtered Passenger &#xa;In/Out Counts (ByteTrack)">
+      <mxGeometry relative="1" x="0.2295" y="-8" as="geometry">
+        <mxPoint y="1" as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-111" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-93" style="endArrow=block;html=0;strokeColor=#B9770E;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.85;entryX=0.8;entryY=0.92;" target="LxD6BNUYh7x7tExv1x4V-89" value="Camera Stream Status &#xa;&amp; Frame Health Telemetry">
+      <mxGeometry relative="1" x="0.1587" y="13" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-112" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-89" style="endArrow=block;html=0;strokeColor=#B9770E;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.974;exitY=0.658;entryX=0.91;entryY=-0.041;entryDx=0;entryDy=0;entryPerimeter=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-93" value="Occupancy Calibration &#xa;&amp; Baseline Thresholds">
+      <mxGeometry relative="1" x="-0.1857" y="17" as="geometry">
+        <mxPoint as="offset" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-113" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-94" style="endArrow=block;html=0;strokeColor=#7F8C8D;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="LxD6BNUYh7x7tExv1x4V-89" value="GIS Raster Cartographic Tiles (Leaflet CDN)">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

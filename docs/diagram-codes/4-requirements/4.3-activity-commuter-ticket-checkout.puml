@@ -1,0 +1,59 @@
+@startuml ActivityCommuterTicketCheckout
+!pragma layout smetana
+title SmartBus SL - Commuter Ticket Booking & Wallet Checkout Flow (UML 2.5 A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+
+skinparam activity {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    StartColor #27AE60
+    EndColor #C0392B
+    DiamondBackgroundColor #FEF9E7
+    DiamondBorderColor #D4AC0D
+}
+
+start
+:Commuter Opens Passenger Portal (/passenger/routes);
+:Search & Select Route Corridor (e.g. Route 750);
+:Select Origin Stop, Destination Stop & Assigned Bus;
+:Backend Computes Route Fare (e.g. 120.00 LKR);
+:Display Booking Summary & Timetable Schedule;
+:Commuter Clicks "Confirm & Purchase Ticket";
+
+if (Select Payment Method?) then (Digital Transit Wallet)
+    repeat
+        :Query Passenger WalletBalance from Database;
+        if (WalletBalance >= FareAmount?) then (yes)
+            break
+        else (no - Insufficient Funds)
+            :Display "Insufficient Wallet Balance" Dialog;
+            :Prompt Commuter for Top-Up Amount (e.g. 500 LKR);
+            :Execute POST /api/passenger/wallet/topup\n(Mock Card / LANKAQR Ingestion);
+            :Credit WalletBalance & Record Credit Transaction;
+        endif
+    repeat while (Retry Balance Verification)
+else (Direct Gateway / Card)
+    :Process Card Gateway Transaction;
+endif
+
+:Begin Database Transaction (IApplicationDbContext);
+:Deduct FareAmount from Passenger.WalletBalance;
+:INSERT INTO WalletTransactions\n(Type='Debit', Status='Completed', Reference='TKT-...');
+:Generate Unique TicketNumber via TicketSecurityHelper\n(e.g. "TKT-20261102-A8C3F1");
+:Compute HMAC-SHA256 Signed QR Payload\n(ticketNumber|pId|routeId|fare|expiresUnix|signature);
+:INSERT INTO Tickets\n(TicketNumber, RouteId, BusId, FareAmount, Status='Active', ExpiresAt=Now+24h);
+:COMMIT Database Transaction;
+
+:Return HTTP 201 Created with Ticket DTO & Signed QR Payload;
+:Render Animated QR Pass Card on Mobile Screen (TicketsPage.jsx);
+:Commuter Ready for Contactless Boarding;
+
+stop
+
+@enduml
