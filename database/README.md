@@ -90,3 +90,12 @@ When seeded via `seed_data.sql` or `DatabaseSeeder.cs`, the initial accounts are
 | **System Admin** | `admin` (or `admin@smartbus.lk`) | `Admin@1234!` | `Admin` | Full fleet & corridor control |
 | **Transit Driver** | `DRV-750-01` | `Driver@1234!` | `Driver` | Assigned to Bus `BUS-750-01` |
 | **Public Passenger** | Self-register via UI | User chosen | `Passenger` | Wallet initialized at 0.00 LKR |
+
+---
+
+## 🚌 Optional: Route 654 (Kandy to Digana)
+
+[`seed/seed_route_654.py`](seed/seed_route_654.py) adds the route, 16 stops and two demo buses, matching the data used in the ETA experiment. It can be run more than once.
+
+It needs the [Kandy dataset](https://www.kaggle.com/datasets/shiveswarranr/bus-travel-time-data) extracted into `data/raw/kandy/` (not committed, because its licence is not open), `pip install pyodbc`, and Microsoft ODBC Driver 18. Start the backend once first so the tables exist, then follow the command at the top of the script.
+
