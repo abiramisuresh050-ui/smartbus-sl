@@ -13,23 +13,30 @@ public static class BusTelemetryEndpoints
         var group = app.MapGroup("/api/buses")
             .WithTags("Bus Telemetry & Edge Ingestion");
 
-        // Edge Computer Vision Occupancy Ingestion
+        var configuration = app.ServiceProvider.GetRequiredService<IConfiguration>();
+
+        // Edge Computer Vision Occupancy Ingestion (edge devices only: X-API-KEY)
         group.MapPost("/{busId}/occupancy", IngestOccupancyTelemetry)
+            .AddEndpointFilter(new EdgeApiKeyFilter(configuration))
             .WithName("IngestOccupancyTelemetry")
             .WithSummary("Ingest real-time passenger crowd occupancy telemetry from edge computer vision nodes");
 
-        // Query Latest Bus Occupancy
+        // Query Latest Bus Occupancy (any signed-in Admin, Driver or Passenger)
         group.MapGet("/{busId}/occupancy", GetLatestBusOccupancy)
+            .RequireAuthorization()
             .WithName("GetLatestBusOccupancy")
             .WithSummary("Retrieve the latest passenger occupancy, capacity, and crowd classification for a bus");
 
-        // Edge GPS Location Ingestion
+        // Edge GPS Location Ingestion (edge devices only: X-API-KEY)
         group.MapPost("/{busId}/location", IngestLocationTelemetry)
+            .AddEndpointFilter(new EdgeApiKeyFilter(configuration))
             .WithName("IngestLocationTelemetry")
             .WithSummary("Ingest real-time GPS coordinate and velocity telemetry from transit edge nodes");
 
         // Terminal Turnaround / Driver Calibration Reset
+        // (X-API-KEY, or a signed-in Admin/Driver from the dashboards)
         group.MapPost("/{busId}/reset-occupancy", ResetBusOccupancy)
+            .AddEndpointFilter(new EdgeApiKeyFilter(configuration, allowStaffUsers: true))
             .WithName("ResetBusOccupancy")
             .WithSummary("Reset bus passenger occupancy to zero at route terminals or via manual calibration");
 
@@ -187,7 +194,8 @@ public static class BusTelemetryEndpoints
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             SpeedKmh = Math.Max(0m, request.SpeedKmh),
-            RecordedAtUtc = now
+            RecordedAtUtc = now,
+            Source = GpsSource.Edge
         };
 
         db.GpsLocations.Add(gps);

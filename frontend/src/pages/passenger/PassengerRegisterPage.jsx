@@ -170,7 +170,7 @@ export default function PassengerRegisterPage() {
 
             <div>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Account Active & Verified
+                Account Active
               </span>
               <h2 className="text-2xl font-black text-white mt-3">
                 Welcome, {registeredPassenger.fullName}!
@@ -460,7 +460,7 @@ export default function PassengerRegisterPage() {
 
       {/* Footer */}
       <footer className="max-w-4xl w-full mx-auto text-center text-xs text-slate-600 pt-6">
-        SmartBus SL &copy; 2026 Public Transit Authority. All rights reserved.
+        SmartBus SL &copy; 2026 Academic project.
       </footer>
     </div>
   );

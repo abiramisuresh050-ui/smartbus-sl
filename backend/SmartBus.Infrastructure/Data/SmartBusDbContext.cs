@@ -141,6 +141,7 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.Property(g => g.Longitude).HasPrecision(9, 6);
             entity.Property(g => g.SpeedKmh).HasPrecision(5, 2);
             entity.Property(g => g.RecordedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(g => g.Source).HasMaxLength(20);
 
             entity.HasOne(g => g.Bus)
                 .WithMany(b => b.GpsLocations)

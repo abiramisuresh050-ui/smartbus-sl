@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SmartBus.API.Endpoints;
 using SmartBus.Application.Features.DriverTrips.DTOs;
+using SmartBus.Application.Features.Simulation;
 using SmartBus.Domain.Entities;
 using SmartBus.Infrastructure.Data;
 using Xunit;
@@ -403,6 +404,9 @@ public class DriverTripManagementTests
     {
         using var db = CreateDbContext();
         var principal = CreateDriverClaims(1);
+        await DriverTripEndpoints.StartTrip(1, principal, db);
+        db.GpsLocations.RemoveRange(db.GpsLocations);
+        await db.SaveChangesAsync();
 
         var request = new DriverGpsUpdateRequest
         {
@@ -420,6 +424,56 @@ public class DriverTripManagementTests
         Assert.NotNull(gps);
         Assert.Equal(6.7550m, gps.Latitude);
         Assert.Equal(40.5m, gps.SpeedKmh);
+        Assert.Equal(GpsSource.Driver, gps.Source);
+    }
+
+    [Fact]
+    public async Task UpdateDriverGps_TripNotActive_ReturnsConflict()
+    {
+        using var db = CreateDbContext();
+        var request = new DriverGpsUpdateRequest { Latitude = 6.7550m, Longitude = 79.8890m };
+
+        var result = await DriverTripEndpoints.UpdateDriverGps(1, request, CreateDriverClaims(1), db);
+
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status409Conflict, statusResult.StatusCode);
+        Assert.Empty(db.GpsLocations);
+    }
+
+    [Fact]
+    public async Task UpdateDriverGps_OtherDriversTrip_ReturnsForbidden()
+    {
+        using var db = CreateDbContext();
+        await DriverTripEndpoints.StartTrip(1, CreateDriverClaims(1), db);
+        var pingsBefore = await db.GpsLocations.CountAsync();
+        var request = new DriverGpsUpdateRequest { Latitude = 6.7550m, Longitude = 79.8890m };
+
+        var result = await DriverTripEndpoints.UpdateDriverGps(1, request, CreateDriverClaims(2, "DRV-100-02"), db);
+
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status403Forbidden, statusResult.StatusCode);
+        Assert.Equal(pingsBefore, await db.GpsLocations.CountAsync());
+    }
+
+    [Theory]
+    [InlineData(10, 0)]   // fresh driver ping: simulator stays out
+    [InlineData(120, 1)]  // stale driver ping: simulator takes over again
+    public async Task SimulationTick_RespectsDriverGpsPriority(int pingAgeSeconds, int expectedSimulatorPings)
+    {
+        using var db = CreateDbContext();
+        db.GpsLocations.Add(new GpsLocation
+        {
+            BusId = "BUS-100-01",
+            Latitude = 6.7550m,
+            Longitude = 79.8890m,
+            Source = GpsSource.Driver,
+            RecordedAtUtc = DateTime.UtcNow.AddSeconds(-pingAgeSeconds)
+        });
+        await db.SaveChangesAsync();
+
+        await new FleetSimulationService().ExecuteTickAsync(db);
+
+        Assert.Equal(expectedSimulatorPings, await db.GpsLocations.CountAsync(g => g.Source == GpsSource.Simulator));
     }
 
     [Fact]

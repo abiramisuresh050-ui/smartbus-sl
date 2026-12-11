@@ -80,7 +80,8 @@ public static class DriverIncidentEndpoints
                 Latitude = Math.Round(request.Latitude.Value, 6),
                 Longitude = Math.Round(request.Longitude.Value, 6),
                 SpeedKmh = 0m,
-                RecordedAtUtc = DateTime.UtcNow
+                RecordedAtUtc = DateTime.UtcNow,
+                Source = GpsSource.Driver
             });
         }
 

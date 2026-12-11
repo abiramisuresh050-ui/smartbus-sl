@@ -141,7 +141,7 @@ export default function PassengerLayout() {
               <div className="flex items-center space-x-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
                 <span className="text-[10px] text-emerald-400 font-mono font-medium truncate">
-                  {passenger?.phoneNumber || 'Verified'} &bull; Pass
+                  {passenger?.phoneNumber || 'Commuter'} &bull; Pass
                 </span>
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function PassengerLayout() {
           </div>
 
           <div className="flex items-center space-x-4 text-xs text-slate-400">
-            <span className="font-mono">Digital NFC Transit Pass: Active</span>
+            <span className="font-mono">Digital QR Transit Pass: Active</span>
             <span className="text-slate-600">|</span>
             <span className="text-slate-300 font-medium">{passenger?.fullName || 'Commuter'}</span>
           </div>

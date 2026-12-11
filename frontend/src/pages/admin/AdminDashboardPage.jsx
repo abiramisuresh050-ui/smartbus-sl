@@ -49,7 +49,7 @@ export default function AdminDashboardPage() {
             Welcome back, {admin?.fullName || 'Fleet Administrator'}
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Real-time computer vision crowd estimation, GPS telemetry, and fleet monitoring dashboard.
+            Overview of the Route 750 pilot. Fleet figures below are static samples; see Live Fleet Tracking for current data.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
               <Bus className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-white">2 Buses</div>
+          <div className="text-3xl font-black text-white">2 Buses (sample)</div>
           <div className="mt-2 flex items-center text-xs text-emerald-400 font-medium">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
             <span>Database Seeded (Route 750)</span>
@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
               <Cpu className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-white truncate">YOLOv8 + ByteTrack</div>
+          <div className="text-2xl font-black text-white truncate">YOLOv8 + IoU Tracker</div>
           <div className="mt-2 flex items-center text-xs text-indigo-400 font-medium">
             <Camera className="w-3.5 h-3.5 mr-1" />
             <span>Line-Crossing IN/OUT Ready</span>
@@ -121,11 +121,11 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <div className="text-3xl font-black text-white">
-            {backendHealth?.status || 'Active'}
+            {backendHealth?.status || 'Unknown'}
           </div>
           <div className="mt-2 flex items-center text-xs text-emerald-400 font-medium">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-            <span>SQL Database Connected</span>
+            <span>API & SQL database check</span>
           </div>
         </div>
       </div>
@@ -136,10 +136,10 @@ export default function AdminDashboardPage() {
           <div>
             <h2 className="text-lg font-bold text-white">Route 750 Seeded Fleet Units</h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Database registered transit vehicles & edge telemetry readiness
+              Static sample rows, not live data
             </p>
           </div>
-          <span className="text-xs text-slate-500 font-mono">SQL Seeded Fleet</span>
+          <span className="text-xs text-slate-500 font-mono">Sample Data</span>
         </div>
 
         <div className="overflow-x-auto">

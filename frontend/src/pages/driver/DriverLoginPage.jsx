@@ -116,7 +116,7 @@ export default function DriverLoginPage() {
                 />
               </div>
               <span className="text-[11px] text-slate-500 mt-1 block">
-                Use your certified Driver ID badge, National ID Card, or registered email.
+                Use your Driver ID, National ID Card, or registered email.
               </span>
             </div>
 

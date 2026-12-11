@@ -241,7 +241,7 @@ export default function AdminProfilePage() {
                   </span>
                   <span className="inline-flex items-center text-emerald-400 font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
-                    Operational
+                    Active
                   </span>
                 </div>
               </div>
@@ -330,7 +330,7 @@ export default function AdminProfilePage() {
                       placeholder="e.g. admin@smartbus.lk"
                     />
                   </div>
-                  <span className="text-[11px] text-slate-500 mt-1 block">Used for critical dispatch incident notifications.</span>
+                  <span className="text-[11px] text-slate-500 mt-1 block">Contact email for this account.</span>
                 </div>
 
                 <div className="pt-2 flex justify-end">

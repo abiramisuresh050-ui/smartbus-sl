@@ -323,7 +323,7 @@ export default function AdminRosterPage() {
             Driver Shift Attendance & Roster
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Schedule driver shifts, monitor real-time cockpit clock-ins, and track duty compliance & overtime.
+            Schedule driver shifts, monitor driver clock-ins, and track duty compliance & overtime.
           </p>
         </div>
 
@@ -659,7 +659,7 @@ export default function AdminRosterPage() {
                         )}
 
                         {item.status === 'Completed' && (
-                          <span className="text-slate-500 text-xs font-medium italic">Verified</span>
+                          <span className="text-slate-500 text-xs font-medium italic">Done</span>
                         )}
                       </td>
                     </tr>

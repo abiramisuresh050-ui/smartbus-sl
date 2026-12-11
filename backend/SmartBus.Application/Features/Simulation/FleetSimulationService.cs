@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.Simulation.DTOs;
 using SmartBus.Domain.Entities;
@@ -137,9 +138,12 @@ public class FleetSimulationService : IFleetSimulationService
 
         var pingsRecorded = 0;
         var boardingEvents = 0;
+        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
 
         foreach (var bus in buses)
         {
+            if (driverTracked.Contains(bus.BusId)) continue;
+
             var stops = bus.CurrentRoute!.Stops.OrderBy(s => s.SequenceOrder).ToList();
             if (stops.Count < 2) continue;
 
@@ -347,7 +351,8 @@ public class FleetSimulationService : IFleetSimulationService
                 Latitude = Math.Round(state.LastLatitude, 6),
                 Longitude = Math.Round(state.LastLongitude, 6),
                 SpeedKmh = state.SpeedKmh,
-                RecordedAtUtc = now
+                RecordedAtUtc = now,
+                Source = GpsSource.Simulator
             });
 
             pingsRecorded++;
@@ -364,9 +369,9 @@ public class FleetSimulationService : IFleetSimulationService
         return new SimulationTickResultDto
         {
             Success = true,
-            Message = $"Simulation advanced {buses.Count} buses ({pingsRecorded} GPS pings, {boardingEvents} passenger stop exchanges).",
+            Message = $"Simulation advanced {pingsRecorded} buses ({pingsRecorded} GPS pings, {boardingEvents} passenger stop exchanges).",
             TickIndex = currentTick,
-            BusesUpdated = buses.Count,
+            BusesUpdated = pingsRecorded,
             PingsRecorded = pingsRecorded,
             BoardingEvents = boardingEvents,
             TimestampUtc = now
@@ -382,6 +387,7 @@ public class FleetSimulationService : IFleetSimulationService
             .ToListAsync();
 
         var now = DateTime.UtcNow;
+        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
 
         lock (_lock)
         {
@@ -424,14 +430,17 @@ public class FleetSimulationService : IFleetSimulationService
 
                 _busStates[bus.BusId] = state;
 
-                // Add baseline GPS ping
+                // Add baseline GPS ping (never over a driver's live position)
+                if (driverTracked.Contains(bus.BusId)) continue;
+
                 db.GpsLocations.Add(new GpsLocation
                 {
                     BusId = bus.BusId,
                     Latitude = state.LastLatitude,
                     Longitude = state.LastLongitude,
                     SpeedKmh = state.SpeedKmh,
-                    RecordedAtUtc = now
+                    RecordedAtUtc = now,
+                    Source = GpsSource.Simulator
                 });
             }
         }

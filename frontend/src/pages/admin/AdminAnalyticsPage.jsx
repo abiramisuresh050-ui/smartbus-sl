@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   CreditCard,
   QrCode,
-  ArrowUpRight,
   Filter,
   Calendar,
   Sparkles,
@@ -138,14 +137,14 @@ export default function AdminAnalyticsPage() {
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold border border-indigo-500/20 mb-3">
             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>NTC Transit Intelligence Hub</span>
+            <span>Transit Analytics</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-3">
             <BarChart3 className="w-8 h-8 text-indigo-400" />
             Fleet Analytics & Crowding Insights
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Real-time corridor congestion heatmaps, operating hourly load curves, digital ticketing revenue breakdown, and driver shift compliance metrics.
+            Corridor congestion heatmaps, operating hourly load curves, digital ticketing revenue breakdown, and driver shift compliance metrics.
           </p>
         </div>
 
@@ -190,10 +189,6 @@ export default function AdminAnalyticsPage() {
             <span className="text-2xl font-bold text-white tracking-tight">
               {loading ? '...' : (getProp(overview, 'totalPassengersToday', 'TotalPassengersToday', 0)).toLocaleString()}
             </span>
-            <span className="inline-flex items-center text-xs font-semibold text-emerald-400">
-              <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
-              +{getProp(overview, 'passengerGrowthPercent', 'PassengerGrowthPercent', 8.4)}%
-            </span>
           </div>
           <p className="mt-1 text-xs text-slate-500">Boardings & validated tickets</p>
         </div>
@@ -210,12 +205,8 @@ export default function AdminAnalyticsPage() {
             <span className="text-2xl font-bold text-white tracking-tight">
               LKR {loading ? '...' : (getProp(overview, 'totalRevenueTodayLkr', 'TotalRevenueTodayLkr', 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </span>
-            <span className="inline-flex items-center text-xs font-semibold text-emerald-400">
-              <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
-              +{getProp(overview, 'revenueGrowthPercent', 'RevenueGrowthPercent', 12.2)}%
-            </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">QR purchases & NFC taps</p>
+          <p className="mt-1 text-xs text-slate-500">QR tickets & pass scans</p>
         </div>
 
         {/* Fleet Utilization */}
@@ -336,7 +327,7 @@ export default function AdminAnalyticsPage() {
                 Corridor Congestion & Crowding Heatmaps
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Live occupancy distribution, corridor pinch-points, and top station bottlenecks
+                Today's occupancy distribution, corridor pinch-points, and estimated station bottlenecks
               </p>
             </div>
           </div>
@@ -348,7 +339,7 @@ export default function AdminAnalyticsPage() {
                 <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
                   Fleet Crowd Density Spectrum
                 </span>
-                <span className="text-xs text-slate-500">Based on computer-vision & sensor telemetry</span>
+                <span className="text-xs text-slate-500">Based on recorded passenger counts</span>
               </div>
 
               {/* Stacked Multi-Color Progress Bar */}
@@ -450,7 +441,7 @@ export default function AdminAnalyticsPage() {
                                 {getProp(route, 'routeName', 'RouteName')}
                               </h4>
                               <p className="text-xs text-slate-400">
-                                {getProp(route, 'totalDistanceKm', 'TotalDistanceKm')} km • {getProp(route, 'activeBusesCount', 'ActiveBusesCount')} buses deployed • Peak: {getProp(route, 'peakHourPeriod', 'PeakHourPeriod')}
+                                {getProp(route, 'totalDistanceKm', 'TotalDistanceKm')} km • {getProp(route, 'activeBusesCount', 'ActiveBusesCount')} buses deployed
                               </p>
                             </div>
                           </div>
@@ -548,7 +539,7 @@ export default function AdminAnalyticsPage() {
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Clock className="w-5 h-5 text-indigo-400" />
-                Operating Hourly Passenger Load Profile (06:00 - 22:00)
+                Hourly Passenger Load Profile, Sample Data (06:00 - 22:00)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Visual passenger boardings curve highlighting peak morning (07:00-09:00) and evening (17:00-19:00) rush hours
@@ -613,7 +604,7 @@ export default function AdminAnalyticsPage() {
                 <p className="text-sm font-bold text-white mt-0.5">07:00 - 09:00 AM</p>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 text-xs font-bold border border-amber-500/20">
-                Avg 91% Full
+                Sample: 91% Full
               </span>
             </div>
 
@@ -623,7 +614,7 @@ export default function AdminAnalyticsPage() {
                 <p className="text-sm font-bold text-white mt-0.5">17:00 - 19:00 PM</p>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-bold border border-rose-500/20">
-                Avg 97% Full
+                Sample: 97% Full
               </span>
             </div>
 
@@ -633,7 +624,7 @@ export default function AdminAnalyticsPage() {
                 <p className="text-sm font-bold text-indigo-300 mt-0.5">Dispatch Reserve Buses</p>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs font-bold border border-indigo-500/20">
-                +4 Standby
+                Sample
               </span>
             </div>
           </div>
@@ -836,7 +827,7 @@ export default function AdminAnalyticsPage() {
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-teal-400" />
-                Driver Shift Compliance & Safety Adherence
+                Driver Shift Compliance
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 On-time dispatch rate, shift completion scores, and passenger throughput per driver

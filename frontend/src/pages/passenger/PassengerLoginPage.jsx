@@ -9,7 +9,6 @@ import {
   EyeOff,
   AlertCircle,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
   Sparkles,
   ArrowLeft,
@@ -222,11 +221,6 @@ export default function PassengerLoginPage() {
           </div>
         </div>
 
-        {/* Security Footer Notice */}
-        <div className="mt-8 text-center flex items-center justify-center space-x-2 text-xs text-slate-500">
-          <ShieldCheck className="w-4 h-4 text-emerald-500/60" />
-          <span>Protected by SmartBus SL End-to-End Transit Security</span>
-        </div>
       </div>
     </div>
   );

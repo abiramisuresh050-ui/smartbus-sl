@@ -206,6 +206,85 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.ToTable("Drivers", (string)null);
                 });
 
+            modelBuilder.Entity("SmartBus.Domain.Entities.DriverAttendance", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApprovedByAdminId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("AssignedBusId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AssignedRouteId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AttendanceMethod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("MobileCockpit");
+
+                    b.Property<DateTime?>("ClockInAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ClockOutAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("OvertimeHours")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5, 2)");
+
+                    b.Property<string>("ShiftType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("Scheduled");
+
+                    b.Property<decimal?>("TotalHoursWorked")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5, 2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedBusId");
+
+                    b.HasIndex("AssignedRouteId");
+
+                    b.HasIndex("DriverId");
+
+                    b.ToTable("DriverAttendances", (string)null);
+                });
+
             modelBuilder.Entity("SmartBus.Domain.Entities.GpsLocation", b =>
                 {
                     b.Property<long>("LocationId")
@@ -231,6 +310,10 @@ namespace SmartBus.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal>("SpeedKmh")
                         .HasPrecision(5, 2)
@@ -651,6 +734,93 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.ToTable("Tickets", (string)null);
                 });
 
+            modelBuilder.Entity("SmartBus.Domain.Entities.TransitIncident", b =>
+                {
+                    b.Property<string>("IncidentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("AffectedBusId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AffectedRouteId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BroadcastHeadline")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("ExpectedDelayMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IncidentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsPublicBroadcast")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9, 6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9, 6)");
+
+                    b.Property<DateTime>("ReportedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("ReportedByDriverId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResolutionNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UpdatedByAdminId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("IncidentId");
+
+                    b.HasIndex("AffectedBusId");
+
+                    b.HasIndex("AffectedRouteId");
+
+                    b.HasIndex("ReportedByDriverId");
+
+                    b.ToTable("TransitIncidents", (string)null);
+                });
+
             modelBuilder.Entity("SmartBus.Domain.Entities.WalletTransaction", b =>
                 {
                     b.Property<long>("Id")
@@ -718,6 +888,31 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.Navigation("AssignedBus");
                 });
 
+            modelBuilder.Entity("SmartBus.Domain.Entities.DriverAttendance", b =>
+                {
+                    b.HasOne("SmartBus.Domain.Entities.Bus", "AssignedBus")
+                        .WithMany()
+                        .HasForeignKey("AssignedBusId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("SmartBus.Domain.Entities.Route", "AssignedRoute")
+                        .WithMany()
+                        .HasForeignKey("AssignedRouteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("SmartBus.Domain.Entities.Driver", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignedBus");
+
+                    b.Navigation("AssignedRoute");
+
+                    b.Navigation("Driver");
+                });
+
             modelBuilder.Entity("SmartBus.Domain.Entities.GpsLocation", b =>
                 {
                     b.HasOne("SmartBus.Domain.Entities.Bus", "Bus")
@@ -756,7 +951,7 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.HasOne("SmartBus.Domain.Entities.Stop", "Stop")
                         .WithMany()
                         .HasForeignKey("StopId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Passenger");
 
@@ -806,12 +1001,12 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.HasOne("SmartBus.Domain.Entities.Stop", "DestinationStop")
                         .WithMany()
                         .HasForeignKey("DestinationStopId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("SmartBus.Domain.Entities.Stop", "OriginStop")
                         .WithMany()
                         .HasForeignKey("OriginStopId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("SmartBus.Domain.Entities.Passenger", "Passenger")
                         .WithMany("Tickets")
@@ -828,17 +1023,17 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.HasOne("SmartBus.Domain.Entities.Stop", "ValidatedAtStop")
                         .WithMany()
                         .HasForeignKey("ValidatedAtStopId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("SmartBus.Domain.Entities.Driver", "ValidatedByDriver")
                         .WithMany()
                         .HasForeignKey("ValidatedByDriverId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("SmartBus.Domain.Entities.Bus", "ValidatedOnBus")
                         .WithMany()
                         .HasForeignKey("ValidatedOnBusId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("DestinationStop");
 
@@ -853,6 +1048,30 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.Navigation("ValidatedByDriver");
 
                     b.Navigation("ValidatedOnBus");
+                });
+
+            modelBuilder.Entity("SmartBus.Domain.Entities.TransitIncident", b =>
+                {
+                    b.HasOne("SmartBus.Domain.Entities.Bus", "AffectedBus")
+                        .WithMany()
+                        .HasForeignKey("AffectedBusId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("SmartBus.Domain.Entities.Route", "AffectedRoute")
+                        .WithMany()
+                        .HasForeignKey("AffectedRouteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("SmartBus.Domain.Entities.Driver", "ReportedByDriver")
+                        .WithMany()
+                        .HasForeignKey("ReportedByDriverId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AffectedBus");
+
+                    b.Navigation("AffectedRoute");
+
+                    b.Navigation("ReportedByDriver");
                 });
 
             modelBuilder.Entity("SmartBus.Domain.Entities.WalletTransaction", b =>

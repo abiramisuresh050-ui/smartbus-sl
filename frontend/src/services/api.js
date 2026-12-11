@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+// In HTTPS mode calls go through the Vite proxy: an HTTPS page may not call the HTTP backend,
+// and "localhost" on a phone would mean the phone itself.
+const API_BASE_URL = import.meta.env.VITE_HTTPS
+  ? '/api'
+  : import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

@@ -9,6 +9,8 @@ import requests
 API_URL = os.getenv("API_URL", "http://localhost:5000/api/buses/BUS-750-01/location")
 CSV_PATH = os.path.join(os.path.dirname(__file__), "route_750.csv")
 INTERVAL_SEC = 3.0
+# Edge device key expected by the backend (EdgeDevices:ApiKey / EDGE_API_KEY)
+HEADERS = {"X-API-KEY": os.getenv("API_KEY", "")}
 
 
 def replay():
@@ -29,7 +31,7 @@ def replay():
         }
 
         try:
-            res = requests.post(API_URL, json=payload, timeout=2.0)
+            res = requests.post(API_URL, json=payload, headers=HEADERS, timeout=2.0)
             status = res.status_code
         except Exception as e:
             status = f"Err ({e})"

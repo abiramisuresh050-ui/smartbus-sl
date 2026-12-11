@@ -280,7 +280,7 @@ export default function AdminDriversPage() {
             <span>Transit Crew Management</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white">
-            Certified Drivers Directory
+            Drivers Directory
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Maintain authorized drivers, license validation, contact information, and bus fleet assignments.
@@ -423,7 +423,7 @@ export default function AdminDriversPage() {
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center space-y-3 text-slate-400">
             <RefreshCw className="w-8 h-8 animate-spin text-emerald-400" />
-            <span className="text-sm font-medium">Loading certified driver directory...</span>
+            <span className="text-sm font-medium">Loading driver directory...</span>
           </div>
         ) : filteredDrivers.length === 0 ? (
           <div className="py-20 flex flex-col items-center justify-center space-y-4 text-center px-4">
@@ -435,7 +435,7 @@ export default function AdminDriversPage() {
               <p className="text-xs text-slate-400 mt-1 max-w-sm">
                 {searchQuery || statusFilter !== 'all'
                   ? 'No drivers match your current search or filter criteria. Try adjusting the query.'
-                  : 'No drivers have been registered yet in the system. Click "Add New Driver" to register the first certified operator.'}
+                  : 'No drivers have been registered yet in the system. Click "Add New Driver" to register the first driver.'}
               </p>
             </div>
             {searchQuery && (
@@ -598,7 +598,7 @@ export default function AdminDriversPage() {
                   <Users className="w-4 h-4" />
                 </div>
                 <h3 className="font-bold text-lg text-white">
-                  {modalMode === 'create' ? 'Register Certified Driver' : 'Update Driver Details'}
+                  {modalMode === 'create' ? 'Register Driver' : 'Update Driver Details'}
                 </h3>
               </div>
               <button

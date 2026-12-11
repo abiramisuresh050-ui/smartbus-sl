@@ -165,13 +165,13 @@ export default function DriverProfilePage() {
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold border border-amber-500/30 mb-3">
             <Award className="w-3.5 h-3.5 mr-1 text-amber-400" />
-            <span>Certified Fleet Captain</span>
+            <span>Driver Account</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Captain Profile & Driver Credentials
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Review certified vehicle license endorsements, dispatch contact phone, and cockpit security credentials.
+            Review your assigned vehicle, contact details, and password.
           </p>
         </div>
 
@@ -255,16 +255,6 @@ export default function DriverProfilePage() {
                 </div>
               </div>
             </div>
-
-            {/* Regulatory Notice Card */}
-            <div className="p-5 rounded-3xl bg-slate-900/60 border border-slate-800/80 text-xs text-slate-400 space-y-2">
-              <span className="font-bold uppercase tracking-wider text-slate-300 block mb-1">
-                Regulatory Endorsements
-              </span>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                National Transport Commission (NTC) Sri Lanka commercial passenger endorsement active. All driving telemetry, route compliance, and passenger counts are logged securely.
-              </p>
-            </div>
           </div>
 
           {/* Right 2 Columns: Contact Details & Password Change */}
@@ -277,7 +267,7 @@ export default function DriverProfilePage() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-white text-base">Dispatch Contact Details</h3>
-                  <p className="text-xs text-slate-400">Ensure your contact number is accurate for emergency radio/dispatch</p>
+                  <p className="text-xs text-slate-400">Ensure your contact number is accurate so dispatch can reach you</p>
                 </div>
               </div>
 
@@ -317,7 +307,7 @@ export default function DriverProfilePage() {
                     />
                   </div>
                   <span className="text-[11px] text-slate-500 mt-1 block">
-                    Optional email for shift schedule updates and roster notices.
+                    Optional contact email.
                   </span>
                 </div>
 

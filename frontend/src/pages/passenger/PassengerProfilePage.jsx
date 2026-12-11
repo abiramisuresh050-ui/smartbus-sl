@@ -184,7 +184,7 @@ export default function PassengerProfilePage() {
             Commuter Profile & Transit Pass
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Manage your personal travel contact details, account security, and digital contactless pass settings.
+            Manage your personal travel contact details, account security, and digital QR pass details.
           </p>
         </div>
 
@@ -221,7 +221,7 @@ export default function PassengerProfilePage() {
                   </span>
                 </div>
                 <div className="text-[10px] font-mono uppercase tracking-wider text-teal-300 font-bold bg-teal-500/20 px-2 py-0.5 rounded-full border border-teal-500/30">
-                  Contactless NFC
+                  QR Pass
                 </div>
               </div>
 
@@ -272,15 +272,15 @@ export default function PassengerProfilePage() {
               </span>
               <div className="flex items-center gap-2 text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                <span>Instant QR Boarding & Contactless Turnstile Tap</span>
+                <span>QR boarding with your ticket or pass</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                <span>Official NTC/IR Transit Tax Invoice Generation</span>
+                <span>Printable fare receipts</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                <span>Multi-Modal Transfer Buffers on Intersecting Routes</span>
+                <span>Transfer suggestions for intersecting routes</span>
               </div>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function PassengerProfilePage() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-white text-base">Traveler Contact Details</h3>
-                  <p className="text-xs text-slate-400">Keep your phone and email updated for SMS ticket receipts</p>
+                  <p className="text-xs text-slate-400">Keep your phone and email up to date</p>
                 </div>
               </div>
 
@@ -356,7 +356,7 @@ export default function PassengerProfilePage() {
                       placeholder="e.g. kasun@gmail.com"
                     />
                   </div>
-                  <span className="text-[11px] text-slate-500 mt-1 block">Official tax receipt PDFs will be dispatched here.</span>
+                  <span className="text-[11px] text-slate-500 mt-1 block">Optional contact email for your account.</span>
                 </div>
 
                 <div className="pt-2 flex justify-end">

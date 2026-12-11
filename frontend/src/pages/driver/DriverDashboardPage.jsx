@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDriverAuth } from '../../contexts/DriverAuthContext';
+import useDriverGpsBroadcast from '../../hooks/useDriverGpsBroadcast';
 import driverTripService from '../../services/driverTripService';
 import incidentService from '../../services/incidentService';
 import { rosterService } from '../../services/rosterService';
@@ -31,6 +32,38 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 
+const GPS_CHIP_STYLES = {
+  acquiring: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+  live: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
+  denied: 'bg-rose-500/20 text-rose-400 border-rose-500/40',
+  error: 'bg-rose-500/20 text-rose-400 border-rose-500/40',
+};
+
+function GpsStatusChip({ gps }) {
+  let label = 'GPS: Acquiring…';
+  if (gps.status === 'live') {
+    const accuracy = gps.accuracy ? ` (±${Math.round(gps.accuracy)} m)` : '';
+    label = `GPS Live · ${gps.lastSentAt.toLocaleTimeString()}${accuracy}`;
+  } else if (gps.status === 'denied') {
+    label = 'GPS: Permission denied';
+  } else if (gps.status === 'error') {
+    label = `GPS error: ${gps.error}`;
+  }
+
+  return (
+    <div
+      role="status"
+      title={gps.error || undefined}
+      className={`inline-flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold border ${
+        GPS_CHIP_STYLES[gps.status] || GPS_CHIP_STYLES.acquiring
+      }`}
+    >
+      <Navigation className="w-3.5 h-3.5 shrink-0" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export default function DriverDashboardPage() {
   const { driver, refreshProfile, changePassword } = useDriverAuth();
   const [loading, setLoading] = useState(true);
@@ -38,6 +71,7 @@ export default function DriverDashboardPage() {
   const [activeTrip, setActiveTrip] = useState(null);
   const [schedules, setSchedules] = useState([]);
   const [feedback, setFeedback] = useState({ type: null, message: null });
+  const gps = useDriverGpsBroadcast(activeTrip?.scheduleId);
 
   // Shift Attendance State
   const [todayShift, setTodayShift] = useState(null);
@@ -79,7 +113,7 @@ export default function DriverDashboardPage() {
       await incidentService.triggerSos(coords);
       setFeedback({
         type: 'error',
-        message: '🚨 EMERGENCY SOS DISTRESS SIGNAL BROADCAST TO FLEET DISPATCH!',
+        message: '🚨 EMERGENCY SOS SENT TO FLEET DISPATCH!',
       });
       setIsSosConfirmOpen(false);
     } catch (err) {
@@ -224,7 +258,7 @@ export default function DriverDashboardPage() {
       setActiveTrip(res.trip);
       setFeedback({
         type: 'success',
-        message: res.message || 'Shift trip started! Live GPS telemetry is now broadcasting.',
+        message: res.message || 'Shift trip started!',
       });
       await fetchTripData(true);
     } catch (err) {
@@ -437,6 +471,8 @@ export default function DriverDashboardPage() {
             ></span>
             <span>{activeTrip ? 'Trip In Progress' : 'Standby / Station'}</span>
           </div>
+
+          {activeTrip && <GpsStatusChip gps={gps} />}
 
           <button
             onClick={() => fetchTripData(false)}
@@ -844,7 +880,7 @@ export default function DriverDashboardPage() {
                   onClick={handleTerminalResetOccupancy}
                   disabled={actionLoading || activeTrip.currentOccupancy === 0}
                   className="w-full mt-3 py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-amber-300 hover:text-white transition flex items-center justify-center space-x-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  title="Zero out camera counter when arriving at the route terminal"
+                  title="Zero out the passenger count when arriving at the route terminal"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                   <span>Terminal Turnaround Reset (Zero Pax)</span>
@@ -1066,7 +1102,7 @@ export default function DriverDashboardPage() {
                 TRANSMIT EMERGENCY SOS?
               </h3>
               <p className="text-xs text-rose-200/90 mt-1">
-                This will immediately broadcast a Critical distress priority signal with your bus identifier and current GPS coordinates directly to Central Fleet Dispatch.
+                This will send a Critical SOS incident with your bus identifier and GPS coordinates (if available) to the admin incident console.
               </p>
             </div>
 

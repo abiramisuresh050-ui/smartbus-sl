@@ -1,0 +1,425 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1550" width="2200" height="1550" style="background:#ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+    <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e9ecef" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas Header -->
+  <rect x="0" y="0" width="2200" height="1550" fill="#ffffff"/>
+  <text x="1100" y="55" font-size="28" font-weight="bold" fill="#000000" text-anchor="middle" letter-spacing="1">FIGURE B.1: COMMUTER PROGRESSIVE WEB APPLICATION (PWA) WIREFRAME BLUEPRINTS</text>
+  <text x="1100" y="88" font-size="16" fill="#495057" text-anchor="middle">Pre-Implementation Interaction Specifications &amp; Structural Component Layouts (ISO/IEC 25010 Usability Framework)</text>
+  <line x1="100" y1="105" x2="2100" y2="105" stroke="#000000" stroke-width="2"/>
+
+  <!-- ========================================================================= -->
+  <!-- LEFT DEVICE: SCREEN 1 - COMMUTER REAL-TIME MAP & ROUTE SEARCH             -->
+  <!-- ========================================================================= -->
+
+  <!-- Device Label -->
+  <rect x="140" y="125" width="860" height="36" rx="6" fill="#f1f3f5" stroke="#ced4da" stroke-width="1"/>
+  <text x="570" y="149" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">SCREEN 1: COMMUTER REAL-TIME MAP &amp; ROUTE SEARCH VIEW (MOBILE PWA)</text>
+
+  <!-- Smartphone Outer Chassis -->
+  <g transform="translate(140, 175)">
+    <!-- Phone Bezel -->
+    <rect x="0" y="0" width="860" height="1300" rx="48" fill="#ffffff" stroke="#000000" stroke-width="4" filter="url(#shadow)"/>
+    <rect x="8" y="8" width="844" height="1284" rx="42" fill="#ffffff" stroke="#ced4da" stroke-width="1.5"/>
+
+    <!-- Dynamic Island / Top Speaker Notch -->
+    <rect x="330" y="18" width="200" height="28" rx="14" fill="#000000"/>
+    <circle cx="490" cy="32" r="5" fill="#343a40"/>
+
+    <!-- Screen Area (Clip Path) -->
+    <g transform="translate(16, 56)">
+      <!-- Screen Canvas Background -->
+      <rect x="0" y="0" width="828" height="1215" rx="28" fill="#f8f9fa"/>
+
+      <!-- System Status Bar -->
+      <text x="35" y="24" font-size="15" font-weight="bold" fill="#000000">09:41</text>
+      <text x="730" y="24" font-size="14" font-weight="bold" fill="#000000">4G LTE  ● 98%</text>
+
+      <!-- App Top Navigation Bar -->
+      <rect x="0" y="38" width="828" height="60" fill="#ffffff" stroke="#e9ecef" stroke-width="1"/>
+      <!-- Hamburger Icon -->
+      <rect x="25" y="56" width="24" height="3" fill="#000000"/>
+      <rect x="25" y="64" width="24" height="3" fill="#000000"/>
+      <rect x="25" y="72" width="24" height="3" fill="#000000"/>
+
+      <text x="65" y="74" font-size="20" font-weight="bold" fill="#000000">SmartBus SL</text>
+      <rect x="195" y="58" width="65" height="22" rx="4" fill="#000000"/>
+      <text x="227" y="73" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PWA</text>
+
+      <!-- Profile Avatar Button -->
+      <circle cx="785" cy="68" r="18" fill="#f1f3f5" stroke="#000000" stroke-width="1.5"/>
+      <circle cx="785" cy="64" r="6" fill="#000000"/>
+      <path d="M 773 78 A 12 12 0 0 1 797 78" fill="#000000"/>
+
+      <!-- Search & Filter Card -->
+      <rect x="20" y="112" width="788" height="96" rx="12" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <rect x="36" y="126" width="756" height="42" rx="8" fill="#f8f9fa" stroke="#ced4da" stroke-width="1"/>
+      <text x="52" y="152" font-size="15" fill="#6c757d">🔍 Search Route, Halting Place, or Bus (e.g. '750 Pettah')</text>
+      <!-- Filter Chips -->
+      <rect x="36" y="176" width="90" height="24" rx="12" fill="#000000"/>
+      <text x="81" y="192" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">Route 750</text>
+      <rect x="134" y="176" width="90" height="24" rx="12" fill="#e9ecef" stroke="#ced4da" stroke-width="1"/>
+      <text x="179" y="192" font-size="12" font-weight="bold" fill="#495057" text-anchor="middle">Route 138</text>
+      <rect x="232" y="176" width="80" height="24" rx="12" fill="#e9ecef" stroke="#ced4da" stroke-width="1"/>
+      <text x="272" y="192" font-size="12" fill="#495057" text-anchor="middle">Express</text>
+      <rect x="320" y="176" width="80" height="24" rx="12" fill="#e9ecef" stroke="#ced4da" stroke-width="1"/>
+      <text x="360" y="192" font-size="12" fill="#495057" text-anchor="middle">AC Semi</text>
+
+      <!-- MAP CANVAS VIEWPORT (OpenStreetMap Vector Grid) -->
+      <g transform="translate(20, 222)">
+        <rect x="0" y="0" width="788" height="520" rx="12" fill="#f1f3f5" stroke="#000000" stroke-width="1.5"/>
+        <rect x="0" y="0" width="788" height="520" rx="12" fill="url(#mapGrid)"/>
+
+        <!-- Simulated Road Arterials -->
+        <path d="M 40 450 Q 250 380 400 300 T 750 80" fill="none" stroke="#ffffff" stroke-width="18"/>
+        <path d="M 40 450 Q 250 380 400 300 T 750 80" fill="none" stroke="#adb5bd" stroke-width="14"/>
+        <path d="M 40 450 Q 250 380 400 300 T 750 80" fill="none" stroke="#000000" stroke-width="4" stroke-dasharray="10,6"/>
+
+        <path d="M 120 40 L 400 300 L 420 500" fill="none" stroke="#dee2e6" stroke-width="10"/>
+        <path d="M 400 300 L 760 380" fill="none" stroke="#dee2e6" stroke-width="8"/>
+
+        <!-- Road Labels -->
+        <text x="140" y="420" font-size="12" font-weight="bold" fill="#495057" transform="rotate(-26, 140, 420)">High Level Road (A4 Corridor)</text>
+        <text x="220" y="180" font-size="11" fill="#6c757d" transform="rotate(45, 220, 180)">Station Road</text>
+
+        <!-- Transit Waypoints / Halting Places -->
+        <!-- Stop 1: Padukka -->
+        <circle cx="120" cy="415" r="8" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+        <rect x="60" y="430" width="120" height="22" rx="4" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+        <text x="120" y="445" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">Padukka Halt</text>
+
+        <!-- Stop 2: Meegoda (Commuter Location) -->
+        <circle cx="310" cy="340" r="26" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <circle cx="310" cy="340" r="10" fill="#000000"/>
+        <circle cx="310" cy="340" r="4" fill="#ffffff"/>
+        <!-- Callout Banner for User Location -->
+        <rect x="180" y="275" width="220" height="38" rx="6" fill="#000000"/>
+        <text x="290" y="293" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">● Your Location</text>
+        <text x="290" y="307" font-size="10" fill="#ced4da" text-anchor="middle">Meegoda Junction Halt (Stage 06)</text>
+        <line x1="290" y1="313" x2="310" y2="330" stroke="#000000" stroke-width="2"/>
+
+        <!-- Stop 3: Kaluaggala -->
+        <circle cx="480" cy="245" r="8" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+        <rect x="420" y="260" width="130" height="22" rx="4" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+        <text x="485" y="275" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">Kaluaggala Halt</text>
+
+        <!-- Stop 4: Godagama -->
+        <circle cx="680" cy="120" r="8" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+        <rect x="620" y="135" width="130" height="22" rx="4" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+        <text x="685" y="150" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">Godagama Junction</text>
+
+        <!-- Real-Time Moving Bus Pin (Bus 750) -->
+        <g transform="translate(410, 255)">
+          <rect x="-85" y="-55" width="170" height="42" rx="6" fill="#000000" stroke="#ffffff" stroke-width="2"/>
+          <text x="0" y="-38" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">BUS NA-4821 [Route 750]</text>
+          <text x="0" y="-23" font-size="10" fill="#ced4da" text-anchor="middle">ETA: 4 mins • Speed: 42 km/h</text>
+          <polygon points="0,0 -8,-12 8,-12" fill="#000000"/>
+          <circle cx="0" cy="8" r="14" fill="#000000" stroke="#ffffff" stroke-width="2"/>
+          <!-- Direction Arrow -->
+          <polygon points="0,0 6,12 -6,12" fill="#ffffff"/>
+        </g>
+
+        <!-- Map Floating Controls -->
+        <!-- Zoom Buttons -->
+        <rect x="735" y="20" width="36" height="74" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="753" y="45" font-size="20" font-weight="bold" fill="#000000" text-anchor="middle">+</text>
+        <line x1="735" y1="56" x2="771" y2="56" stroke="#ced4da" stroke-width="1"/>
+        <text x="753" y="80" font-size="20" font-weight="bold" fill="#000000" text-anchor="middle">-</text>
+
+        <!-- Recenter Location Button -->
+        <rect x="735" y="110" width="36" height="36" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <circle cx="753" cy="128" r="8" fill="none" stroke="#000000" stroke-width="2"/>
+        <circle cx="753" cy="128" r="3" fill="#000000"/>
+
+        <!-- Map Attribution & Mode Indicator -->
+        <rect x="15" y="485" width="230" height="22" rx="4" fill="#ffffff" opacity="0.9"/>
+        <text x="22" y="500" font-size="10" fill="#495057">OpenStreetMap • Leaflet GIS Vector Canvas</text>
+      </g>
+
+      <!-- ACTIVE VEHICLE DETAILS & ETA BOTTOM DRAWER -->
+      <g transform="translate(20, 755)">
+        <rect x="0" y="0" width="788" height="370" rx="16" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        <!-- Drawer Drag Handle -->
+        <rect x="364" y="12" width="60" height="5" rx="2.5" fill="#adb5bd"/>
+
+        <!-- Route & Fleet Header -->
+        <text x="30" y="45" font-size="20" font-weight="bold" fill="#000000">Route 750 : Ingiriya ➔ Colombo Pettah</text>
+        <text x="30" y="68" font-size="13" fill="#6c757d">Assigned Vehicle: WP NA-4821 (Ashok Leyland 54-Seat High-Capacity Bus)</text>
+
+        <!-- Telemetry Metrics Grid (3 Cards) -->
+        <!-- Card 1: ETA -->
+        <rect x="30" y="85" width="225" height="105" rx="10" fill="#f8f9fa" stroke="#000000" stroke-width="1"/>
+        <text x="45" y="108" font-size="12" font-weight="bold" fill="#6c757d">ESTIMATED ARRIVAL</text>
+        <text x="45" y="148" font-size="34" font-weight="bold" fill="#000000">4 min</text>
+        <text x="45" y="172" font-size="12" fill="#495057">Distance: 0.8 km remaining</text>
+
+        <!-- Card 2: Next Stop -->
+        <rect x="281" y="85" width="225" height="105" rx="10" fill="#f8f9fa" stroke="#ced4da" stroke-width="1"/>
+        <text x="296" y="108" font-size="12" font-weight="bold" fill="#6c757d">NEXT GEOFENCED HALT</text>
+        <text x="296" y="136" font-size="16" font-weight="bold" fill="#000000">Kaluaggala Halt</text>
+        <text x="296" y="156" font-size="12" fill="#495057">Stage 07 • High Level Rd</text>
+        <text x="296" y="172" font-size="11" fill="#28a745">● Speed: 42 km/h (Normal)</text>
+
+        <!-- Card 3: Crowd Occupancy -->
+        <rect x="532" y="85" width="225" height="105" rx="10" fill="#f8f9fa" stroke="#000000" stroke-width="1"/>
+        <text x="547" y="108" font-size="12" font-weight="bold" fill="#6c757d">LIVE CROWD LEVEL</text>
+        <rect x="547" y="120" width="130" height="24" rx="4" fill="#000000"/>
+        <text x="612" y="136" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">MODERATE (62%)</text>
+        <!-- Mini Progress Bar -->
+        <rect x="547" y="152" width="195" height="10" rx="5" fill="#e9ecef"/>
+        <rect x="547" y="152" width="121" height="10" rx="5" fill="#495057"/>
+        <text x="547" y="175" font-size="11" fill="#495057">Approx. 8 Seats Vacant</text>
+
+        <!-- Action CTA Button -->
+        <rect x="30" y="210" width="728" height="56" rx="12" fill="#000000"/>
+        <text x="394" y="245" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">BOOK DIGITAL TICKET  •  LKR 240.00</text>
+
+        <!-- Secondary Button / Schedule -->
+        <rect x="30" y="280" width="728" height="42" rx="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="394" y="307" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">VIEW COMPLETE TIMETABLE &amp; TRIP STOPS</text>
+      </g>
+
+      <!-- Bottom Navigation Bar (Persistent PWA) -->
+      <g transform="translate(0, 1140)">
+        <rect x="0" y="0" width="828" height="75" fill="#ffffff" stroke="#dee2e6" stroke-width="1"/>
+        <!-- Nav Item 1: Map (Active) -->
+        <rect x="50" y="10" width="60" height="3" fill="#000000"/>
+        <text x="80" y="36" font-size="18" text-anchor="middle">🗺️</text>
+        <text x="80" y="55" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">Live Map</text>
+
+        <!-- Nav Item 2: Tickets -->
+        <text x="245" y="36" font-size="18" text-anchor="middle">🎟️</text>
+        <text x="245" y="55" font-size="11" fill="#6c757d" text-anchor="middle">My Wallet</text>
+
+        <!-- Nav Item 3: Schedules -->
+        <text x="414" y="36" font-size="18" text-anchor="middle">📅</text>
+        <text x="414" y="55" font-size="11" fill="#6c757d" text-anchor="middle">Schedules</text>
+
+        <!-- Nav Item 4: Fares -->
+        <text x="583" y="36" font-size="18" text-anchor="middle">💳</text>
+        <text x="583" y="55" font-size="11" fill="#6c757d" text-anchor="middle">NTC Fares</text>
+
+        <!-- Nav Item 5: Profile -->
+        <text x="748" y="36" font-size="18" text-anchor="middle">⚙️</text>
+        <text x="748" y="55" font-size="11" fill="#6c757d" text-anchor="middle">Account</text>
+      </g>
+    </g>
+
+    <!-- Bottom Home Indicator Bar -->
+    <rect x="340" y="1278" width="180" height="5" rx="2.5" fill="#000000"/>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- RIGHT DEVICE: SCREEN 2 - FARE CHECKOUT & DYNAMIC QR TICKET WALLET         -->
+  <!-- ========================================================================= -->
+
+  <!-- Device Label -->
+  <rect x="1200" y="125" width="860" height="36" rx="6" fill="#f1f3f5" stroke="#ced4da" stroke-width="1"/>
+  <text x="1630" y="149" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">SCREEN 2: COMMUTER FARE CHECKOUT &amp; DYNAMIC QR TICKET WALLET (MOBILE PWA)</text>
+
+  <!-- Smartphone Outer Chassis -->
+  <g transform="translate(1200, 175)">
+    <!-- Phone Bezel -->
+    <rect x="0" y="0" width="860" height="1300" rx="48" fill="#ffffff" stroke="#000000" stroke-width="4" filter="url(#shadow)"/>
+    <rect x="8" y="8" width="844" height="1284" rx="42" fill="#ffffff" stroke="#ced4da" stroke-width="1.5"/>
+
+    <!-- Dynamic Island / Top Speaker Notch -->
+    <rect x="330" y="18" width="200" height="28" rx="14" fill="#000000"/>
+    <circle cx="490" cy="32" r="5" fill="#343a40"/>
+
+    <!-- Screen Area -->
+    <g transform="translate(16, 56)">
+      <!-- Screen Canvas Background -->
+      <rect x="0" y="0" width="828" height="1215" rx="28" fill="#f8f9fa"/>
+
+      <!-- System Status Bar -->
+      <text x="35" y="24" font-size="15" font-weight="bold" fill="#000000">09:41</text>
+      <text x="730" y="24" font-size="14" font-weight="bold" fill="#000000">4G LTE  ● 98%</text>
+
+      <!-- App Top Navigation Bar -->
+      <rect x="0" y="38" width="828" height="60" fill="#ffffff" stroke="#e9ecef" stroke-width="1"/>
+      <text x="30" y="74" font-size="16" font-weight="bold" fill="#000000">❮  Back to Map</text>
+      <text x="414" y="74" font-size="18" font-weight="bold" fill="#000000" text-anchor="middle">DIGITAL TICKET WALLET</text>
+      <!-- Offline Mode Pill -->
+      <rect x="690" y="54" width="115" height="26" rx="13" fill="#e9ecef" stroke="#ced4da" stroke-width="1"/>
+      <circle cx="705" cy="67" r="4" fill="#28a745"/>
+      <text x="750" y="72" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">OFFLINE OK</text>
+
+      <!-- JOURNEY SPECIFICATION CARD -->
+      <g transform="translate(20, 110)">
+        <rect x="0" y="0" width="788" height="150" rx="12" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="25" y="32" font-size="16" font-weight="bold" fill="#000000">Route 750: Ingiriya Town ➔ Colombo Pettah Stand</text>
+        <line x1="25" y1="45" x2="763" y2="45" stroke="#e9ecef" stroke-width="1"/>
+
+        <!-- Route Stages Diagram -->
+        <circle cx="45" cy="75" r="8" fill="#000000"/>
+        <line x1="45" y1="83" x2="45" y2="117" stroke="#000000" stroke-width="2" stroke-dasharray="3,3"/>
+        <circle cx="45" cy="125" r="8" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+
+        <text x="70" y="75" font-size="13" font-weight="bold" fill="#000000">Boarding: Stage 04 — Ingiriya Town Halt (Dep: 14:15 UTC)</text>
+        <text x="70" y="93" font-size="11" fill="#6c757d">Fare Stage Calculation: Base Tariff Category 03</text>
+        <text x="70" y="125" font-size="13" font-weight="bold" fill="#000000">Alighting: Stage 18 — Pettah Central Bus Stand (Arr: 15:45 UTC)</text>
+        <text x="70" y="141" font-size="11" fill="#6c757d">Total Distance: 44.2 km  •  NTC Regulated Tariff Rate</text>
+
+        <!-- Price Badge -->
+        <rect x="635" y="65" width="130" height="65" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="1.5"/>
+        <text x="700" y="88" font-size="11" font-weight="bold" fill="#6c757d" text-anchor="middle">TOTAL FARE</text>
+        <text x="700" y="115" font-size="18" font-weight="bold" fill="#000000" text-anchor="middle">LKR 240.00</text>
+      </g>
+
+      <!-- DYNAMIC QR BOARDING PASS CONTAINER -->
+      <g transform="translate(20, 275)">
+        <rect x="0" y="0" width="788" height="645" rx="16" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+
+        <!-- Header Banner -->
+        <rect x="0" y="0" width="788" height="50" rx="16" fill="#000000"/>
+        <rect x="0" y="30" width="788" height="20" fill="#000000"/>
+        <text x="394" y="32" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">● DYNAMIC BOARDING PASS  •  READY TO SCAN ●</text>
+
+        <!-- Ticket Identifier & State -->
+        <text x="40" y="80" font-size="13" font-weight="bold" fill="#6c757d">TICKET IDENTIFIER (UUID)</text>
+        <text x="40" y="105" font-size="20" font-weight="bold" fill="#000000">TKT-750-9841-B892</text>
+
+        <rect x="580" y="70" width="170" height="38" rx="8" fill="#e9ecef" stroke="#000000" stroke-width="1.5"/>
+        <circle cx="600" cy="89" r="6" fill="#28a745"/>
+        <text x="670" y="94" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">STATE: ACTIVE</text>
+
+        <line x1="40" y1="125" x2="748" y2="125" stroke="#ced4da" stroke-width="1"/>
+
+        <!-- 2D QR CODE VECTOR MATRIX REPRESENTATION -->
+        <g transform="translate(269, 145)">
+          <!-- QR Card Frame -->
+          <rect x="0" y="0" width="250" height="250" rx="12" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+
+          <!-- Top-Left Finder Pattern -->
+          <rect x="15" y="15" width="55" height="55" fill="#000000"/>
+          <rect x="23" y="23" width="39" height="39" fill="#ffffff"/>
+          <rect x="31" y="31" width="23" height="23" fill="#000000"/>
+
+          <!-- Top-Right Finder Pattern -->
+          <rect x="180" y="15" width="55" height="55" fill="#000000"/>
+          <rect x="188" y="23" width="39" height="39" fill="#ffffff"/>
+          <rect x="196" y="31" width="23" height="23" fill="#000000"/>
+
+          <!-- Bottom-Left Finder Pattern -->
+          <rect x="15" y="180" width="55" height="55" fill="#000000"/>
+          <rect x="23" y="188" width="39" height="39" fill="#ffffff"/>
+          <rect x="31" y="196" width="23" height="23" fill="#000000"/>
+
+          <!-- Timing Patterns -->
+          <line x1="75" y1="42" x2="175" y2="42" stroke="#000000" stroke-width="6" stroke-dasharray="8,8"/>
+          <line x1="42" y1="75" x2="42" y2="175" stroke="#000000" stroke-width="6" stroke-dasharray="8,8"/>
+
+          <!-- Alignment Pattern -->
+          <rect x="165" y="165" width="35" height="35" fill="#000000"/>
+          <rect x="171" y="171" width="23" height="23" fill="#ffffff"/>
+          <rect x="177" y="177" width="11" height="11" fill="#000000"/>
+
+          <!-- Data Modules Simulation -->
+          <g fill="#000000">
+            <rect x="85" y="20" width="12" height="12"/>
+            <rect x="110" y="20" width="12" height="12"/>
+            <rect x="145" y="20" width="12" height="12"/>
+            <rect x="85" y="55" width="24" height="12"/>
+            <rect x="120" y="55" width="12" height="24"/>
+            <rect x="150" y="65" width="20" height="12"/>
+            <rect x="85" y="85" width="12" height="12"/>
+            <rect x="105" y="95" width="24" height="12"/>
+            <rect x="140" y="90" width="12" height="12"/>
+            <rect x="160" y="90" width="24" height="24"/>
+            <rect x="200" y="85" width="12" height="12"/>
+            <rect x="220" y="95" width="12" height="24"/>
+            <rect x="85" y="125" width="35" height="12"/>
+            <rect x="135" y="120" width="12" height="35"/>
+            <rect x="160" y="130" width="24" height="12"/>
+            <rect x="200" y="135" width="24" height="12"/>
+            <rect x="85" y="150" width="12" height="24"/>
+            <rect x="110" y="160" width="24" height="12"/>
+            <rect x="145" y="150" width="12" height="12"/>
+            <rect x="85" y="185" width="24" height="12"/>
+            <rect x="120" y="185" width="12" height="24"/>
+            <rect x="145" y="195" width="12" height="12"/>
+            <rect x="85" y="215" width="45" height="12"/>
+            <rect x="140" y="220" width="30" height="12"/>
+            <rect x="210" y="190" width="20" height="20"/>
+            <rect x="210" y="220" width="20" height="12"/>
+          </g>
+
+          <!-- Dynamic Center Watermark Token -->
+          <circle cx="125" cy="125" r="22" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <text x="125" y="131" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">SL</text>
+        </g>
+
+        <!-- Dynamic Countdown & Watermark Indicator -->
+        <g transform="translate(144, 415)">
+          <rect x="0" y="0" width="500" height="42" rx="8" fill="#f8f9fa" stroke="#ced4da" stroke-width="1"/>
+          <!-- Animated Pulse Circle -->
+          <circle cx="25" cy="21" r="8" fill="#000000"/>
+          <circle cx="25" cy="21" r="14" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="2,2"/>
+          <text x="50" y="26" font-size="13" font-weight="bold" fill="#000000">Dynamic Anti-Screenshot Watermark Active</text>
+          <text x="365" y="26" font-size="12" font-weight="bold" fill="#000000">Exp: 41m 28s</text>
+        </g>
+
+        <!-- Cryptographic Signature Verification Details -->
+        <g transform="translate(40, 475)">
+          <rect x="0" y="0" width="708" height="145" rx="10" fill="#f1f3f5" stroke="#ced4da" stroke-width="1"/>
+          <text x="20" y="28" font-size="12" font-weight="bold" fill="#495057">SECURITY SPECIFICATIONS &amp; CRYPTOGRAPHIC PROOF:</text>
+          <text x="20" y="52" font-size="12" fill="#212529">• Algorithm: HMAC-SHA256 (Secret Key Injected via Device Keyring)</text>
+          <text x="20" y="74" font-size="12" fill="#212529">• Token Payload: Base64URL(UUID + Route + OriginStage + DestStage + Nonce + ExpTimestamp)</text>
+          <text x="20" y="96" font-size="12" fill="#212529">• Offline Validation: Verified locally aboard bus without active internet access</text>
+          <text x="20" y="118" font-size="12" fill="#212529">• Double-Spend Prevention: Scanned status committed to driver terminal IndexedDB cache</text>
+          <rect x="525" y="18" width="160" height="26" rx="4" fill="#000000"/>
+          <text x="605" y="35" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">✓ SHA-256 SIGNED</text>
+        </g>
+      </g>
+
+      <!-- PERSISTENCE & ACTIONS -->
+      <g transform="translate(20, 935)">
+        <rect x="0" y="0" width="788" height="195" rx="12" fill="#ffffff" stroke="#ced4da" stroke-width="1"/>
+
+        <!-- Offline Capability Note -->
+        <rect x="25" y="18" width="738" height="36" rx="6" fill="#e9ecef"/>
+        <text x="45" y="41" font-size="12" font-weight="bold" fill="#212529">💾 Offline Persisted: Saved in Client IndexedDB (Can be validated in dead zones)</text>
+
+        <!-- Buttons -->
+        <rect x="25" y="68" width="355" height="48" rx="10" fill="#000000"/>
+        <text x="202" y="98" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">DOWNLOAD PDF RECEIPT</text>
+
+        <rect x="408" y="68" width="355" height="48" rx="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+        <text x="585" y="98" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">CANCEL &amp; REQUEST REFUND</text>
+
+        <!-- Help Link -->
+        <text x="394" y="155" font-size="12" fill="#6c757d" text-anchor="middle">Need assistance? Contact National Transport Commission (NTC) Hotline 1955</text>
+      </g>
+
+      <!-- Bottom Navigation Bar -->
+      <g transform="translate(0, 1140)">
+        <rect x="0" y="0" width="828" height="75" fill="#ffffff" stroke="#dee2e6" stroke-width="1"/>
+        <text x="80" y="36" font-size="18" text-anchor="middle">🗺️</text>
+        <text x="80" y="55" font-size="11" fill="#6c757d" text-anchor="middle">Live Map</text>
+
+        <rect x="215" y="10" width="60" height="3" fill="#000000"/>
+        <text x="245" y="36" font-size="18" text-anchor="middle">🎟️</text>
+        <text x="245" y="55" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">My Wallet</text>
+
+        <text x="414" y="36" font-size="18" text-anchor="middle">📅</text>
+        <text x="414" y="55" font-size="11" fill="#6c757d" text-anchor="middle">Schedules</text>
+
+        <text x="583" y="36" font-size="18" text-anchor="middle">💳</text>
+        <text x="583" y="55" font-size="11" fill="#6c757d" text-anchor="middle">NTC Fares</text>
+
+        <text x="748" y="36" font-size="18" text-anchor="middle">⚙️</text>
+        <text x="748" y="55" font-size="11" fill="#6c757d" text-anchor="middle">Account</text>
+      </g>
+    </g>
+
+    <!-- Bottom Home Indicator Bar -->
+    <rect x="340" y="1278" width="180" height="5" rx="2.5" fill="#000000"/>
+  </g>
+</svg>

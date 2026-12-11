@@ -6,6 +6,7 @@ import { PassengerAuthProvider } from './contexts/PassengerAuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import DriverProtectedRoute from './components/DriverProtectedRoute';
 import PassengerProtectedRoute from './components/PassengerProtectedRoute';
+import OfflineBanner from './components/OfflineBanner';
 import AdminLayout from './layouts/AdminLayout';
 import DriverLayout from './layouts/DriverLayout';
 import PassengerLayout from './layouts/PassengerLayout';
@@ -34,6 +35,7 @@ import PassengerProfilePage from './pages/passenger/PassengerProfilePage';
 export default function App() {
   return (
     <BrowserRouter>
+      <OfflineBanner />
       <AuthProvider>
         <DriverAuthProvider>
           <PassengerAuthProvider>

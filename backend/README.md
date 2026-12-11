@@ -142,4 +142,8 @@ The backend enforces Role-Based Access Control (RBAC) across three distinct JWT 
 | `RequireAdminRole` | `Admin` | `/api/admin/*` (Buses, Routes, Schedules, Tracking, Analytics, Simulation, Roster, Incidents) |
 | `RequireDriverRole` | `Driver` | `/api/driver/*` (Active Trips, Attendance Check-In, QR Ticket Validator, SOS Emergency) |
 | `RequirePassengerRole` | `Passenger` | `/api/passenger/*` (Ticket Purchases, QR Codes, Wallet Top-Ups, Favorites, Profile) |
-| *Public / Shared* | Anonymous / Client | `/api/passenger/transit/*` (Stop Search, Arrivals), `/api/buses/*` (Telemetry Ingestion) |
+| *Public / Shared* | Anonymous / Client | `/api/passenger/transit/*` (Stop Search, Arrivals) |
+| *Edge Device Key* | `X-API-KEY` header = `EdgeDevices:ApiKey` (env `EDGE_API_KEY`) | `POST /api/buses/{id}/occupancy`, `/location`, `/reset-occupancy` (reset also accepts an Admin/Driver JWT) |
+| *Any Signed-In User* | Admin, Driver or Passenger | `GET /api/buses/{id}/occupancy` |
+
+Secrets are read from configuration only: `Jwt:SecretKey`, `Ticketing:HmacSecret` (QR ticket signing) and `EdgeDevices:ApiKey`. Development values live in `appsettings.Development.json`; the API refuses to start if `Jwt:SecretKey` or `Ticketing:HmacSecret` is missing.

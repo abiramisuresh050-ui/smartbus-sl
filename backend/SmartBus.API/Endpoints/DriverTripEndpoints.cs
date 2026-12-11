@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.DriverTrips.DTOs;
 using SmartBus.Domain.Entities;
@@ -187,7 +188,7 @@ public static class DriverTripEndpoints
 
         // Seed initial GPS at origin stop if stops exist
         var stops = schedule.Route?.Stops.OrderBy(s => s.SequenceOrder).ToList() ?? new List<Stop>();
-        if (stops.Any())
+        if (stops.Any() && !(await db.GetBusesWithLiveDriverGpsAsync()).Contains(busId))
         {
             var firstStop = stops[0];
             db.GpsLocations.Add(new GpsLocation
@@ -241,7 +242,8 @@ public static class DriverTripEndpoints
 
         // Post a GPS location at the new stop's coordinates
         var currentStop = stops.FirstOrDefault(s => s.SequenceOrder == schedule.CurrentStopSequence);
-        if (currentStop != null && !string.IsNullOrWhiteSpace(schedule.BusId))
+        if (currentStop != null && !string.IsNullOrWhiteSpace(schedule.BusId)
+            && !(await db.GetBusesWithLiveDriverGpsAsync()).Contains(schedule.BusId))
         {
             db.GpsLocations.Add(new GpsLocation
             {
@@ -377,10 +379,27 @@ public static class DriverTripEndpoints
         var driverId = GetDriverId(user);
         if (!driverId.HasValue) return Results.Unauthorized();
 
+        var driver = await db.Drivers.AsNoTracking().FirstOrDefaultAsync(d => d.Id == driverId.Value);
+        if (driver is null) return Results.NotFound(new { message = "Driver not found." });
+
         var schedule = await db.Schedules.FirstOrDefaultAsync(s => s.Id == scheduleId);
         if (schedule is null || string.IsNullOrWhiteSpace(schedule.BusId))
         {
             return Results.NotFound(new { message = "Active schedule or assigned bus not found." });
+        }
+
+        var isAssigned = schedule.DriverId == driver.Id
+            || (driver.AssignedBusId != null && schedule.BusId == driver.AssignedBusId);
+        if (!isAssigned)
+        {
+            return Results.Json(
+                new { message = "You are not scheduled for this trip and vehicle." },
+                statusCode: StatusCodes.Status403Forbidden);
+        }
+
+        if (schedule.Status != "Active")
+        {
+            return Results.Conflict(new { message = "Trip is not currently active." });
         }
 
         var gps = new GpsLocation
@@ -388,8 +407,9 @@ public static class DriverTripEndpoints
             BusId = schedule.BusId,
             Latitude = Math.Round(request.Latitude, 6),
             Longitude = Math.Round(request.Longitude, 6),
-            SpeedKmh = Math.Max(0, Math.Round(request.SpeedKmh, 1)),
-            RecordedAtUtc = DateTime.UtcNow
+            SpeedKmh = Math.Clamp(Math.Round(request.SpeedKmh, 1), 0m, 200m),
+            RecordedAtUtc = DateTime.UtcNow,
+            Source = GpsSource.Driver
         };
 
         db.GpsLocations.Add(gps);

@@ -8,6 +8,8 @@ from generate_occupancy import generate_occupancy_event
 
 API_URL = os.getenv("API_URL", "http://localhost:5000/api/buses/BUS-750-01/occupancy")
 INTERVAL_SEC = 5.0
+# Edge device key expected by the backend (EdgeDevices:ApiKey / EDGE_API_KEY)
+HEADERS = {"X-API-KEY": os.getenv("API_KEY", "")}
 
 
 def run():
@@ -27,7 +29,7 @@ def run():
         }
 
         try:
-            res = requests.post(API_URL, json=payload, timeout=2.0)
+            res = requests.post(API_URL, json=payload, headers=HEADERS, timeout=2.0)
             status = res.status_code
         except Exception as e:
             status = f"Failed ({e})"
