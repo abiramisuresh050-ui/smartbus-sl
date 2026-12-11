@@ -1,0 +1,99 @@
+@startuml SequenceDriverEnRouteAndShiftConclusion
+!pragma layout smetana
+title SmartBus SL - En Route GPS Ingestion & Shift Conclusion (Part B of 2)
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+actor "Transit Driver" as Driver
+box "Driver Mobile Cockpit" #FEF9E7
+    participant "Driver UI\n(DriverTripView.jsx)" as DUI
+end box
+
+box "Backend API Tier" #EAFAF1
+    participant "Attendance API\n(DriverAttendance)" as AttAPI
+    participant "Trip API\n(DriverTripEndpoints)" as TripAPI
+    database "SQL Server 2022\n(SmartBusDb)" as DB
+end box
+
+box "Dispatch Operations" #FDEDEC
+    participant "Admin Map\n(ActiveTripsMonitor)" as Disp
+end box
+
+note over Driver, Disp: Continues from Part A: Trip #108 is Active
+
+== Phase 3: En Route Waypoint Progression & GPS Ingestion ==
+loop At Each Waypoint Stop & GPS Tick
+    DUI -> TripAPI: POST /api/driver/trip/108/gps\nPayload: {Latitude: 6.9271, Longitude: 79.8612, SpeedKmh: 42.5}
+    activate TripAPI
+    TripAPI -> DB: INSERT INTO GpsLocations (BusId, Latitude, Longitude, SpeedKmh)
+    activate DB
+    DB --> TripAPI: Recorded
+    deactivate DB
+    TripAPI --> DUI: 200 OK
+    deactivate TripAPI
+
+    opt Passenger Boarding / Alighting (+In / -Out)
+        Driver -> DUI: Tap Counter (+5 Boarded, -2 Alighted)
+        activate DUI
+        DUI -> TripAPI: POST /api/driver/trip/108/passenger-count\nPayload: {InCount: 5, OutCount: 2}
+        activate TripAPI
+        TripAPI -> DB: UPDATE Buses SET CurrentOccupancy = CurrentOccupancy + 3
+        activate DB
+        DB --> TripAPI: Occupancy Updated
+        deactivate DB
+        TripAPI --> DUI: 200 OK
+        deactivate TripAPI
+        deactivate DUI
+    end
+
+    Disp -> TripAPI: Polling Live Telemetry
+    activate Disp
+    activate TripAPI
+    TripAPI --> Disp: Pushed Vehicle Progress & Coordinates
+    deactivate TripAPI
+    Disp -> Disp: Advance Vehicle Marker along Route Corridor
+    deactivate Disp
+end
+
+== Phase 4: Terminus Arrival & Shift Conclusion ==
+Driver -> DUI: Arrive at Terminus (Colombo Fort) & Tap "Complete Trip"
+activate DUI
+DUI -> TripAPI: POST /api/driver/trip/108/complete
+activate TripAPI
+TripAPI -> DB: UPDATE Schedules SET Status = 'Completed', ActualArrival = GETUTCDATE() WHERE Id = 108
+TripAPI -> DB: UPDATE Buses SET CurrentOccupancy = 0, Status = 'Idle'
+activate DB
+DB --> TripAPI: Trip Closed
+deactivate DB
+TripAPI --> DUI: 200 OK {status: "Completed", durationMinutes: 62}
+deactivate TripAPI
+DUI --> Driver: Summary Card: "Trip Completed. 54 Commuters Transported."
+
+Driver -> DUI: Tap "Clock Out"
+DUI -> AttAPI: POST /api/driver/attendance/clock-out
+activate AttAPI
+AttAPI -> DB: UPDATE DriverAttendances SET ClockOutTime = GETUTCDATE(), TotalHours = 8.5
+activate DB
+DB --> AttAPI: Shift Finalized
+deactivate DB
+AttAPI --> DUI: 200 OK {shiftEnded: true}
+deactivate AttAPI
+DUI --> Driver: Shift Summary Receipt Displayed
+deactivate DUI
+@enduml

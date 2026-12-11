@@ -634,7 +634,7 @@ export default function AdminBusesPage() {
                   </h3>
                   <p className="text-xs text-slate-400">
                     {modalMode === 'create'
-                      ? 'Add a verified transit unit to the SmartBus SL fleet'
+                      ? 'Add a bus to the SmartBus SL fleet'
                       : 'Update registration, seating capacity, or corridor route'}
                   </p>
                 </div>
@@ -754,7 +754,7 @@ export default function AdminBusesPage() {
                     className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 border-slate-700 bg-slate-950"
                   />
                   <span className="text-xs text-slate-300 font-medium">
-                    Vehicle is active and certified for revenue transit service
+                    Vehicle is active and in service
                   </span>
                 </label>
               </div>

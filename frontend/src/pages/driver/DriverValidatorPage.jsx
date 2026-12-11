@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDriverAuth } from '../../contexts/DriverAuthContext';
 import ticketService from '../../services/ticketService';
+import QrCameraScanner from '../../components/QrCameraScanner';
 import {
   QrCode,
   Scan,
@@ -26,7 +27,8 @@ import {
 export default function DriverValidatorPage() {
   const { driver } = useDriverAuth();
 
-  // Scan input & camera simulation
+  // Scan input & camera
+  const [cameraOn, setCameraOn] = useState(false);
   const [scanInput, setScanInput] = useState('');
   const [scanning, setScanning] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -236,29 +238,43 @@ export default function DriverValidatorPage() {
             </h2>
             <span className="text-xs text-emerald-400 flex items-center space-x-1.5 font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>READY TO SCAN</span>
+              <span>{scanning ? 'CHECKING…' : 'READY TO SCAN'}</span>
             </span>
           </div>
 
-          {/* Animated Camera Scanner Frame */}
-          <div className="relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-800 h-64 flex flex-col items-center justify-center p-6 text-center shadow-inner">
-            {/* Viewfinder Corner Brackets */}
-            <div className="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg pointer-events-none" />
-            <div className="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg pointer-events-none" />
-            <div className="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg pointer-events-none" />
-            <div className="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-emerald-400 rounded-br-lg pointer-events-none" />
+          {/* Camera Scanner Frame */}
+          <div className="relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-800 min-h-64 flex flex-col items-center justify-center text-center shadow-inner">
+            <QrCameraScanner
+              active={cameraOn}
+              paused={scanning}
+              onDecode={(text) => handleScanSubmit(null, text)}
+            />
 
-            {/* Laser scanning beam line */}
-            <div className="absolute inset-x-8 top-1/2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#10b981] animate-pulse pointer-events-none" />
-
-            <Scan className="w-16 h-16 text-emerald-400/40 mb-3 animate-bounce" />
-            <span className="text-sm font-bold text-white tracking-wide">
-              Align Passenger QR Code Inside Frame
-            </span>
-            <span className="text-xs text-slate-400 mt-1 max-w-xs">
-              Supports digital route tickets, round-trip passes, and contactless commuter virtual cards.
-            </span>
+            {!cameraOn && (
+              <div className="p-6 flex flex-col items-center">
+                <Scan className="w-16 h-16 text-emerald-400/40 mb-3" />
+                <span className="text-sm font-bold text-white tracking-wide">
+                  Camera is off
+                </span>
+                <span className="text-xs text-slate-400 mt-1 max-w-xs">
+                  Start the camera and hold the passenger QR code inside the frame.
+                </span>
+              </div>
+            )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setCameraOn((on) => !on)}
+            className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition-colors cursor-pointer ${
+              cameraOn
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+            }`}
+          >
+            <Scan className="w-4 h-4" />
+            <span>{cameraOn ? 'Stop Camera' : 'Start Camera'}</span>
+          </button>
 
           {/* Manual Input or Handheld Laser Barcode Reader */}
           <form onSubmit={handleScanSubmit} className="space-y-3">
@@ -271,7 +287,7 @@ export default function DriverValidatorPage() {
                 value={scanInput}
                 onChange={(e) => setScanInput(e.target.value)}
                 placeholder="Scan or paste QR payload (e.g. SMARTBUS:TKT:... or TKT-...)"
-                className="flex-1 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                className="flex-1 min-w-0 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
               />
               <button
                 type="submit"
@@ -301,7 +317,7 @@ export default function DriverValidatorPage() {
                 className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-teal-950/40 border border-slate-800 hover:border-teal-500/40 text-slate-200 text-xs font-semibold flex items-center justify-center space-x-1 transition-all cursor-pointer"
               >
                 <CreditCard className="w-3.5 h-3.5 text-teal-400" />
-                <span>NFC Tap-to-Pay</span>
+                <span>Pass QR Scan</span>
               </button>
               <button
                 onClick={() => handleTestScan('expired-ticket')}
@@ -483,7 +499,7 @@ export default function DriverValidatorPage() {
                     <td className="py-4 px-6 text-white font-bold">{scan.passengerName}</td>
                     <td className="py-4 px-6">
                       <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold text-[10px]">
-                        {scan.scanType === 'TapPay' ? 'Contactless Tap' : 'QR Ticket'}
+                        {scan.scanType === 'TapPay' ? 'Pass Scan' : 'QR Ticket'}
                       </span>
                     </td>
                     <td className="py-4 px-6 font-mono font-bold text-white">

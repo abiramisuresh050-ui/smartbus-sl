@@ -5,7 +5,23 @@ namespace SmartBus.Application.Features.Ticketing;
 
 public static class TicketSecurityHelper
 {
-    private const string Salt = "SmartBus-SL-Secure-Transit-Salt-2026";
+    public const string ConfigKey = "Ticketing:HmacSecret";
+
+    // HMAC signing secret, supplied once at startup from configuration (Ticketing:HmacSecret).
+    private static byte[]? _secret;
+
+    /// <summary>
+    /// Sets the HMAC secret used to sign QR payloads. Call once at application startup.
+    /// </summary>
+    public static void Configure(string? hmacSecret)
+    {
+        if (string.IsNullOrWhiteSpace(hmacSecret))
+        {
+            throw new InvalidOperationException($"Configuration value '{ConfigKey}' is missing.");
+        }
+
+        _secret = Encoding.UTF8.GetBytes(hmacSecret);
+    }
 
     /// <summary>
     /// Generates a unique serial number for a digital transit ticket: e.g. TKT-20261102-A8C3F1
@@ -102,7 +118,10 @@ public static class TicketSecurityHelper
 
     private static string ComputeHash(string input)
     {
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(Salt));
+        var secret = _secret ?? throw new InvalidOperationException(
+            $"TicketSecurityHelper is not configured. Set '{ConfigKey}' and call Configure at startup.");
+
+        using var hmac = new HMACSHA256(secret);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(input));
         return Convert.ToHexString(hash)[..8]; // First 8 characters of signature
     }

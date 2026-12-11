@@ -95,6 +95,17 @@ The application will start with Hot Module Replacement (HMR) enabled:
 - **Local URL**: `http://localhost:5173`
 - **Network URL**: Accessible across your local Wi-Fi network for mobile device testing.
 
+### Testing on a phone
+Phone browsers allow GPS and the camera only over HTTPS.
+
+1. Connect the phone and the laptop to the same Wi-Fi.
+2. Start the backend as usual (it stays on `http://localhost:5000`).
+3. In `frontend/`, run `npm run dev:https`.
+4. On the phone, open `https://<laptop-LAN-IP>:3000` (find the IP with `hostname -I`).
+5. Accept the certificate warning ("Advanced" → "Proceed"). The certificate is self-signed, for local testing only.
+
+If the page does not load, allow the port through the firewall: `sudo ufw allow 3000/tcp`. Some public or campus Wi-Fi networks block devices from reaching each other; use a phone hotspot instead.
+
 ### 3. Test Credentials
 - **Admin**: `admin` / `Admin@1234!`
 - **Driver**: `DRV-750-01` / `Driver@1234!`

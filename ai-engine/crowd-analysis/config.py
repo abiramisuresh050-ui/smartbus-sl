@@ -5,6 +5,11 @@ import os
 from dataclasses import dataclass
 from typing import Tuple, Optional
 
+# Absolute, so the weights are found whatever directory the engine is started from
+DEFAULT_MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "yolov8n.pt"
+)
+
 
 @dataclass
 class CrowdAnalysisConfig:
@@ -12,7 +17,7 @@ class CrowdAnalysisConfig:
     video_source: str = os.getenv("VIDEO_SOURCE", "0")
 
     # Pre-trained YOLO model weight path
-    model_path: str = os.getenv("YOLO_MODEL_PATH", "models/yolov8n.pt")
+    model_path: str = os.getenv("YOLO_MODEL_PATH", DEFAULT_MODEL_PATH)
 
     # Detection confidence threshold (0.0 to 1.0)
     confidence_threshold: float = float(os.getenv("CONFIDENCE_THRESHOLD", "0.45"))

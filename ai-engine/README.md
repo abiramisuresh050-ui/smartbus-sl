@@ -51,7 +51,7 @@ ai-engine/
 │   ├── eta/                     # Exploratory Random Forest ETA regression on synthetic data
 │   └── vehicle-risk/            # Exploratory Gradient Boosting driving safety scoring
 │
-├── models/                      # Checkpoints directory (yolov8n.pt downloaded automatically)
+├── models/                      # Checkpoints directory (yolov8n.pt, not committed)
 └── requirements.txt             # Python dependencies
 ```
 
@@ -63,13 +63,21 @@ ai-engine/
 - **Python**: v3.10 or newer (tested on Python 3.12.3).
 - **Virtual Environment**: Recommended to prevent dependency collisions.
 
-### 2. Installation
+### 2. Installation (Linux, CPU only)
+Install PyTorch from the CPU index **first**; the default PyPI build also pulls several GB of CUDA libraries.
+
 ```bash
 cd ai-engine
 python3 -m venv venv
 source venv/bin/activate
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
+
+# Model weights (see models/README.md)
+curl -fL -o models/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
 ```
+
+If a download times out, re-run with `pip install --timeout 120 --retries 10 ...`.
 
 ### 3. Key Configuration Parameters (`crowd-analysis/config.py`)
 
@@ -86,6 +94,20 @@ Settings can be customized via environment variables or `.env`:
 | `MAX_CAPACITY` | `69` | Maximum legal vehicle capacity including standees. |
 | `HYSTERESIS_PERCENT` | `3.0` | Classification buffer preventing rapid UI badge flickering at boundaries. |
 | `BACKEND_API_URL` | `http://localhost:5000/api` | Target ASP.NET Core Web API endpoint base URL. |
+| `API_KEY` | `None` | Edge device key sent as the `X-API-KEY` header. **Required**: the backend rejects telemetry without it (HTTP 401). |
+
+### 4. Edge Device API Key (`API_KEY`)
+
+The backend only accepts occupancy and GPS telemetry (`POST /api/buses/{id}/occupancy`, `/location`, `/reset-occupancy`) from devices that send the shared key in the `X-API-KEY` header. `BackendApiClient` adds this header automatically when `API_KEY` is set.
+
+`API_KEY` must match the backend value `EdgeDevices:ApiKey` (or the `EDGE_API_KEY` environment variable). The development value is in `backend/SmartBus.API/appsettings.Development.json`:
+
+```bash
+export API_KEY="smartbus-dev-edge-key-change-me"
+python crowd-analysis/main.py --headless
+```
+
+If `API_KEY` is missing or wrong, every telemetry call returns `401 Unauthorized` and the dashboard will not show live occupancy.
 
 ---
 
@@ -98,8 +120,7 @@ To test with a physical mobile camera:
 4. Note the displayed URL (e.g., `http://192.168.1.50:8080`).
 5. Run the edge pipeline with the IP Webcam URL:
    ```bash
-   export IP_WEBCAM_URL="http://192.168.1.50:8080"
-   python crowd-analysis/camera.py
+   python crowd-analysis/main.py --ip-webcam http://192.168.1.50:8080
    ```
    *The pipeline ingests the live `/video` MJPEG feed for person counting while periodically polling `/sensors.json` to extract GNSS coordinates, speed, battery percentage, and ambient lux.*
 
@@ -107,13 +128,50 @@ To test with a physical mobile camera:
 
 ## 🚀 Running Edge Processing
 
-### 1. Launch Camera Capture Loop
+### 1. Run the Counter
+
+`main.py` is the entry point. It takes the source, API URL, bus ID and line settings as command-line flags (`--help` lists them); these override `VIDEO_SOURCE`, `IP_WEBCAM_URL`, `BACKEND_API_URL` and `BUS_ID`. `API_KEY` is read from the environment.
+
+Start the backend in one terminal, from the repository root:
+```bash
+dotnet run --project backend/SmartBus.API --launch-profile http
+```
+
+Then run the counter headless on a video file, in a second terminal:
 ```bash
 cd ai-engine
 source venv/bin/activate
-python crowd-analysis/camera.py
+export API_KEY="smartbus-dev-edge-key-change-me"
+
+# Sample clip (Intel IoT DevKit sample-videos, CC BY 4.0), saved outside version control
+mkdir -p ../data/raw/intel-sample
+curl -fL -o ../data/raw/intel-sample/people-detection.mp4 \
+  https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/people-detection.mp4
+
+python crowd-analysis/main.py --headless \
+  --source ../data/raw/intel-sample/people-detection.mp4 \
+  --api-url http://localhost:5000/api --bus-id BUS-750-01 \
+  --in-direction bottom_to_top --max-frames 596
 ```
-*(If no physical camera is connected, the engine seamlessly launches in synthetic test mode, generating deterministic commuter passage frames without errors).*
+
+`--max-frames 596` is the length of this clip. Without it a video file rewinds and keeps counting.
+
+Other sources: `--source 0` (USB webcam), or no `--source` for the synthetic mock stream.
+
+If the log shows a `SYNTHETIC MODE` banner, the model did not load and **no real detection is running**. A video source that cannot be opened also falls back to a mock stream with invented passengers (`Could not open source ... Falling back to synthetic stream`), so check the path.
+
+### Measured Performance
+
+| Item | Value |
+| :--- | :--- |
+| Machine | Intel Core i3-1115G4 (4 threads), CPU only |
+| Model and input | YOLOv8n, 768x432 video |
+| Steady throughput | about 14 FPS |
+| Whole run, including warm-up | 596 frames in 48 s (about 12 FPS) |
+| Peak memory | about 440 MB |
+| Count on the sample clip | 7 IN, 0 OUT (7 people walk across the line) |
+
+Measured on 2026-12-11 with the local backend running on the same laptop. This is one short, uncrowded clip, not an accuracy evaluation.
 
 ### 2. Run Ground-Truth Accuracy Benchmark
 Validate line-crossing accuracy against 6 deterministic transit passage scenarios (single boarding, single alighting, simultaneous bi-directional crossing, group boarding, doorway loitering, and retreat turnbacks):
@@ -153,7 +211,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 **Execution Output:**
 ```text
-Ran 17 tests in 0.077s
+Ran 18 tests in 1.389s
 OK
 ```
 

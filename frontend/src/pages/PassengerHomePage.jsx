@@ -128,7 +128,7 @@ export default function PassengerHomePage() {
 
           <button
             type="button"
-            onClick={() => alert('Live passenger map view is currently streaming telemetry for Route 750!')}
+            onClick={() => alert('Please sign in to view the live bus map.')}
             className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-all cursor-pointer"
           >
             <Navigation className="w-4 h-4 text-emerald-400" />
@@ -153,9 +153,9 @@ export default function PassengerHomePage() {
           <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center mb-4">
             <Clock className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-white mb-2">Accurate ETAs</h3>
+          <h3 className="text-base font-bold text-white mb-2">Arrival Estimates</h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Dynamic arrival forecasts based on traffic conditions and current vehicle speeds across Corridor 750.
+            Arrival estimates based on stop progress and current vehicle speed across Corridor 750.
           </p>
         </div>
 

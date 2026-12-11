@@ -4,7 +4,8 @@ Detects human silhouettes (COCO class 0) from video frames.
 """
 import logging
 from typing import List, Dict, Any, Optional
-import os
+
+from crowd_analysis.config import DEFAULT_MODEL_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +13,7 @@ logger = logging.getLogger(__name__)
 class PersonDetector:
     """Wrapper around pre-trained YOLOv8 model for person detection."""
 
-    def __init__(self, model_path: str = "models/yolov8n.pt", confidence: float = 0.45):
+    def __init__(self, model_path: str = DEFAULT_MODEL_PATH, confidence: float = 0.45):
         self.model_path = model_path
         self.confidence = confidence
         self.model = None
@@ -23,20 +24,27 @@ class PersonDetector:
         """Loads Ultralytics YOLOv8 model, or falls back to synthetic mode."""
         try:
             from ultralytics import YOLO  # type: ignore
-            # If path doesn't exist, YOLO will download to default or model_path
+            # If the file is missing, Ultralytics downloads it to model_path
             logger.info(f"Loading YOLOv8 weights from {self.model_path}")
             self.model = YOLO(self.model_path)
             self.is_synthetic = False
-        except ImportError:
-            logger.warning(
-                "Ultralytics package not installed. Running PersonDetector in synthetic/fallback mode."
-            )
-            self.is_synthetic = True
+        except ImportError as e:
+            self._enter_synthetic_mode(f"Ultralytics could not be imported: {e}")
         except Exception as e:
-            logger.warning(
-                f"Could not load YOLO model from '{self.model_path}': {e}. Running in synthetic mode."
-            )
-            self.is_synthetic = True
+            self._enter_synthetic_mode(f"Could not load YOLO model from '{self.model_path}': {e}")
+
+    def _enter_synthetic_mode(self, reason: str) -> None:
+        """Switch to synthetic mode and say so loudly."""
+        self.is_synthetic = True
+        bar = "!" * 72
+        logger.warning(
+            f"\n{bar}\n"
+            "!!  SYNTHETIC MODE - NO REAL PERSON DETECTION IS RUNNING\n"
+            "!!  Real video frames will report ZERO people.\n"
+            f"!!  Reason: {reason}\n"
+            "!!  Setup steps: ai-engine/README.md\n"
+            f"{bar}"
+        )
 
     def detect(self, frame: Any) -> List[Dict[str, Any]]:
         """
@@ -49,10 +57,11 @@ class PersonDetector:
             List of detected bounding boxes:
             [{'bbox': [x1, y1, x2, y2], 'conf': float, 'class_id': 0, 'label': 'person'}]
         """
+        # Mock frames carry their own annotations and are not images YOLO can read
+        if hasattr(frame, "mock_detections"):
+            return frame.mock_detections
+
         if self.model is None or self.is_synthetic:
-            # Synthetic / fallback detection if frame provides mock annotations or return empty
-            if hasattr(frame, "mock_detections"):
-                return getattr(frame, "mock_detections")
             return []
 
         try:

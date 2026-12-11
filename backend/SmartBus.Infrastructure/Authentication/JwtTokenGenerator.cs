@@ -127,8 +127,11 @@ public class JwtTokenGenerator : IJwtTokenGenerator
 
     private (SymmetricSecurityKey key, SigningCredentials credentials, string issuer, string audience, int expiryMinutes) GetTokenSettings()
     {
-        var secretKey = _configuration["Jwt:SecretKey"] 
-            ?? "SmartBusSLSuperSecretKey2026SecureTokenSigningKey!";
+        var secretKey = _configuration["Jwt:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            throw new InvalidOperationException("Configuration value 'Jwt:SecretKey' is missing.");
+        }
         var issuer = _configuration["Jwt:Issuer"] ?? "SmartBusAPI";
         var audience = _configuration["Jwt:Audience"] ?? "SmartBusClient";
         var expiryMinutesStr = _configuration["Jwt:ExpiryMinutes"] ?? "60";

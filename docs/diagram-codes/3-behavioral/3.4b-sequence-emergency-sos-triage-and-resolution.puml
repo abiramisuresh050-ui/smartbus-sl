@@ -1,0 +1,83 @@
+@startuml SequenceEmergencySosTriageAndResolution
+!pragma layout smetana
+title SmartBus SL - Emergency SOS Dispatcher Triage & Resolution (Part B of 2)
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+box "Backend & Persistence" #EAFAF1
+    database "SQL Server 2022\n(TransitIncidents)" as DB
+    participant "Admin Incident API\n(AdminIncidentEndpoints)" as AdminAPI
+end box
+
+box "Operations Control Center" #FDEDEC
+    participant "Dispatcher Dashboard\n(IncidentManagement.jsx)" as AUI
+    actor "Safety Dispatcher" as Disp
+end box
+
+note over DB, Disp: Continues from Part A: Critical Incident 'SOS-20261103-X89B1' (Id: 88) is Open
+
+== Phase 2: Dispatcher Triage & Resolution ==
+loop Dispatcher Polling Interval (~3 seconds)
+    AUI -> AdminAPI: GET /api/admin/incidents?status=Open
+    activate AUI
+    activate AdminAPI
+    AdminAPI -> DB: SELECT * FROM TransitIncidents WHERE Status = 'Open' ORDER BY ReportedAt DESC
+    activate DB
+    DB --> AdminAPI: 1 Critical Record ('SOS-20261103-X89B1')
+    deactivate DB
+    AdminAPI --> AUI: JSON Array with Critical Incident
+    deactivate AdminAPI
+    deactivate AUI
+end
+
+AUI -> AUI: Trigger Red Blinking Banner & High-Priority Audio Alarm
+Disp -> AUI: Click SOS Alert Banner
+activate AUI
+AUI --> Disp: Open Incident Dossier (Bus BUS-01, Driver contact, GPS map pin)
+
+Disp -> AUI: Click "Acknowledge & Investigate"
+AUI -> AdminAPI: PUT /api/admin/incidents/88\nPayload: {Status: "Investigating", ResolutionNotes: "Emergency dispatched"}
+activate AdminAPI
+AdminAPI -> DB: UPDATE TransitIncidents SET Status = 'Investigating' WHERE Id = 88
+activate DB
+DB --> AdminAPI: Updated
+deactivate DB
+AdminAPI --> AUI: 200 OK {status: "Investigating"}
+deactivate AdminAPI
+AUI --> Disp: Status updated to 'Investigating'
+
+note over Disp
+  Safety Dispatcher coordinates on-site assistance:
+  - Sri Lanka Police (119)
+  - 1990 Suwa Seriya Emergency Ambulance
+  - Operational replacement bus dispatched
+end note
+
+Disp -> AUI: Click "Resolve Incident"
+AUI -> AdminAPI: PUT /api/admin/incidents/88\nPayload: {Status: "Resolved", ResolutionNotes: "Patient evacuated; service resumed"}
+activate AdminAPI
+AdminAPI -> DB: UPDATE TransitIncidents SET Status = 'Resolved', ResolvedAt = GETUTCDATE() WHERE Id = 88
+activate DB
+DB --> AdminAPI: Updated
+deactivate DB
+AdminAPI --> AUI: 200 OK {status: "Resolved"}
+deactivate AdminAPI
+AUI --> Disp: Incident badge turns Green; Audio siren ceases
+deactivate AUI
+@enduml

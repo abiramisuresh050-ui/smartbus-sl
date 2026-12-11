@@ -16,11 +16,13 @@
 The SmartBus SL architectural documentation is organized according to the **ISO/IEC/IEEE 42010** viewpoint model, segregating concerns into four distinct viewpoints:
 
 ```
-docs/diagrams/
+docs/diagram-codes/
  ├── 1-structural/       [Structural & Physical Viewpoint - System Topology & Packaging]
  ├── 2-database/         [Persistence & Domain Viewpoint - Relational Modeling & Schema]
  ├── 3-behavioral/       [Dynamic Interaction Viewpoint - Sequence & State Machines for Debugging]
- └── 4-requirements/     [Functional Viewpoint - Use Cases & Algorithmic Activity Workflows]
+ ├── 4-requirements/     [Functional Viewpoint - Use Cases & Algorithmic Activity Workflows]
+ ├── 5-data-flow/        [Data Flow Architecture & Operational Flowcharts - DFDs & Processes]
+ └── 6-wireframes/       [User Interface Layout Blueprints & Production Interaction Wireframes]
 ```
 
 ---
@@ -48,7 +50,10 @@ docs/diagrams/
 | **5.1** | Context Diagram (DFD Level 0) | Data Flow Diagram | System Boundary & External Entities | [5.1-dfd-level-0-context-diagram.drawio.xml](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.1-dfd-level-0-context-diagram.drawio.xml) | [`5.1-dfd-level-0-context-diagram.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.1-dfd-level-0-context-diagram.drawio.xml) | Thesis (Phase 2) |
 | **5.2** | System Overview (DFD Level 1) | Data Flow Diagram | 6 Core Processes & 5 SQL Data Stores | [5.2-dfd-level-1-system-overview.drawio.xml](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.2-dfd-level-1-system-overview.drawio.xml) | [`5.2-dfd-level-1-system-overview.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.2-dfd-level-1-system-overview.drawio.xml) | Thesis (Phase 2) |
 | **5.3** | Subsystem Decomposition (DFD Level 2) | Data Flow Diagram | Edge AI Pipeline & QR Ticket Engine | [5.3-dfd-level-2-subsystems.drawio.xml](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.3-dfd-level-2-subsystems.drawio.xml) | [`5.3-dfd-level-2-subsystems.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.3-dfd-level-2-subsystems.drawio.xml) | Thesis (Phase 2) |
-| **5.4** | Master Operational Transit Flowchart | ISO 5807 Flowchart | Commuter App & Driver Validation Swimlanes | [5.4-flowchart-master-transit-operations.drawio.xml](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.4-flowchart-master-transit-operations.drawio.xml) | [`5.4-flowchart-master-transit-operations.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagrams/5-data-flow/5.4-flowchart-master-transit-operations.drawio.xml) | Living (Phase 1) |
+| **5.4** | Master Operational Transit Flowchart | ISO 5807 Flowchart | Commuter App & Driver Validation Swimlanes | [5.4-flowchart-master-transit-operations.drawio.xml](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/5-data-flow/5.4-flowchart-master-transit-operations.drawio.xml) | [`5.4-flowchart-master-transit-operations.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/5-data-flow/5.4-flowchart-master-transit-operations.drawio.xml) | Living (Phase 1) |
+| **6.1** | Commuter Mobile PWA Wireframes | UI/UX Wireframe Blueprint | Screen 1: Live Transit Map & Route Search; Screen 2: Fare Checkout & QR Ticket Wallet | [6.1-commuter-mobile-pwa-wireframes.svg](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.1-commuter-mobile-pwa-wireframes.svg) | [`6.1-commuter-mobile-pwa-wireframes.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.1-commuter-mobile-pwa-wireframes.drawio.xml) | Thesis (Phase 2) |
+| **6.2** | Driver In-Cabin Tablet Terminal Wireframes | UI/UX Wireframe Blueprint | Screen 3: Real-Time Telemetry & Crowd Occupancy; Screen 4: Optical QR Ticket Scanner | [6.2-driver-tablet-terminal-wireframes.svg](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.2-driver-tablet-terminal-wireframes.svg) | [`6.2-driver-tablet-terminal-wireframes.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.2-driver-tablet-terminal-wireframes.drawio.xml) | Thesis (Phase 2) |
+| **6.3** | Central Fleet Dispatch Console Wireframes | UI/UX Wireframe Blueprint | Screen 5: Fleet GIS Live Map; Screen 6: Crisis Emergency SOS Resolution Console | [6.3-admin-dispatch-console-wireframes.svg](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.3-admin-dispatch-console-wireframes.svg) | [`6.3-admin-dispatch-console-wireframes.drawio.xml`](file:///home/nisshan/Desktop/abi-esoft-projects/smartbus-sl/docs/diagram-codes/6-wireframes/6.3-admin-dispatch-console-wireframes.drawio.xml) | Thesis (Phase 2) |
 
 ---
 
@@ -78,11 +83,15 @@ All `.puml` files are pre-configured with:
 ### 3.2 Mermaid Rendering (Web & GitHub Browsing)
 - Renders natively in GitHub, GitLab, and IDE Markdown previews directly from the `.md` files.
 
-### 3.3 Draw.io (.xml) Rendering (DFDs & Flowcharts)
-All files in `docs/diagrams/5-data-flow/` are standardized Draw.io XML models configured for **A4 Portrait**:
+### 3.3 Draw.io (.xml) & SVG Rendering (DFDs, Flowcharts & Wireframes)
+All files in `docs/diagram-codes/5-data-flow/` and `docs/diagram-codes/6-wireframes/` are standardized Draw.io XML models and high-resolution SVG vector mockups configured for publication and thesis reporting:
 - Open [draw.io / diagrams.net](https://app.diagrams.net).
-- Go to **File $\rightarrow$ Open from $\rightarrow$ Device...** and choose any `.drawio.xml` file, or select **Arrange $\rightarrow$ Insert $\rightarrow$ Advanced $\rightarrow$ From Text / XML** and paste the `<mxfile>...</mxfile>` content.
+- Go to **File $\rightarrow$ Open from $\rightarrow$ Device...** and choose any `.drawio.xml` file, or select **Arrange $\rightarrow$ Insert $\rightarrow$ Advanced $\rightarrow$ From Text / XML** and paste the XML content.
 - Export as high-resolution PDF, PNG, or SVG for thesis and report insertion.
+- Direct vector-to-raster compilation is supported via `ffmpeg` (`librsvg` engine):
+  ```bash
+  ffmpeg -y -i docs/diagram-codes/6-wireframes/6.1-commuter-mobile-pwa-wireframes.svg -update 1 docs/diagrams-img/6.1-commuter-mobile-pwa-wireframes.png
+  ```
 
 ---
 

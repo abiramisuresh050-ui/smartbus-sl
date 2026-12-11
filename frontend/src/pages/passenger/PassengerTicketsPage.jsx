@@ -78,7 +78,7 @@ export default function PassengerTicketsPage() {
       setActiveReceipt(receiptData);
     } catch (err) {
       console.error('Failed to load tax receipt:', err);
-      setFeedback({ type: 'error', message: 'Could not generate official tax receipt.' });
+      setFeedback({ type: 'error', message: 'Could not load the fare receipt.' });
     } finally {
       setReceiptLoading(false);
     }
@@ -280,7 +280,7 @@ export default function PassengerTicketsPage() {
 
       {/* 1. Header & Virtual Commuter Pass Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Digital NFC Transit Pass Card */}
+        {/* Digital QR Transit Pass Card */}
         <div className="lg:col-span-2 rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-emerald-950/80 via-slate-900 to-slate-950 border border-emerald-500/40 shadow-2xl relative overflow-hidden flex flex-col justify-between">
           <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
             <Bus className="w-48 h-48 text-emerald-400" />
@@ -297,7 +297,7 @@ export default function PassengerTicketsPage() {
                     SmartBus SL Transit Pass
                   </span>
                   <span className="block text-[10px] text-emerald-400 font-mono">
-                    CONTACTLESS NFC & QR VIRTUAL CARD
+                    QR VIRTUAL CARD
                   </span>
                 </div>
               </div>
@@ -320,7 +320,7 @@ export default function PassengerTicketsPage() {
                   <span>{wallet ? wallet.walletBalance.toFixed(2) : '0.00'}</span>
                 </div>
                 <span className="text-[11px] text-slate-400 block mt-2">
-                  Instant tap-and-go at bus doors & platform turnstiles.
+                  Show your pass QR to the driver when boarding.
                 </span>
               </div>
 
@@ -338,7 +338,7 @@ export default function PassengerTicketsPage() {
                   className="px-4 py-2.5 rounded-xl font-bold text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center space-x-1.5 cursor-pointer"
                 >
                   <QrCode className="w-4 h-4 text-emerald-400" />
-                  <span>Tap-to-Pay QR</span>
+                  <span>Pass QR</span>
                 </button>
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function PassengerTicketsPage() {
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Buy Digital Route Ticket</h3>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              Pre-purchase single ride, round-trip, or day passes. Auto-generates cryptographic QR ticket scanned upon boarding.
+              Pre-purchase single ride, round-trip, or day passes. Each ticket gets a unique QR code that is scanned upon boarding.
             </p>
 
             <div className="space-y-2 text-xs text-slate-300 mb-4">
@@ -454,7 +454,7 @@ export default function PassengerTicketsPage() {
               <TicketIcon className="w-12 h-12 text-slate-600 mx-auto mb-3" />
               <h3 className="text-base font-bold text-white mb-1">No Active Tickets</h3>
               <p className="text-xs text-slate-400 max-w-md mx-auto mb-5">
-                You don't have any unvalidated tickets right now. Purchase a single or day pass for your commute, or use your Tap-to-Pay pass!
+                You don't have any unvalidated tickets right now. Purchase a single or day pass for your commute, or use your Pass QR!
               </p>
               <button
                 onClick={() => setPurchaseModalOpen(true)}
@@ -565,7 +565,7 @@ export default function PassengerTicketsPage() {
               <div className="mt-1 text-2xl font-bold text-cyan-300">
                 {(historyTickets.length * 14.8).toFixed(1)} km
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Estimated transit kilometers logged</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Rough estimate (14.8 km per ticket)</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 shadow-sm">
@@ -573,7 +573,7 @@ export default function PassengerTicketsPage() {
               <div className="mt-1 text-2xl font-bold text-emerald-400">
                 LKR {historyTickets.reduce((sum, t) => sum + t.fareAmount, 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Tax deductible e-invoices available</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Printable fare receipts available</p>
             </div>
           </div>
 
@@ -595,7 +595,7 @@ export default function PassengerTicketsPage() {
                     <th className="py-3 px-6">Fare Amount</th>
                     <th className="py-3 px-6">Status</th>
                     <th className="py-3 px-6">Validated Details</th>
-                    <th className="py-3 px-6 text-right">Tax Invoice</th>
+                    <th className="py-3 px-6 text-right">Receipt</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -816,7 +816,7 @@ export default function PassengerTicketsPage() {
                   className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
                 >
                   <option value="CreditCard">Credit / Debit Card (Visa, MasterCard)</option>
-                  <option value="LankaQR">LankaQR Instant Mobile Pay</option>
+                  <option value="LankaQR">LankaQR</option>
                   <option value="eZCash">Dialog eZ Cash / FriMi</option>
                   <option value="BankTransfer">Direct Online Banking (SLIPS/CEFT)</option>
                 </select>
@@ -824,7 +824,7 @@ export default function PassengerTicketsPage() {
 
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-slate-300 flex items-center space-x-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Instant credit into turnstile contactless wallet. Zero merchant fees.</span>
+                <span>Demo top-up: no real payment is taken. The amount is added to your wallet immediately.</span>
               </div>
 
               <div className="flex items-center space-x-3 pt-2">
@@ -1036,7 +1036,7 @@ export default function PassengerTicketsPage() {
 
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 font-mono block mb-1">
-                SMARTBUS SL OFFICIAL BOARDING PASS
+                SMARTBUS SL BOARDING PASS
               </span>
               <h3 className="text-xl font-black text-white">Route {viewTicket.routeNumber}</h3>
               <p className="text-xs text-slate-400">{viewTicket.routeName}</p>
@@ -1075,7 +1075,7 @@ export default function PassengerTicketsPage() {
             </div>
 
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 leading-tight">
-              Hold this QR code directly against the bus conductor or turnstile optical scanner when boarding.
+              Show this QR code to the driver to scan when boarding.
             </div>
 
             <div className="flex items-center space-x-2">
@@ -1112,7 +1112,7 @@ export default function PassengerTicketsPage() {
 
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 font-mono block mb-1">
-                CONTACTLESS TAP-AND-GO PASS
+                QR COMMUTER PASS
               </span>
               <h3 className="text-xl font-black text-white">{passenger?.fullName || 'Commuter Pass'}</h3>
               <p className="text-xs text-slate-400">
@@ -1127,7 +1127,7 @@ export default function PassengerTicketsPage() {
                 size={210}
               />
               <span className="mt-3 text-xs font-black font-mono text-slate-900 tracking-wider">
-                AUTO-DEBIT TURNSTILE PASS
+                AUTO-DEBIT QR PASS
               </span>
             </div>
 
@@ -1137,7 +1137,7 @@ export default function PassengerTicketsPage() {
                 LKR {wallet ? wallet.walletBalance.toFixed(2) : '0.00'}
               </span>
               <span className="text-[10px] text-slate-500 block">
-                Standard distance fare automatically deducted upon scan.
+                The route fare is deducted from your wallet when scanned.
               </span>
             </div>
 

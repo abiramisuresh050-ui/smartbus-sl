@@ -109,7 +109,7 @@ export default function AdminIncidentsPage() {
           : null,
       });
 
-      setFeedback({ type: 'success', message: 'Incident logged & dispatched successfully!' });
+      setFeedback({ type: 'success', message: 'Incident logged successfully!' });
       setShowCreateModal(false);
       setFormData({
         title: '',
@@ -256,7 +256,7 @@ export default function AdminIncidentsPage() {
             Service Alerts & Incident Dispatch
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Real-time monitoring of fleet breakdowns, roadwork delays, detours, and driver emergency SOS distress signals with instant public commuter advisory broadcasting.
+            Monitoring of fleet breakdowns, roadwork delays, detours, and driver emergency SOS distress signals with public advisories shown in the passenger app.
           </p>
         </div>
 
@@ -722,7 +722,7 @@ export default function AdminIncidentsPage() {
                   disabled={actionLoading}
                   className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg shadow-rose-600/30 cursor-pointer disabled:opacity-50"
                 >
-                  {actionLoading ? 'Logging...' : 'Dispatch Incident'}
+                  {actionLoading ? 'Logging...' : 'Log Incident'}
                 </button>
               </div>
             </form>

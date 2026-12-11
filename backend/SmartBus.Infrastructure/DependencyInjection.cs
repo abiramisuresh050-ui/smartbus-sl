@@ -32,8 +32,11 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
         // 3. Authentication & Authorization
-        var secretKey = configuration["Jwt:SecretKey"] 
-            ?? "SmartBusSLSuperSecretKey2026SecureTokenSigningKey!";
+        var secretKey = configuration["Jwt:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            throw new InvalidOperationException("Configuration value 'Jwt:SecretKey' is missing.");
+        }
         var issuer = configuration["Jwt:Issuer"] ?? "SmartBusAPI";
         var audience = configuration["Jwt:Audience"] ?? "SmartBusClient";
 

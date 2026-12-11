@@ -4,7 +4,6 @@ import {
   Printer,
   X,
   CheckCircle2,
-  ShieldCheck,
   Bus,
   Calendar,
   Clock,
@@ -31,7 +30,7 @@ export default function TransitReceiptModal({ receipt, onClose }) {
           <div className="flex items-center gap-2 text-emerald-400">
             <FileText className="w-5 h-5" />
             <span className="text-xs font-bold uppercase tracking-wider text-white">
-              Official Transit Tax Invoice
+              Fare Receipt
             </span>
           </div>
 
@@ -59,19 +58,12 @@ export default function TransitReceiptModal({ receipt, onClose }) {
         >
           {/* Header */}
           <div className="text-center pb-4 border-b border-slate-800 print:border-gray-300">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold border border-emerald-500/20 mb-2 print:border-gray-400 print:text-black">
-              <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              <span>National Transport Commission • Sri Lanka</span>
-            </div>
             <h2 className="text-base font-extrabold text-white print:text-black tracking-tight">
               SMARTBUS SL DIGITAL METRO TRANSIT
             </h2>
             <p className="text-[11px] text-slate-400 print:text-gray-600 mt-0.5">
-              Official Electronic Fare Receipt & Commuter Expense Tax Invoice
+              Electronic Fare Receipt
             </p>
-            <span className="text-[10px] text-slate-500 font-mono mt-1 block">
-              Permit: {receipt.ntcPermitCode || 'NTC-SL-2026-METRO-001'}
-            </span>
           </div>
 
           {/* Receipt Meta & Ticket ID */}
@@ -145,7 +137,7 @@ export default function TransitReceiptModal({ receipt, onClose }) {
               <span>LKR {Number(receipt.baseFareLkr).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-slate-400 print:text-gray-600">
-              <span>Value Added Tax (VAT 0% - Public Transit Exempt)</span>
+              <span>Value Added Tax (VAT 0%)</span>
               <span>LKR 0.00</span>
             </div>
             <div className="flex justify-between items-baseline pt-2 border-t border-slate-800 print:border-gray-400 font-bold text-white print:text-black text-sm">
@@ -159,18 +151,14 @@ export default function TransitReceiptModal({ receipt, onClose }) {
             </div>
           </div>
 
-          {/* Security Seal & Official Verification Stamp */}
+          {/* Receipt reference */}
           <div className="p-3 rounded-xl bg-slate-900/60 print:bg-transparent border border-slate-800 print:border-gray-300 flex items-center justify-between text-[10px]">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 print:text-black shrink-0" />
               <div>
-                <span className="font-bold text-white print:text-black block">CRYPTO AUTHENTICATED</span>
+                <span className="font-bold text-white print:text-black block">Receipt Reference Code</span>
                 <span className="font-mono text-slate-500 print:text-gray-600">{receipt.securityValidationSeal}</span>
               </div>
-            </div>
-
-            <div className="text-right text-[9px] text-slate-500 print:text-gray-600">
-              Approved by Ministry of Transport<br />Democratic Socialist Republic of Sri Lanka
             </div>
           </div>
         </div>

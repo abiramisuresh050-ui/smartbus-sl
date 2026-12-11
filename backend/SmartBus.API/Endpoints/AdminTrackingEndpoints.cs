@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.Tracking.DTOs;
 using SmartBus.Domain.Entities;
@@ -337,9 +338,12 @@ public static class AdminTrackingEndpoints
         var now = DateTime.UtcNow;
         var rnd = new Random();
         var updatedCount = 0;
+        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
 
         foreach (var bus in activeBuses)
         {
+            if (driverTracked.Contains(bus.BusId)) continue;
+
             var stops = bus.CurrentRoute!.Stops.OrderBy(s => s.SequenceOrder).ToList();
             if (stops.Count == 0) continue;
 
@@ -391,7 +395,8 @@ public static class AdminTrackingEndpoints
                 Latitude = Math.Round(nextLat, 6),
                 Longitude = Math.Round(nextLng, 6),
                 SpeedKmh = nextSpeed,
-                RecordedAtUtc = now
+                RecordedAtUtc = now,
+                Source = GpsSource.Simulator
             };
             db.GpsLocations.Add(gps);
 

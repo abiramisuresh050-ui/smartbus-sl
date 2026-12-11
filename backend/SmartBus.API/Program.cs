@@ -6,10 +6,21 @@ using SmartBus.API.Services;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.AdminAuth.DTOs;
 using SmartBus.Application.Features.Simulation;
+using SmartBus.Application.Features.Ticketing;
 using SmartBus.Infrastructure;
 using SmartBus.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Edge device API key may also be supplied as EDGE_API_KEY (see .env.example)
+var edgeApiKeyFromEnv = Environment.GetEnvironmentVariable("EDGE_API_KEY");
+if (!string.IsNullOrWhiteSpace(edgeApiKeyFromEnv))
+{
+    builder.Configuration[EdgeApiKeyFilter.ConfigKey] = edgeApiKeyFromEnv;
+}
+
+// QR ticket HMAC signing secret comes from configuration only (Ticketing:HmacSecret)
+TicketSecurityHelper.Configure(builder.Configuration[TicketSecurityHelper.ConfigKey]);
 
 // Add services to the container.
 builder.Services.AddEndpointsApiExplorer();

@@ -2,6 +2,7 @@
 HTTP Client for communicating crowd telemetry and GPS coordinates to the ASP.NET Core API.
 """
 import logging
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 import requests
 
@@ -30,7 +31,7 @@ class BackendApiClient:
             "currentOccupancy": occupancy_data.get("current_occupancy", 0),
             "occupancyRate": occupancy_data.get("occupancy_rate", 0.0),
             "crowdLevel": occupancy_data.get("crowd_level", "Low"),
-            "timestampUtc": requests.utils.default_user_agent()
+            "timestampUtc": datetime.now(timezone.utc).isoformat()
         }
         try:
             response = self.session.post(url, json=payload, timeout=3.0)
