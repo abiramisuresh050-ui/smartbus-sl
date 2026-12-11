@@ -1,75 +1,107 @@
 """
-Training pipeline for Random Forest Regressor ETA model.
+Offline ETA experiment: trains a Random Forest on segment traversals and compares it
+with the formula the backend uses. The trained model is not used by the application.
+
+Usage (from ai-engine/):
+    python -m ml.eta.train
 """
 import os
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
 
-from ml.eta.preprocessing import build_preprocessor, FEATURE_COLUMNS
+from ml.eta.baseline import calculate_dynamic_eta
+from ml.eta.preprocessing import FEATURE_COLUMNS, TARGET_COLUMN, is_peak_hour
+
+DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "processed"
+SEGMENTS_PATH = DATA_DIR / "eta_segments.csv"
+RESULTS_PATH = DATA_DIR / "eta_results.csv"
+MIN_SEGMENTS = 2000
+TRAIN_FRACTION = 0.8
 
 
-def generate_synthetic_training_data(n_samples: int = 1000) -> pd.DataFrame:
-    """Generates synthetic historical bus trip observations for initial training."""
-    np.random.seed(42)
-    distances = np.random.uniform(0.5, 5.0, n_samples)
-    hours = np.random.randint(6, 22, n_samples)
-    days = np.random.randint(0, 7, n_samples)
-    is_peak = ((hours >= 7) & (hours <= 9)) | ((hours >= 16) & (hours <= 19))
-    occupancies = np.random.uniform(10.0, 100.0, n_samples)
-    weather = np.random.choice(["Clear", "Rainy", "Overcast"], n_samples)
-    base_speed = np.random.uniform(15.0, 35.0, n_samples)
+def generate_synthetic_training_data(n_samples: int = 1500) -> pd.DataFrame:
+    """Made-up segments, only so the script runs before any simulator data exists."""
+    rng = np.random.default_rng(42)
+    distances = rng.uniform(0.5, 5.0, n_samples)
+    hours = rng.integers(6, 22, n_samples)
+    peaks = np.array([is_peak_hour(h) for h in hours])
+    occupancies = rng.uniform(10.0, 100.0, n_samples)
 
-    # Base travel duration calculation
-    durations = (distances / base_speed) * 60.0
-    # Add peak hour and crowd boarding delay penalties
-    durations += is_peak * np.random.uniform(3.0, 8.0, n_samples)
-    durations += (occupancies / 100.0) * np.random.uniform(1.0, 4.0, n_samples)
+    durations = distances / rng.uniform(15.0, 35.0, n_samples) * 60.0
+    durations += peaks * rng.uniform(3.0, 8.0, n_samples)
+    durations += occupancies / 100.0 * rng.uniform(1.0, 4.0, n_samples)
 
-    df = pd.DataFrame({
-        "segment_distance_km": distances,
-        "hour_of_day": hours,
-        "day_of_week": days,
-        "is_peak_hour": is_peak.astype(int),
+    return pd.DataFrame({
+        "distance_km": distances,
+        "hour": hours,
+        "day_of_week": rng.integers(0, 7, n_samples),
+        "is_peak": peaks,
         "occupancy_rate": occupancies,
-        "weather_condition": weather,
-        "historical_speed_kmh": base_speed,
-        "actual_duration_minutes": np.round(durations, 2)
+        TARGET_COLUMN: durations,
     })
-    return df
+
+
+def predict_baseline(test: pd.DataFrame) -> list:
+    # Every segment is one stop apart. Passing sequences 0 -> 1 also covers inbound
+    # trips, since the formula only uses the difference.
+    return [
+        calculate_dynamic_eta(0, 1, row.total_stops, row.route_duration_min,
+                              row.speed_kmh_at_start, row.distance_km)
+        for row in test.itertuples()
+    ]
+
+
+def score(name: str, actual, predicted) -> dict:
+    return {
+        "model": name,
+        "mae_min": round(mean_absolute_error(actual, predicted), 3),
+        "rmse_min": round(root_mean_squared_error(actual, predicted), 3),
+    }
 
 
 def train_eta_model(output_path: str = "models/eta_model.joblib"):
-    """Trains and serializes the ETA regressor pipeline."""
-    print("Generating/loading ETA training dataset...")
-    df = generate_synthetic_training_data(1500)
-    X = df[FEATURE_COLUMNS]
-    y = df["actual_duration_minutes"]
+    """Trains, scores and saves the model."""
+    use_real_data = SEGMENTS_PATH.exists()
+    if use_real_data:
+        # Oldest 80 % trains, newest 20 % tests
+        df = pd.read_csv(SEGMENTS_PATH).sort_values("start_utc", kind="stable")
+        print(f"Loaded {len(df)} simulator-generated segments from {SEGMENTS_PATH}")
+        if len(df) < MIN_SEGMENTS:
+            print(f"WARNING: fewer than {MIN_SEGMENTS} segments; treat the scores as provisional.")
+    else:
+        print(f"WARNING: SYNTHETIC FALLBACK. {SEGMENTS_PATH} not found; "
+              "using made-up data. These scores say nothing about the system.")
+        df = generate_synthetic_training_data()
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    split = int(len(df) * TRAIN_FRACTION)
+    train, test = df.iloc[:split], df.iloc[split:]
 
-    pipeline = Pipeline([
-        ("preprocessor", build_preprocessor()),
-        ("regressor", RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42))
-    ])
+    model = RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42)
+    model.fit(train[FEATURE_COLUMNS], train[TARGET_COLUMN])
+    forest = score("random_forest", test[TARGET_COLUMN], model.predict(test[FEATURE_COLUMNS]))
 
-    print("Fitting Random Forest Regressor...")
-    pipeline.fit(X_train, y_train)
+    if use_real_data:
+        results = pd.DataFrame([
+            score("baseline_formula", test[TARGET_COLUMN], predict_baseline(test)),
+            forest,
+        ])
+        results["train_rows"] = len(train)
+        results["test_rows"] = len(test)
+        results.to_csv(RESULTS_PATH, index=False)
+        print(f"\n{results.to_string(index=False)}\n\nSaved to {RESULTS_PATH}")
+    else:
+        # No stops or routes to run the formula on, so no comparison is saved
+        print(f"Synthetic Random Forest -> MAE: {forest['mae_min']} min, RMSE: {forest['rmse_min']} min")
 
-    preds = pipeline.predict(X_test)
-    mae = mean_absolute_error(y_test, preds)
-    rmse = root_mean_squared_error(y_test, preds)
-    print(f"Model Evaluation -> MAE: {mae:.2f} min, RMSE: {rmse:.2f} min")
-
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    joblib.dump(pipeline, output_path)
-    print(f"Trained model exported successfully to: {output_path}")
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    joblib.dump(model, output_path)
+    print(f"Model saved to {output_path}")
 
 
 if __name__ == "__main__":
     train_eta_model()
-

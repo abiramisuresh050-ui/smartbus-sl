@@ -32,10 +32,14 @@ It maintains **Phase 1 Living Diagrams** rendered in standard [Mermaid](https://
      │   ├── 3.6 UML State Machine: Trip Schedule Lifecycle (Scheduled -> InTransit -> Completed)
      │   └── 3.7 State Transition: Crowd Density Hysteresis Categorization (3% Buffer)
      │
-     └── 4. Requirements & Functional Flow Diagrams (User & Algorithmic View)
+     ├── 4. Requirements & Functional Flow Diagrams (User & Algorithmic View)
          ├── 4.1 UML System Use Case Diagram (Admin, Driver, Passenger, Camera Sensor)
          ├── 4.2 UML Activity Diagram: Doorway Line-Crossing Decision Flow
-         └── 4.3 UML Activity Diagram: Commuter Mobile Ticket Purchase & Wallet Checkout
+     │   └── 4.3 UML Activity Diagram: Commuter Mobile Ticket Purchase & Wallet Checkout
+     │
+     └── 5. Arrival Time Estimation (Algorithmic View)
+         ├── 5.1 Runtime ETA Formula [LIVING]
+         └── 5.2 Offline ETA Model Experiment (not part of the running system)
 ```
 
 ---
@@ -581,6 +585,41 @@ sequenceDiagram
         end
     end
 ```
+
+---
+
+## 5. Arrival Time Estimation
+
+### 5.1 Runtime ETA Formula
+Used by the passenger endpoints. Implemented in `PassengerTransitHelpers.CalculateDynamicEta`.
+
+```mermaid
+flowchart TD
+    A["Bus stop sequence vs. target stop sequence"] -->|Bus is past the target| B["Departed (no ETA)"]
+    A -->|Same stop| C["0 min, AtStation"]
+    A -->|Bus is before the target| D["schedule = round(stopsRemaining / totalStops x max(routeDuration, totalStops x 3))"]
+    D --> E{"Speed > 10 km/h and distance > 0?"}
+    E -->|No| G["eta = schedule"]
+    E -->|Yes| F["live = round(distance / speed x 60) + stopsRemaining\neta = round(0.6 x live + 0.4 x schedule)"]
+    F --> H["eta = max(1, eta)\nArrivingSoon if eta <= 3, else EnRoute"]
+    G --> H
+```
+
+Distance is the straight-line (Haversine) distance from the bus's latest GPS position to the target stop.
+
+### 5.2 Offline ETA Model Experiment
+Separate from the running system: no API endpoint loads the model.
+
+```mermaid
+flowchart LR
+    CSV["Kandy route 654 CSVs\n(data/raw/kandy, not committed)"] --> CONV["convert_kandy.py\nclean and build segments"]
+    CONV --> SEG["eta_segments_kandy.csv"]
+    SEG --> TRAIN["train_kandy.py\ndate split 70/15/15\nmodel selection on validation MAE"]
+    TRAIN --> RES["eta_results_kandy.csv"]
+    TRAIN --> MODEL["models/eta_model_kandy.joblib"]
+```
+
+A second pipeline (`export_segments.py` and `train.py`) does the same from the fleet simulator's database records; it has only been checked on a short run. See `ai-engine/README.md`.
 
 ---
 

@@ -48,7 +48,7 @@ ai-engine/
 │   └── test_ip_webcam.py        # Tests URL normalization, sensor payload parsing, and timeouts
 │
 ├── ml/                          # Research & prototype ML modules (Experimental / Decoupled)
-│   ├── eta/                     # Exploratory Random Forest ETA regression on synthetic data
+│   ├── eta/                     # Offline ETA experiments (not used at runtime)
 │   └── vehicle-risk/            # Exploratory Gradient Boosting driving safety scoring
 │
 ├── models/                      # Checkpoints directory (yolov8n.pt, not committed)
@@ -217,6 +217,69 @@ OK
 
 ---
 
-## 🔬 Note on Machine Learning Prototypes
+## 🔬 Machine Learning Experiments (offline only)
 
-The scripts in `ai-engine/ml/` (Random Forest segment ETA regression and Gradient Boosting vehicle risk scoring) represent exploratory prototypes trained on synthetic arrays. In the implemented SmartBus SL system, live arrival calculations and route ETAs are computed deterministically by the ASP.NET Core backend based on corridor segment travel durations and real-time schedule tracking.
+Nothing in `ai-engine/ml/` is called by the running application. Live ETAs come from the backend formula `CalculateDynamicEta`; the vehicle-risk script is an exploratory prototype trained on synthetic arrays.
+
+### ETA experiment on simulator data (`ml/eta`)
+
+It asks whether a Random Forest predicts stop-to-stop travel time better than the backend formula.
+
+> **The data is simulator-generated, and the trained model is not used at runtime.** The results show how well each method reproduces the fleet simulator. They are not evidence about real buses or Sri Lankan traffic.
+
+The simulator draws bus speed at random from a range set by the selected scenario. Hour, day, peak flag and occupancy have no effect on speed unless someone changes the scenario, so expect the model to learn little beyond distance.
+
+**1. Collect data.** The route needs stops (`database/seed/seed_data.sql`). Start the backend, then start the fleet simulator from the admin tracking page and leave it running. Rows arrive at about 13 per bus per hour on Route 750 in the `Normal` scenario: 2,000 segments take about 77 hours with the 2 seeded buses, or about 8 hours with 20.
+
+**2. Export, train and compare** (from `ai-engine/`):
+
+```bash
+export SMARTBUS_DB_CONNECTION="DRIVER={ODBC Driver 18 for SQL Server};SERVER=localhost,1433;DATABASE=SmartBusDb;UID=sa;PWD=<password>;TrustServerCertificate=yes"
+python -m ml.eta.export_segments   # -> ../data/processed/eta_segments.csv
+python -m ml.eta.train             # -> ../data/processed/eta_results.csv
+```
+
+Without `eta_segments.csv`, `train.py` logs a `SYNTHETIC FALLBACK` warning, trains on made-up data and writes no results file.
+
+**Method**
+
+- A segment runs from arrival at one stop to arrival at the next, so it includes the dwell at the first stop. Times are only as precise as the simulator tick (3 s by default).
+- Features: distance, hour and day (Sri Lanka time), peak flag, mean occupancy rate. The `scenario` column is `unknown` because the database does not record it.
+- The oldest 80 % of segments train the model and the newest 20 % test it.
+- The baseline (`ml/eta/baseline.py`) is a Python port of the backend formula, given the speed reported on arrival and the straight-line distance to the next stop. It answers in whole minutes, as the application does.
+
+### ETA experiment on real data: Kandy route 654
+
+> **These results are for Kandy route 654, not Route 750, and no model is used at runtime.**
+
+**Data.** [Bus travel time data](https://www.kaggle.com/datasets/shiveswarranr/bus-travel-time-data) (Kaggle, `shiveswarranr/bus-travel-time-data`). Cite: R. Shiveswarran and U. Thayasivam, ICCT 2023, doi 10.1109/ICCT56969.2023.10075789. Its licence is **"Data files © Original Authors", which is not an open licence**, so the data is not committed to this repository; check reuse terms with the authors. The dataset page also describes route 690, but the download used here contains route 654 only.
+
+Extract the CSVs into `data/raw/kandy/`, then from `ai-engine/`:
+
+```bash
+python -m ml.eta.convert_kandy   # -> ../data/processed/eta_segments_kandy.csv
+python -m ml.eta.train_kandy     # -> ../data/processed/eta_results_kandy.csv
+                                 #    models/eta_model_kandy.joblib (chosen model, not committed)
+```
+
+**Method**
+
+- A segment's duration is the dwell at its first stop plus the running time. Segments leaving a terminal have no dwell record. Times are local, and distances are the dataset's `length` column.
+- Of 203,128 rows, 200,495 are kept. Dropped: 2,449 with missing values, 101 faster than 80 km/h, 60 whose run time disagrees with their timestamps and 23 without a dwell record.
+- The data has no passenger occupancy, so it is not a feature. Features: segment, distance, hour, day of week, peak flag.
+- Split by date: train Oct 2021 to Feb 2022 (70 %), validation Jul to Sep 2022 (15 %), test Sep to Nov 2022 (15 %). There is no data from March to June 2022.
+- Linear Regression, Random Forest and HistGradientBoosting are tuned on validation MAE. Only the chosen one is scored on the test set.
+
+**Results** (test set, minutes; the average segment takes 3.4)
+
+| Method | MAE | RMSE |
+| :--- | ---: | ---: |
+| Backend formula, timetable only | 1.61 | 2.07 |
+| Historical mean per segment and hour | 0.80 | 1.15 |
+| HistGradientBoosting (chosen) | 0.71 | 1.08 |
+
+**Reading the results**
+
+- Most of the gain comes from knowing each segment's usual travel time, not from machine learning.
+- The chosen model uses an absolute-error loss, which suits MAE. On validation, a plain historical **median** scores 0.776 against the model's 0.772, a negligible difference. This check was made after model selection and is not in the results file.
+- **The formula comparison is limited.** The data has no live speed, so the formula runs without its live-speed blend and predicts the same time for every segment in a direction. This does not measure how well the running application predicts arrivals.

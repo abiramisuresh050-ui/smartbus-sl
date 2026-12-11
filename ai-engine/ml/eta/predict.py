@@ -1,9 +1,11 @@
 """
-Inference script for predicting bus segment arrival ETA.
+Offline inference demo for the ETA experiment. The application does not call this.
 """
 import os
 import joblib
 import pandas as pd
+
+from ml.eta.preprocessing import FEATURE_COLUMNS, is_peak_hour
 
 
 class ETAPredictor:
@@ -25,26 +27,21 @@ class ETAPredictor:
         distance_km: float,
         hour: int,
         day_of_week: int,
-        occupancy_rate: float,
-        weather: str = "Clear",
-        historical_speed: float = 25.0
+        occupancy_rate: float
     ) -> float:
-        """Predicts estimated time of arrival (in minutes) for a route segment."""
+        """Predicts the travel time (in minutes) for a stop-to-stop segment."""
         if self.pipeline is None:
             # Fallback heuristic calculation if model file is missing
-            speed = max(10.0, historical_speed * (1.0 - (occupancy_rate / 250.0)))
+            speed = max(10.0, 25.0 * (1.0 - (occupancy_rate / 250.0)))
             return round((distance_km / speed) * 60.0, 2)
 
-        is_peak = 1 if ((7 <= hour <= 9) or (16 <= hour <= 19)) else 0
         input_data = pd.DataFrame([{
-            "segment_distance_km": distance_km,
-            "hour_of_day": hour,
+            "distance_km": distance_km,
+            "hour": hour,
             "day_of_week": day_of_week,
-            "is_peak_hour": is_peak,
-            "occupancy_rate": occupancy_rate,
-            "weather_condition": weather,
-            "historical_speed_kmh": historical_speed
-        }])
+            "is_peak": is_peak_hour(hour),
+            "occupancy_rate": occupancy_rate
+        }])[FEATURE_COLUMNS]
 
         predicted_minutes = self.pipeline.predict(input_data)[0]
         return round(float(predicted_minutes), 2)
@@ -56,8 +53,6 @@ if __name__ == "__main__":
         distance_km=2.4,
         hour=8,
         day_of_week=2,
-        occupancy_rate=75.0,
-        weather="Rainy"
+        occupancy_rate=75.0
     )
     print(f"Estimated segment ETA: {sample_eta} minutes")
-

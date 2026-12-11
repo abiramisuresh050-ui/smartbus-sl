@@ -13,6 +13,7 @@ numpy==2.5.4
 pandas==3.1.2
 scikit-learn==1.10.0
 joblib==1.6.0
+pyodbc==5.5.0  # ml/eta export; needs Microsoft ODBC Driver 18 for SQL Server
 
 # Network & Utilities
 requests==2.34.2

@@ -1,47 +1,11 @@
 """
-Data preprocessing and feature engineering pipeline for bus segment ETA prediction.
+Feature definitions shared by the ETA export, training and inference scripts.
 """
-from typing import Tuple
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+FEATURE_COLUMNS = ["distance_km", "hour", "day_of_week", "is_peak", "occupancy_rate"]
+TARGET_COLUMN = "duration_min"
 
 
-FEATURE_COLUMNS = [
-    "segment_distance_km",
-    "hour_of_day",
-    "day_of_week",
-    "is_peak_hour",
-    "occupancy_rate",
-    "weather_condition",
-    "historical_speed_kmh"
-]
-
-
-def build_preprocessor() -> ColumnTransformer:
-    """Creates a scikit-learn ColumnTransformer for ETA feature preprocessing."""
-    numeric_features = [
-        "segment_distance_km",
-        "hour_of_day",
-        "day_of_week",
-        "is_peak_hour",
-        "occupancy_rate",
-        "historical_speed_kmh"
-    ]
-    categorical_features = ["weather_condition"]
-
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), numeric_features),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features)
-        ]
-    )
-    return preprocessor
-
-
-def extract_features(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
-    """Extracts features (X) and target ETA in minutes (y) from input trip records."""
-    X = df[FEATURE_COLUMNS].copy()
-    y = df["actual_duration_minutes"] if "actual_duration_minutes" in df.columns else None
-    return X, y
-
+def is_peak_hour(hour: int) -> int:
+    """1 for the 07:00-09:59 and 16:00-19:59 peaks (local time), else 0."""
+    return int(7 <= hour <= 9 or 16 <= hour <= 19)

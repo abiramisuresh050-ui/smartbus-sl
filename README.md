@@ -38,7 +38,19 @@ SmartBus SL is a comprehensive intelligent transit telemetry and fleet managemen
 - **Real-Time Fleet Simulation Engine**: Background ASP.NET Core hosted service (`FleetSimulationHostedService`) and Python GPS replay engine advancing buses along Route 750 (Colombo Fort to Athurugiriya).
 - **Administrative Control & Heatmap Analytics**: Centralized portal managing buses, routes, stops, timetables, driver rosters, passenger accounts, and corridor crowding heatmaps.
 
-> **Note on Machine Learning Modules**: Standalone exploratory scripts in `ai-engine/ml/` (Random Forest segment ETA regression and Gradient Boosting driver risk scoring) represent experimental research prototypes evaluated on synthetic arrays. In the implemented system, live arrivals are computed deterministically based on corridor segment travel durations and real-time schedule tracking.
+## ⏱️ Arrival Time Estimation (ETA)
+
+**In the application**, ETAs come from a formula in the backend (`CalculateDynamicEta`). It takes the bus's share of the timetabled route duration and, when the bus is moving faster than 10 km/h, blends it 40/60 with a live estimate from speed and straight-line distance.
+
+**Offline experiment (not used at runtime).** A HistGradientBoosting model was trained on real GPS-derived data from Kandy route 654, predicting one stop-to-stop segment at a time:
+
+| Method (test set) | MAE (min) |
+| :--- | ---: |
+| Backend formula, timetable only (the data has no live speed) | 1.61 |
+| Historical mean per segment and hour | 0.80 |
+| HistGradientBoosting | 0.71 |
+
+The model is only slightly better than historical averages, and it applies to route 654 only. Details and reproduction steps are in [`ai-engine/README.md`](ai-engine/README.md). The Gradient Boosting vehicle-risk script in `ai-engine/ml/` remains a prototype on synthetic data.
 
 ---
 
@@ -78,6 +90,8 @@ cd backend
 dotnet ef database update --project SmartBus.Infrastructure --startup-project SmartBus.API
 ```
 *(Alternatively, execute `database/scripts/init_db.sql` directly using `sqlcmd` or Azure Data Studio).*
+
+Optional: to add Route 654 (Kandy to Digana) for demos, see [`database/README.md`](database/README.md).
 
 ### 4. Running the Components
 
