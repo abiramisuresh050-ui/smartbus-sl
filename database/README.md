@@ -21,7 +21,9 @@ database/
 │   └── init_db.sql        # Idempotent T-SQL schema creation script (all 14 tables & constraints)
 │
 ├── seed/
-│   └── seed_data.sql      # Seed fixtures: Route 750 (Colombo Fort to Athurugiriya), Stops, Bus, Driver, Admin
+│   ├── seed_data.sql      # Seed fixtures: Route 750 (Colombo Fort to Athurugiriya), Stops, Bus, Driver, Admin
+│   ├── seed_all.sh        # Runs the optional route seeds in one go (Jaffna via dotnet, Kandy via Python)
+│   └── data/jaffna_routes.geojson
 │
 ├── migrations/            # EF Core migration snapshots (applied via dotnet-ef)
 └── README.md
@@ -99,3 +101,27 @@ When seeded via `seed_data.sql` or `DatabaseSeeder.cs`, the initial accounts are
 
 It needs the [Kandy dataset](https://www.kaggle.com/datasets/shiveswarranr/bus-travel-time-data) extracted into `data/raw/kandy/` (not committed, because its licence is not open), `pip install pyodbc`, and Microsoft ODBC Driver 18. Start the backend once first so the tables exist, then follow the command at the top of the script.
 
+---
+
+## 🗺️ Optional: Jaffna routes (750, 769, 782)
+
+The .NET loader [`RouteGeoJsonSeeder`](../backend/SmartBus.Infrastructure/Data/RouteGeoJsonSeeder.cs) loads routes and stops from a GeoJSON file, by default [`seed/data/jaffna_routes.geojson`](seed/data/jaffna_routes.geojson): Jaffna to Point Pedro (750), to Kankesanthurai (769) and to Karainagar (782), 36 stops and two demo buses per route. It never changes or deletes existing rows, so it can be run more than once.
+
+- **Ids** carry the region so they cannot clash with Colombo's route 750: `ROUTE-JAF-750`, `STOP-JAF750-01`, `BUS-JAF-750-01`. Passengers still see the real route number, 750, with the route name (Jaffna → Point Pedro).
+- **Distance and duration** are written per route in the GeoJSON (`distance_km`, `duration_min`: 31 km / 90 min, 16.5 km / 45 min, 28 km / 60 min for a typical stopping bus). A route without them gets a distance of straight lines x 1.3 and a duration estimated at 20 km/h. Existing routes are left alone; run with `--update` to correct their distance and duration. Demo bus registrations are made up (`DEMO-J7501`).
+- **Road paths** are not stored. The backend asks OSRM for them from the stops at runtime, as for every other route.
+- The file lists a route's first stop only once; routes 769 and 782 start at the same Jaffna Central Bus Stand as 750, so the loader copies it to them.
+- **Add another region** by writing a GeoJSON file in the same shape, with a `"smartbus": {"region": "...", "region_code": "..."}` block, and passing `--file`. Use `--dry-run` to preview without a database.
+
+No Python or ODBC driver is needed: it runs inside the backend project and creates any missing tables itself. From `backend/SmartBus.API`:
+
+```bash
+dotnet run -- seed-routes                       # Jaffna file, then exits (the web server is not started)
+dotnet run -- seed-routes --update              # also correct distance and duration of existing routes
+dotnet run -- seed-routes --file my.geojson     # another region
+dotnet run -- seed-routes --dry-run             # preview only, no database needed
+```
+
+`database/seed/seed_all.sh` runs this and then the Kandy 654 script when its dataset is present.
+
+> The stop coordinates were supplied by the project team and are approximate. Check them on the map before relying on them.

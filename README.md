@@ -72,10 +72,32 @@ Each component in the repository maintains its own dedicated, detailed documenta
 ## 🚀 Quick Start Guide
 
 ### 1. Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (v10.0.114+)
-- [Node.js](https://nodejs.org/) (v18+)
-- [Python](https://www.python.org/) (v3.10+)
-- [Microsoft SQL Server 2022](https://www.microsoft.com/sql-server/) (or LocalDB / Docker container on port `1433`)
+
+**Required to run the web application** (Windows 10/11 64-bit, Linux or macOS):
+
+| Software | Version | Notes |
+| :--- | :--- | :--- |
+| [Git](https://git-scm.com/) | any recent version | On Windows, Git for Windows also provides Git Bash. |
+| [.NET SDK](https://dotnet.microsoft.com/download) | **10.0.114 or newer** (x64) | Builds and runs the backend API. |
+| [Node.js](https://nodejs.org/) | **20 LTS or 22 LTS** (includes npm 10) | Runs the React + Vite frontend. |
+| [SQL Server](https://www.microsoft.com/sql-server/) | **2022**, listening on `localhost:1433`, login `sa` | Either Docker (Docker Desktop with WSL 2 on Windows) running `mcr.microsoft.com/mssql/server:2022-latest`, or a native SQL Server 2022 Developer/Express install with TCP/IP on port 1433 and mixed-mode login. |
+| [Visual Studio Code](https://code.visualstudio.com/) | latest stable | Editor for the backend and frontend. |
+
+Quickest database setup, with Docker:
+
+```bash
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=StrongPass123!" -p 1433:1433 --name smartbus-sql -d mcr.microsoft.com/mssql/server:2022-latest
+```
+
+**Optional**, only for the extra routes and the AI components:
+
+| Software | Version | Needed for |
+| :--- | :--- | :--- |
+| [Python](https://www.python.org/) | **3.12** (the AI requirements are pinned for 3.12 on Linux, CPU only) | Edge crowd counting, ETA experiment, and the optional Kandy 654 seed script |
+| [Microsoft ODBC Driver for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) | **18** | `pyodbc`, used only by the optional Kandy 654 seed script |
+| [dotnet-ef](https://learn.microsoft.com/ef/core/cli/dotnet) | 10.x (`dotnet tool install --global dotnet-ef`) | Applying migrations by hand. The API also migrates the database when it starts. |
+
+PyTorch (CPU build) and the other AI packages are listed in [`ai-engine/requirements.txt`](ai-engine/requirements.txt); on Windows they have not been tested at those exact pins, so small version changes may be needed. Commands below use Linux paths: on Windows use `copy` instead of `cp`, `venv\Scripts\activate` instead of `source venv/bin/activate`, and run the Python scripts directly if you do not use Git Bash.
 
 ### 2. Environment Configuration
 Copy the sample environment variables:
@@ -84,14 +106,14 @@ cp .env.example .env
 ```
 
 ### 3. Database Initialization
-Ensure Microsoft SQL Server is running on `localhost:1433`. Apply the schema:
+Ensure Microsoft SQL Server is running on `localhost:1433`. The API creates the tables and the sample Colombo route 750 when it first starts, so this step is only needed if you want to apply the schema yourself (this one needs `dotnet-ef`):
 ```bash
 cd backend
 dotnet ef database update --project SmartBus.Infrastructure --startup-project SmartBus.API
 ```
 *(Alternatively, execute `database/scripts/init_db.sql` directly using `sqlcmd` or Azure Data Studio).*
 
-Optional: to add Route 654 (Kandy to Digana) for demos, see [`database/README.md`](database/README.md).
+Optional: to add the Jaffna routes (750, 769, 782) and Route 654 (Kandy to Digana) for demos, see [`database/README.md`](database/README.md). Jaffna loads with `dotnet run -- seed-routes` in `backend/SmartBus.API` and needs nothing extra; the Kandy 654 script needs the optional Python and ODBC software above.
 
 ### 4. Running the Components
 
@@ -107,7 +129,7 @@ dotnet run --project SmartBus.API
 cd frontend
 npm install
 npm run dev
-# Web application opens on http://localhost:5173
+# Web application opens on http://localhost:3000
 ```
 
 #### Start Edge Vision Counting (Optional / IP Webcam)

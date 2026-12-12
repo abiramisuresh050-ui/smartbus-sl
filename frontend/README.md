@@ -92,7 +92,7 @@ npm run dev
 ```
 
 The application will start with Hot Module Replacement (HMR) enabled:
-- **Local URL**: `http://localhost:5173`
+- **Local URL**: `http://localhost:3000`
 - **Network URL**: Accessible across your local Wi-Fi network for mobile device testing.
 
 ### Testing on a phone

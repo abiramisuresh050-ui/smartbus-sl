@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import routeService from '../../services/routeService';
+import StopPickerMap from '../../components/StopPickerMap';
 import {
   Route as RouteIcon,
   MapPin,
@@ -943,6 +944,16 @@ export default function AdminRoutesPage() {
                     {stopFormErrors.name && (
                       <p className="text-[10px] text-rose-400 mt-1">{stopFormErrors.name}</p>
                     )}
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] text-slate-400 mb-1">Click the map to set the stop position.</p>
+                    <StopPickerMap
+                      stops={activeRoute.stops}
+                      latitude={stopFormData.latitude}
+                      longitude={stopFormData.longitude}
+                      onPick={(latitude, longitude) => setStopFormData((prev) => ({ ...prev, latitude, longitude }))}
+                    />
                   </div>
 
                   <div className="grid grid-cols-3 gap-2.5">

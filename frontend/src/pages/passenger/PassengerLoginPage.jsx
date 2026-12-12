@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import BrandMark from '../../components/BrandMark';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import {
-  Bus,
   Lock,
   Mail,
   Eye,
@@ -59,7 +59,7 @@ export default function PassengerLoginPage() {
   };
 
   const handleQuickFill = () => {
-    setIdentifier('kasun.m@gmail.com');
+    setIdentifier('abiramisuresh050@gmail.com');
     setPassword('Passenger@123');
     setError('');
   };
@@ -83,9 +83,7 @@ export default function PassengerLoginPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
         {/* Logo and Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 shadow-xl shadow-emerald-500/20 mb-4 ring-1 ring-white/20">
-            <Bus className="w-8 h-8 text-slate-950" />
-          </div>
+          <BrandMark className="block mx-auto mb-4 w-14 h-14" />
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
             Commuter Sign In
           </h2>
@@ -102,7 +100,7 @@ export default function PassengerLoginPage() {
             className="group inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all cursor-pointer shadow-sm"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>Fill Demo Commuter (Kasun Madushanka)</span>
+            <span>Fill Demo Commuter (Abirami Suresh)</span>
           </button>
         </div>
 
@@ -135,7 +133,7 @@ export default function PassengerLoginPage() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="kasun.m@gmail.com / 0771234567"
+                  placeholder="name@example.com / 0771234567"
                   className="block w-full pl-10 pr-3 py-3 bg-slate-950/70 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm transition-all"
                   autoComplete="username"
                   autoFocus

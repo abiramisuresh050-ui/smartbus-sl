@@ -478,6 +478,36 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.ToTable("PassengerFavorites", (string)null);
                 });
 
+            modelBuilder.Entity("SmartBus.Domain.Entities.PassengerReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PassengerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PassengerId")
+                        .IsUnique();
+
+                    b.ToTable("PassengerReviews", (string)null);
+                });
+
             modelBuilder.Entity("SmartBus.Domain.Entities.Route", b =>
                 {
                     b.Property<string>("RouteId")
@@ -958,6 +988,17 @@ namespace SmartBus.Infrastructure.Data.Migrations
                     b.Navigation("Route");
 
                     b.Navigation("Stop");
+                });
+
+            modelBuilder.Entity("SmartBus.Domain.Entities.PassengerReview", b =>
+                {
+                    b.HasOne("SmartBus.Domain.Entities.Passenger", "Passenger")
+                        .WithMany()
+                        .HasForeignKey("PassengerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Passenger");
                 });
 
             modelBuilder.Entity("SmartBus.Domain.Entities.Schedule", b =>

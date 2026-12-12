@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import BrandMark from '../../components/BrandMark';
 import { Link } from 'react-router-dom';
 import { passengerProfileService } from '../../services/passengerProfileService';
 import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import {
-  Bus,
   User,
   Phone,
   Mail,
@@ -213,9 +213,7 @@ export default function PassengerProfilePage() {
 
               <div className="flex items-center justify-between pb-4 border-b border-slate-800/80">
                 <div className="flex items-center space-x-2">
-                  <div className="w-7 h-7 rounded-lg bg-teal-400 text-slate-950 flex items-center justify-center font-black text-xs">
-                    <Bus className="w-4 h-4 fill-current" />
-                  </div>
+                  <BrandMark className="w-7 h-7" />
                   <span className="font-extrabold text-white text-sm tracking-tight">
                     SmartBus <span className="text-teal-400">SL</span>
                   </span>
@@ -308,7 +306,7 @@ export default function PassengerProfilePage() {
                     value={personalForm.fullName}
                     onChange={(e) => setPersonalForm({ ...personalForm, fullName: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-teal-500"
-                    placeholder="e.g. Kasun Jayasuriya"
+                    placeholder="e.g. Nimali Perera"
                   />
                 </div>
 

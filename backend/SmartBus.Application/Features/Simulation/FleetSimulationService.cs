@@ -21,6 +21,13 @@ public class FleetSimulationService : IFleetSimulationService
     // Internal state tracker per bus
     private readonly Dictionary<string, BusSimulationTrackState> _busStates = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly IRoadPathProvider? _roadPaths;
+
+    public FleetSimulationService(IRoadPathProvider? roadPaths = null)
+    {
+        _roadPaths = roadPaths;
+    }
+
     public SimulationStatusDto GetStatus()
     {
         lock (_lock)
@@ -146,6 +153,10 @@ public class FleetSimulationService : IFleetSimulationService
 
             var stops = bus.CurrentRoute!.Stops.OrderBy(s => s.SequenceOrder).ToList();
             if (stops.Count < 2) continue;
+
+            var segments = _roadPaths is null
+                ? RoadPaths.Straight(stops)
+                : await _roadPaths.GetSegmentsAsync(stops);
 
             BusSimulationTrackState state;
             lock (_lock)
@@ -285,10 +296,9 @@ public class FleetSimulationService : IFleetSimulationService
                 state.CurrentStationName = curStop.Name;
                 state.NextStationName = tgtStop.Name;
 
-                // Calculate segment distance in meters
-                var distMeters = CalculateDistanceMeters(
-                    (double)curStop.Latitude, (double)curStop.Longitude,
-                    (double)tgtStop.Latitude, (double)tgtStop.Longitude);
+                // Path to drive for this leg, and its length in meters
+                var path = PathBetween(segments, state.CurrentStopIndex, state.TargetStopIndex);
+                var distMeters = PathLengthMeters(path);
 
                 // Distance traveled in this tick interval
                 var speedMps = (double)targetSpeed * 1000.0 / 3600.0;
@@ -338,9 +348,9 @@ public class FleetSimulationService : IFleetSimulationService
                 }
                 else
                 {
-                    // Interpolate coordinates along segment
-                    state.LastLatitude = curStop.Latitude + (tgtStop.Latitude - curStop.Latitude) * state.SegmentProgress;
-                    state.LastLongitude = curStop.Longitude + (tgtStop.Longitude - curStop.Longitude) * state.SegmentProgress;
+                    // Position along the path
+                    (state.LastLatitude, state.LastLongitude) =
+                        PointAlong(path, distMeters * (double)state.SegmentProgress);
                 }
             }
 
@@ -468,6 +478,34 @@ public class FleetSimulationService : IFleetSimulationService
         "breakdownalert" or "breakdown" or "emergency" => "BreakdownAlert",
         _ => "Normal"
     };
+
+    // Joins the segments between two stops, reversed for the return direction.
+    private static List<double[]> PathBetween(IReadOnlyList<IReadOnlyList<double[]>> segments, int from, int to)
+    {
+        var points = segments.Skip(Math.Min(from, to)).Take(Math.Abs(to - from)).SelectMany(s => s).ToList();
+        if (from > to) points.Reverse();
+        return points;
+    }
+
+    private static double PathLengthMeters(IReadOnlyList<double[]> path) =>
+        path.Zip(path.Skip(1), (a, b) => CalculateDistanceMeters(a[0], a[1], b[0], b[1])).Sum();
+
+    private static (decimal Latitude, decimal Longitude) PointAlong(IReadOnlyList<double[]> path, double meters)
+    {
+        for (var i = 1; i < path.Count; i++)
+        {
+            var (a, b) = (path[i - 1], path[i]);
+            var length = CalculateDistanceMeters(a[0], a[1], b[0], b[1]);
+            if (meters <= length && length > 0)
+            {
+                var t = meters / length;
+                return ((decimal)(a[0] + (b[0] - a[0]) * t), (decimal)(a[1] + (b[1] - a[1]) * t));
+            }
+            meters -= length;
+        }
+
+        return ((decimal)path[^1][0], (decimal)path[^1][1]);
+    }
 
     private static double CalculateDistanceMeters(double lat1, double lon1, double lat2, double lon2)
     {

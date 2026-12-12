@@ -287,10 +287,9 @@ export default function PassengerDashboardPage() {
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map);
 
@@ -350,7 +349,10 @@ export default function PassengerDashboardPage() {
 
     // 1. Draw Polyline Corridor
     if (data.stops && data.stops.length > 0) {
-      const latLngs = data.stops.map((s) => [Number(s.latitude), Number(s.longitude)]);
+      // Road geometry from the API; straight lines between stops if it is missing
+      const latLngs = data.path?.length
+        ? data.path
+        : data.stops.map((s) => [Number(s.latitude), Number(s.longitude)]);
       const poly = L.polyline(latLngs, {
         color: '#10b981',
         weight: 5,
@@ -1170,11 +1172,11 @@ export default function PassengerDashboardPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-wrap items-center gap-3">
               <select
                 value={selectedRouteId}
                 onChange={(e) => setSelectedRouteId(e.target.value)}
-                className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full sm:w-auto px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
               >
                 {distinctRoutes.map((r) => (
                   <option key={r.routeId} value={r.routeId}>
@@ -1185,7 +1187,7 @@ export default function PassengerDashboardPage() {
 
               <button
                 onClick={() => setAutoRefreshMap(!autoRefreshMap)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center space-x-1.5 cursor-pointer ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 flex items-center space-x-1.5 cursor-pointer ${
                   autoRefreshMap
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                     : 'bg-slate-800 text-slate-400 border-slate-700'

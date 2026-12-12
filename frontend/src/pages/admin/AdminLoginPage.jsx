@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import BrandMark from '../../components/BrandMark';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Bus, Lock, User, AlertCircle, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Lock, User, AlertCircle, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -54,9 +55,7 @@ export default function AdminLoginPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Brand Icon & Heading */}
         <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-emerald-400/30">
-            <Bus className="w-8 h-8 text-slate-950" />
-          </div>
+          <BrandMark className="w-16 h-16" />
         </div>
 
         <h2 className="mt-4 text-center text-3xl font-extrabold tracking-tight text-white">

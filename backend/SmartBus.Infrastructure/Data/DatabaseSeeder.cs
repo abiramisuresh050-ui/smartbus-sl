@@ -181,14 +181,14 @@ public static class DatabaseSeeder
             }
 
             // 5. Seed Initial Sample Passenger (if missing)
-            var passengerExists = await context.Passengers.AnyAsync(p => p.Email == "kasun.m@gmail.com");
+            var passengerExists = await context.Passengers.AnyAsync(p => p.Email == "abiramisuresh050@gmail.com");
             if (!passengerExists)
             {
                 var samplePassenger = new Passenger
                 {
-                    FullName = "Kasun Madushanka",
-                    Email = "kasun.m@gmail.com",
-                    PhoneNumber = "0771122334",
+                    FullName = "Abirami Suresh",
+                    Email = "abiramisuresh050@gmail.com",
+                    PhoneNumber = "+94741045032",
                     NicNumber = "199512345678",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Passenger@123"),
                     IsActive = true,

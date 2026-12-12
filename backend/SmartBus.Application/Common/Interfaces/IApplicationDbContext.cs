@@ -19,6 +19,7 @@ public interface IApplicationDbContext
     DbSet<WalletTransaction> WalletTransactions { get; }
     DbSet<TransitIncident> Incidents { get; }
     DbSet<DriverAttendance> DriverAttendances { get; }
+    DbSet<PassengerReview> PassengerReviews { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

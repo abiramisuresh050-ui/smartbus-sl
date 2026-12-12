@@ -155,11 +155,10 @@ export default function AdminTrackingPage() {
     // Custom zoom control in bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // CartoDB Dark Matter Tiles (High contrast, dark theme, free)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    // OpenStreetMap tiles (free, no API key)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(map);
 
@@ -188,7 +187,10 @@ export default function AdminTrackingPage() {
       const stops = corridor.stops || [];
       if (stops.length < 2) return;
 
-      const latlngs = stops.map((s) => [parseFloat(s.latitude), parseFloat(s.longitude)]);
+      // Road geometry from the API; straight lines between stops if it is missing
+      const latlngs = corridor.path?.length
+        ? corridor.path
+        : stops.map((s) => [parseFloat(s.latitude), parseFloat(s.longitude)]);
       const color = corridorColors[idx % corridorColors.length];
 
       // Draw polyline
@@ -497,7 +499,7 @@ export default function AdminTrackingPage() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
               </h2>
-              <p className="text-[11px] text-slate-400">CartoDB Dark Matter GPS Live Tracking Engine</p>
+              <p className="text-[11px] text-slate-400">OpenStreetMap GPS Live Tracking Engine</p>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BrandMark from '../components/BrandMark';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -50,9 +51,7 @@ export default function AdminLayout() {
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
-            <Bus className="w-5 h-5 text-slate-950" />
-          </div>
+          <BrandMark className="w-8 h-8" />
           <span className="font-bold text-lg text-white">SmartBus Admin</span>
         </div>
         <button
@@ -71,9 +70,7 @@ export default function AdminLayout() {
       >
         {/* Brand */}
         <div className="hidden md:flex items-center space-x-3 px-2 py-4 mb-6 border-b border-slate-800 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <Bus className="w-6 h-6 text-slate-950" />
-          </div>
+          <BrandMark className="w-10 h-10" />
           <div>
             <h1 className="font-extrabold text-base tracking-tight text-white leading-tight">
               SmartBus <span className="text-emerald-400">SL</span>

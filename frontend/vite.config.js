@@ -17,8 +17,8 @@ export default defineConfig({
         name: 'SmartBus SL',
         short_name: 'SmartBus',
         description: 'Intelligent Transit System',
-        theme_color: '#020617',
-        background_color: '#020617',
+        theme_color: '#0B1424',
+        background_color: '#0B1424',
         display: 'standalone',
         start_url: '/',
         icons: [
