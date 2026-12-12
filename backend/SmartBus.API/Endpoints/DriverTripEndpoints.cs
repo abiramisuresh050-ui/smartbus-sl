@@ -314,13 +314,7 @@ public static class DriverTripEndpoints
         }
 
         var occRate = bus.Capacity > 0 ? Math.Round((decimal)newOccupancy / bus.Capacity * 100, 1) : 0m;
-        var crowdLevel = occRate switch
-        {
-            >= 100m => "Full",
-            >= 80m => "High",
-            >= 50m => "Medium",
-            _ => "Low"
-        };
+        var crowdLevel = CrowdLevels.Classify(occRate, lastLog?.CrowdLevel);
 
         var now = DateTime.UtcNow;
         var log = new OccupancyLog

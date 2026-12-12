@@ -280,13 +280,12 @@ public static class AdminTrackingEndpoints
         {
             currentOcc = Math.Max(0, request.CurrentOccupancy.Value);
             occRate = bus.Capacity > 0 ? Math.Round((decimal)currentOcc / bus.Capacity * 100, 1) : 0m;
-            crowd = occRate switch
-            {
-                >= 100m => "Full",
-                >= 80m => "High",
-                >= 50m => "Medium",
-                _ => "Low"
-            };
+            var previousLevel = await db.OccupancyLogs
+                .Where(o => o.BusId == bus.BusId)
+                .OrderByDescending(o => o.RecordedAtUtc)
+                .Select(o => o.CrowdLevel)
+                .FirstOrDefaultAsync();
+            crowd = CrowdLevels.Classify(occRate, previousLevel);
 
             var occLog = new OccupancyLog
             {
@@ -412,13 +411,12 @@ public static class AdminTrackingEndpoints
             // Random realistic occupancy
             int occ = rnd.Next(12, Math.Max(15, bus.Capacity - 5));
             decimal occRate = Math.Round((decimal)occ / bus.Capacity * 100, 1);
-            string crowd = occRate switch
-            {
-                >= 100m => "Full",
-                >= 80m => "High",
-                >= 50m => "Medium",
-                _ => "Low"
-            };
+            var previousLevel = await db.OccupancyLogs
+                .Where(o => o.BusId == bus.BusId)
+                .OrderByDescending(o => o.RecordedAtUtc)
+                .Select(o => o.CrowdLevel)
+                .FirstOrDefaultAsync();
+            string crowd = CrowdLevels.Classify(occRate, previousLevel);
 
             var occLog = new OccupancyLog
             {

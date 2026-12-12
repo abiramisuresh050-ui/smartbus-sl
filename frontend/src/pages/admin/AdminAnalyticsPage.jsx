@@ -355,23 +355,18 @@ export default function AdminAnalyticsPage() {
                   title={`Moderate: ${getProp(crowdingData.crowdDistribution, 'moderatePercent', 'ModeratePercent', 35)}%`}
                 />
                 <div
-                  style={{ width: `${getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 15)}%` }}
+                  style={{ width: `${getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 20)}%` }}
                   className="bg-amber-500 h-full transition-all"
-                  title={`Crowded: ${getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 15)}%`}
-                />
-                <div
-                  style={{ width: `${getProp(crowdingData.crowdDistribution, 'fullPercent', 'FullPercent', 10)}%` }}
-                  className="bg-rose-500 h-full transition-all"
-                  title={`Full/Standing: ${getProp(crowdingData.crowdDistribution, 'fullPercent', 'FullPercent', 10)}%`}
+                  title={`Crowded: ${getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 20)}%`}
                 />
               </div>
 
               {/* Legend with percentages and count */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-1">
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span className="text-slate-300 font-medium">Low (&lt;45%)</span>
+                    <span className="text-slate-300 font-medium">Low (&lt;50%)</span>
                   </div>
                   <span className="font-bold text-emerald-400">
                     {getProp(crowdingData.crowdDistribution, 'lowPercent', 'LowPercent', 40)}%
@@ -380,7 +375,7 @@ export default function AdminAnalyticsPage() {
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-                    <span className="text-slate-300 font-medium">Moderate (45-70%)</span>
+                    <span className="text-slate-300 font-medium">Moderate (50-85%)</span>
                   </div>
                   <span className="font-bold text-cyan-400">
                     {getProp(crowdingData.crowdDistribution, 'moderatePercent', 'ModeratePercent', 35)}%
@@ -389,19 +384,10 @@ export default function AdminAnalyticsPage() {
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                    <span className="text-slate-300 font-medium">Crowded (70-90%)</span>
+                    <span className="text-slate-300 font-medium">Crowded (85%+)</span>
                   </div>
                   <span className="font-bold text-amber-400">
-                    {getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 15)}%
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                    <span className="text-slate-300 font-medium">Full / Overload</span>
-                  </div>
-                  <span className="font-bold text-rose-400">
-                    {getProp(crowdingData.crowdDistribution, 'fullPercent', 'FullPercent', 10)}%
+                    {getProp(crowdingData.crowdDistribution, 'crowdedPercent', 'CrowdedPercent', 20)}%
                   </span>
                 </div>
               </div>

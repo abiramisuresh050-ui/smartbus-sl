@@ -86,7 +86,7 @@ public static class AdminAnalyticsEndpoints
             .ToListAsync();
 
         var avgOccRate = recentOcc.Count > 0
-            ? Math.Round(recentOcc.Average(o => o.OccupancyRate) * 100m, 1)
+            ? Math.Round(recentOcc.Average(o => o.OccupancyRate), 1)
             : 58.0m;
 
         // 4. Schedule KPIs
@@ -155,7 +155,7 @@ public static class AdminAnalyticsEndpoints
                 .ToListAsync();
 
             var avgRate = occLogs.Count > 0
-                ? Math.Round(occLogs.Average(o => o.OccupancyRate) * 100m, 1)
+                ? Math.Round(occLogs.Average(o => o.OccupancyRate), 1)
                 : 62.0m;
 
             var congestion = avgRate switch
@@ -206,12 +206,11 @@ public static class AdminAnalyticsEndpoints
         int low = allOccLogs.Count(o => o.CrowdLevel == "Low");
         int mod = allOccLogs.Count(o => o.CrowdLevel == "Moderate");
         int crw = allOccLogs.Count(o => o.CrowdLevel == "Crowded");
-        int full = allOccLogs.Count(o => o.CrowdLevel == "Full");
         int total = allOccLogs.Count;
 
         if (total == 0)
         {
-            low = 45; mod = 35; crw = 15; full = 5; total = 100;
+            low = 45; mod = 35; crw = 20; total = 100;
         }
 
         var crowdDist = new CrowdDistributionDto
@@ -219,11 +218,9 @@ public static class AdminAnalyticsEndpoints
             LowCount = low,
             ModerateCount = mod,
             CrowdedCount = crw,
-            FullCount = full,
             LowPercent = Math.Round(((decimal)low / total) * 100m, 1),
             ModeratePercent = Math.Round(((decimal)mod / total) * 100m, 1),
-            CrowdedPercent = Math.Round(((decimal)crw / total) * 100m, 1),
-            FullPercent = Math.Round(((decimal)full / total) * 100m, 1)
+            CrowdedPercent = Math.Round(((decimal)crw / total) * 100m, 1)
         };
 
         var response = new CorridorCrowdingAnalyticsDto

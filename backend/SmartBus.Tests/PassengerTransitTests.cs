@@ -216,7 +216,7 @@ public class PassengerTransitTests
             InCount = 18,
             OutCount = 0,
             CurrentOccupancy = 18,
-            OccupancyRate = 0.33m,
+            OccupancyRate = 33.3m,
             CrowdLevel = "Low",
             RecordedAtUtc = DateTime.UtcNow
         });

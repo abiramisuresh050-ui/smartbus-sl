@@ -133,7 +133,7 @@ public class TrackingManagementTests
             BusId = "BUS-100-01",
             CurrentOccupancy = 27,
             OccupancyRate = 50.0m,
-            CrowdLevel = "Medium",
+            CrowdLevel = "Moderate",
             RecordedAtUtc = DateTime.UtcNow.AddSeconds(-10)
         });
 
@@ -158,7 +158,7 @@ public class TrackingManagementTests
         Assert.Equal(42.0m, bus1.SpeedKmh);
         Assert.Equal(27, bus1.CurrentOccupancy);
         Assert.Equal(50.0m, bus1.OccupancyRate);
-        Assert.Equal("Medium", bus1.CrowdLevel);
+        Assert.Equal("Moderate", bus1.CrowdLevel);
         Assert.Equal("Sunil Perera", bus1.AssignedDriverName);
         Assert.Equal("ROUTE-100", bus1.CurrentRouteId);
 
@@ -277,7 +277,7 @@ public class TrackingManagementTests
         Assert.Equal("Moving", okResult.Value.TelemetryStatus);
         Assert.Equal(40, okResult.Value.CurrentOccupancy);
         Assert.Equal(88.9m, okResult.Value.OccupancyRate);
-        Assert.Equal("High", okResult.Value.CrowdLevel);
+        Assert.Equal("Crowded", okResult.Value.CrowdLevel);
 
         // Verify in DB
         var latestGps = await db.GpsLocations

@@ -63,10 +63,8 @@ public class CrowdDistributionDto
     public int LowCount { get; set; }
     public int ModerateCount { get; set; }
     public int CrowdedCount { get; set; }
-    public int FullCount { get; set; }
     public decimal LowPercent { get; set; }
     public decimal ModeratePercent { get; set; }
     public decimal CrowdedPercent { get; set; }
-    public decimal FullPercent { get; set; }
 }
 

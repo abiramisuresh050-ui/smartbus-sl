@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.PassengerTransit;
 using SmartBus.Application.Features.Ticketing;
@@ -392,15 +393,10 @@ public static class DriverValidatorEndpoints
 
         var prevOccupancy = latestOcc?.CurrentOccupancy ?? 0;
         var newOccupancy = Math.Min(capacity, prevOccupancy + 1);
-        var occupancyRate = capacity > 0 ? (decimal)newOccupancy / capacity : 0m;
+        // Percentage of seating capacity, the same unit as every other occupancy source
+        var occupancyRate = capacity > 0 ? Math.Round((decimal)newOccupancy / capacity * 100m, 1) : 0m;
 
-        var crowdLevel = occupancyRate switch
-        {
-            < 0.40m => "Low",
-            < 0.75m => "Moderate",
-            < 0.95m => "Crowded",
-            _ => "Full"
-        };
+        var crowdLevel = CrowdLevels.Classify(occupancyRate, latestOcc?.CrowdLevel);
 
         var occLog = new OccupancyLog
         {
@@ -408,7 +404,7 @@ public static class DriverValidatorEndpoints
             InCount = 1,
             OutCount = 0,
             CurrentOccupancy = newOccupancy,
-            OccupancyRate = Math.Round(occupancyRate, 2),
+            OccupancyRate = occupancyRate,
             CrowdLevel = crowdLevel,
             RecordedAtUtc = DateTime.UtcNow
         };

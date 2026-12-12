@@ -564,12 +564,6 @@ export default function PassengerDashboardPage() {
           dot: 'bg-rose-400',
           label: 'Crowded (Standing Only)',
         };
-      case 'Full':
-        return {
-          bg: 'bg-red-600/20 text-red-400 border-red-500/30',
-          dot: 'bg-red-500',
-          label: 'Full (At Capacity)',
-        };
       default:
         return {
           bg: 'bg-slate-500/10 text-slate-400 border-slate-500/20',

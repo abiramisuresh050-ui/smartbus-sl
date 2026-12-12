@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.Telemetry.DTOs;
 using SmartBus.Domain.Entities;
@@ -91,7 +92,7 @@ public static class BusTelemetryEndpoints
 
         // 4. Hysteresis Crowd Density Classification
         string previousCrowdLevel = latestOcc?.CrowdLevel ?? "Low";
-        string crowdLevel = ClassifyCrowdLevelWithHysteresis(occupancyRate, previousCrowdLevel);
+        string crowdLevel = CrowdLevels.Classify(occupancyRate, previousCrowdLevel);
 
         int totalIn = request.InCount ?? ((latestOcc?.InCount ?? 0) + (request.InDelta ?? 0));
         int totalOut = request.OutCount ?? ((latestOcc?.OutCount ?? 0) + (request.OutDelta ?? 0));
@@ -259,40 +260,4 @@ public static class BusTelemetryEndpoints
 
         return Results.Ok(dto);
     }
-
-    /// <summary>
-    /// Classifies crowd density with a hysteresis margin of 3% to eliminate UI badge flickering.
-    /// Under 50%: Low (Seats Available)
-    /// 50% - 85%: Moderate (Standing Only)
-    /// Over 85%: Crowded (High Load)
-    /// </summary>
-    public static string ClassifyCrowdLevelWithHysteresis(decimal occupancyRate, string? previousLevel, decimal margin = 3.0m)
-    {
-        var prev = previousLevel?.Trim() ?? "Low";
-
-        if (prev.Equals("Low", StringComparison.OrdinalIgnoreCase))
-        {
-            if (occupancyRate >= 85.0m) return "Crowded";
-            if (occupancyRate >= 50.0m) return "Moderate";
-            return "Low";
-        }
-        else if (prev.Equals("Moderate", StringComparison.OrdinalIgnoreCase))
-        {
-            if (occupancyRate < (50.0m - margin)) return "Low";
-            if (occupancyRate >= 85.0m) return "Crowded";
-            return "Moderate";
-        }
-        else if (prev.Equals("Crowded", StringComparison.OrdinalIgnoreCase))
-        {
-            if (occupancyRate < (50.0m - margin)) return "Low";
-            if (occupancyRate < (85.0m - margin)) return "Moderate";
-            return "Crowded";
-        }
-
-        // Default direct classification
-        if (occupancyRate < 50.0m) return "Low";
-        if (occupancyRate < 85.0m) return "Moderate";
-        return "Crowded";
-    }
 }
-

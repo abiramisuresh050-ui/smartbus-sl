@@ -258,13 +258,7 @@ public class FleetSimulationService : IFleetSimulationService
 
                 state.CurrentOccupancy = Math.Clamp(state.CurrentOccupancy + inCount - outCount, 0, state.Capacity);
                 var occRate = state.Capacity > 0 ? Math.Round((decimal)state.CurrentOccupancy / state.Capacity * 100m, 1) : 0m;
-                state.CrowdLevel = occRate switch
-                {
-                    >= 95m => "Full",
-                    >= 75m => "High",
-                    >= 45m => "Medium",
-                    _ => "Low"
-                };
+                state.CrowdLevel = CrowdLevels.Classify(occRate, state.CrowdLevel);
 
                 // Add Occupancy log to database
                 db.OccupancyLogs.Add(new OccupancyLog

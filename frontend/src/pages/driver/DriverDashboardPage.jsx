@@ -398,11 +398,9 @@ export default function DriverDashboardPage() {
 
   const getCrowdBadge = (crowd) => {
     switch (crowd) {
-      case 'Full':
+      case 'Crowded':
         return 'bg-rose-500/20 text-rose-400 border-rose-500/40';
-      case 'High':
-        return 'bg-orange-500/20 text-orange-400 border-orange-500/40';
-      case 'Medium':
+      case 'Moderate':
         return 'bg-amber-500/20 text-amber-400 border-amber-500/40';
       case 'Low':
       default:
@@ -790,9 +788,9 @@ export default function DriverDashboardPage() {
                   <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-2">
                     <div
                       className={`h-full transition-all duration-300 ${
-                        activeTrip.occupancyRate >= 90
+                        activeTrip.crowdLevel === 'Crowded'
                           ? 'bg-rose-500'
-                          : activeTrip.occupancyRate >= 70
+                          : activeTrip.crowdLevel === 'Moderate'
                           ? 'bg-amber-500'
                           : 'bg-emerald-500'
                       }`}

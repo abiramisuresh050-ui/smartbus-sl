@@ -247,7 +247,7 @@ export default function SimulationControlBar({ onTickCompleted }) {
             {(status?.activeBuses || []).map((bus) => {
               const occRate = bus.occupancyRate ?? 0;
               const crowdColor =
-                occRate >= 80 ? 'text-rose-400' : occRate >= 50 ? 'text-amber-400' : 'text-emerald-400';
+                bus.crowdLevel === 'Crowded' ? 'text-rose-400' : bus.crowdLevel === 'Moderate' ? 'text-amber-400' : 'text-emerald-400';
               return (
                 <div
                   key={bus.busId}

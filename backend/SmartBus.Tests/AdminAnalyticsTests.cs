@@ -111,7 +111,7 @@ public class AdminAnalyticsTests
             InCount = 35,
             OutCount = 10,
             CurrentOccupancy = 25,
-            OccupancyRate = 0.46m,
+            OccupancyRate = 46.0m,
             CrowdLevel = "Moderate",
             RecordedAtUtc = DateTime.UtcNow
         });
@@ -168,6 +168,7 @@ public class AdminAnalyticsTests
         Assert.Equal(2, typed.Value.TotalScheduledTripsToday);
         Assert.Equal(1, typed.Value.CompletedTripsToday);
         Assert.Equal(1, typed.Value.ActiveTripsNow);
+        Assert.Equal(46.0m, typed.Value.AverageFleetOccupancyRate); // stored as a percentage
     }
 
     [Fact]
@@ -184,6 +185,7 @@ public class AdminAnalyticsTests
         Assert.NotEmpty(typed.Value!.RouteMetrics);
         Assert.Equal("ROUTE-100", typed.Value.RouteMetrics[0].RouteId);
         Assert.Equal("100", typed.Value.RouteMetrics[0].RouteNumber);
+        Assert.Equal(46.0m, typed.Value.RouteMetrics[0].AverageOccupancyRate);
         Assert.NotEmpty(typed.Value.TopStationBottlenecks);
         Assert.NotNull(typed.Value.CrowdDistribution);
     }

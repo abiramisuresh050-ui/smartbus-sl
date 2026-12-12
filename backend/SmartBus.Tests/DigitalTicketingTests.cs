@@ -154,7 +154,7 @@ public class DigitalTicketingTests
             InCount = 5,
             OutCount = 0,
             CurrentOccupancy = 5,
-            OccupancyRate = 0.09m,
+            OccupancyRate = 9.3m,
             CrowdLevel = "Low",
             RecordedAtUtc = DateTime.UtcNow
         });
@@ -426,6 +426,11 @@ public class DigitalTicketingTests
         var ticketInDb = await db.Tickets.FindAsync(ticketDto.Id);
         Assert.Equal("Validated", ticketInDb!.Status);
         Assert.NotNull(ticketInDb.ValidatedAtUtc);
+
+        // The scan must store the rate as a percentage, like every other source
+        var log = db.OccupancyLogs.OrderByDescending(o => o.LogId).First();
+        var capacity = db.Buses.Single(x => x.BusId == "BUS-100-01").Capacity;
+        Assert.Equal(Math.Round(6m / capacity * 100m, 1), log.OccupancyRate);
     }
 
     [Fact]
