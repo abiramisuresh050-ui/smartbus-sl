@@ -1,3 +1,6 @@
+using SmartBus.Application.Common.Interfaces;
+using SmartBus.Domain.Entities;
+
 namespace SmartBus.Application.Features.PassengerTransit;
 
 public static class PassengerTransitHelpers
@@ -113,6 +116,50 @@ public static class PassengerTransitHelpers
         var etaStatus = estimatedMinutes <= 3 ? "ArrivingSoon" : "EnRoute";
 
         return (estimatedMinutes, etaStatus);
+    }
+
+    public const string EtaSourceModel = "model";
+    public const string EtaSourceTimetable = "timetable";
+
+    /// <summary>
+    /// Same as <see cref="CalculateDynamicEta"/>, but uses the trained ETA model when it covers the route and falls back to
+    /// the timetable formula otherwise. The source ("model" or "timetable") says which one produced the number.
+    /// </summary>
+    public static (int? EtaMinutes, string EtaStatus, string EtaSource) CalculateEta(
+        IRouteEtaModel? model,
+        string routeId,
+        IReadOnlyList<Stop> orderedStops,
+        int busStopSequence,
+        int targetStopSequence,
+        int totalStops,
+        int routeDurationMin,
+        decimal? currentSpeedKmh,
+        double? distanceRemainingKm,
+        decimal? busLatitude,
+        decimal? busLongitude)
+    {
+        var formula = CalculateDynamicEta(busStopSequence, targetStopSequence, totalStops, routeDurationMin, currentSpeedKmh, distanceRemainingKm);
+
+        if (model is not null && busStopSequence < targetStopSequence)
+        {
+            double? modelMinutes = null;
+            try
+            {
+                modelMinutes = model.EstimateMinutes(routeId, orderedStops, busStopSequence, targetStopSequence, DateTime.UtcNow, busLatitude, busLongitude);
+            }
+            catch
+            {
+                // a model problem must never break the passenger screens
+            }
+
+            if (modelMinutes.HasValue)
+            {
+                var minutes = Math.Max(1, (int)Math.Round(modelMinutes.Value));
+                return (minutes, minutes <= 3 ? "ArrivingSoon" : "EnRoute", EtaSourceModel);
+            }
+        }
+
+        return (formula.EtaMinutes, formula.EtaStatus, EtaSourceTimetable);
     }
 
     private static double ToRadians(double degrees) => degrees * Math.PI / 180.0;

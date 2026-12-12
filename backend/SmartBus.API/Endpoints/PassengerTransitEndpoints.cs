@@ -132,6 +132,7 @@ public static class PassengerTransitEndpoints
 
     public static async Task<IResult> FindRoutes(
         IApplicationDbContext db,
+        IRouteEtaModel? etaModel = null,
         [FromQuery] string? originStopId = null,
         [FromQuery] string? originQuery = null,
         [FromQuery] string? destinationStopId = null,
@@ -400,13 +401,18 @@ public static class PassengerTransitEndpoints
                     distRemaining = PassengerTransitHelpers.CalculateDistanceKm(gps.Latitude, gps.Longitude, pair.Origin.Latitude, pair.Origin.Longitude);
                 }
 
-                var (etaMin, etaStatus) = PassengerTransitHelpers.CalculateDynamicEta(
+                var (etaMin, etaStatus, etaSource) = PassengerTransitHelpers.CalculateEta(
+                    etaModel,
+                    route.RouteId,
+                    allStopsOrdered,
                     busSeq,
                     pair.Origin.SequenceOrder,
                     totalStops,
                     route.EstimatedDurationMin,
                     gps?.SpeedKmh,
-                    distRemaining);
+                    distRemaining,
+                    gps?.Latitude,
+                    gps?.Longitude);
 
                 var remainingStops = Math.Max(0, pair.Origin.SequenceOrder - busSeq);
                 var lastPingSeconds = gps != null ? (int?)(now - gps.RecordedAtUtc).TotalSeconds : null;
@@ -431,6 +437,7 @@ public static class PassengerTransitEndpoints
                     CrowdLevel = occ?.CrowdLevel ?? "Low",
                     EtaToOriginMin = etaMin,
                     EtaStatus = etaStatus,
+                    EtaSource = etaSource,
                     RemainingStopsToOrigin = remainingStops
                 });
             }
@@ -525,7 +532,7 @@ public static class PassengerTransitEndpoints
         return Results.Ok(response);
     }
 
-    public static async Task<IResult> GetBusLiveTracking(string busId, IApplicationDbContext db)
+    public static async Task<IResult> GetBusLiveTracking(string busId, IApplicationDbContext db, IRouteEtaModel? etaModel = null)
     {
         var cleanBusId = busId.Trim();
 
@@ -578,6 +585,7 @@ public static class PassengerTransitEndpoints
         {
             string status;
             int? etaMin = null;
+            var etaSource = PassengerTransitHelpers.EtaSourceTimetable;
             double? distFromBusKm = null;
 
             if (latestGps != null)
@@ -598,14 +606,20 @@ public static class PassengerTransitEndpoints
             else
             {
                 status = "Upcoming";
-                var (computedEta, _) = PassengerTransitHelpers.CalculateDynamicEta(
+                var (computedEta, _, computedSource) = PassengerTransitHelpers.CalculateEta(
+                    etaModel,
+                    route?.RouteId ?? string.Empty,
+                    stopsOrdered,
                     currentStopSeq,
                     stop.SequenceOrder,
                     totalStops,
                     route?.EstimatedDurationMin ?? 60,
                     latestGps?.SpeedKmh,
-                    distFromBusKm);
+                    distFromBusKm,
+                    latestGps?.Latitude,
+                    latestGps?.Longitude);
                 etaMin = computedEta;
+                etaSource = computedSource;
             }
 
             progression.Add(new PassengerCorridorStopEtaDto
@@ -617,6 +631,7 @@ public static class PassengerTransitEndpoints
                 Longitude = stop.Longitude,
                 Status = status,
                 EstimatedEtaMinutes = etaMin,
+                EtaSource = etaSource,
                 DistanceFromBusKm = distFromBusKm
             });
         }
@@ -755,7 +770,7 @@ public static class PassengerTransitEndpoints
         return Results.Ok(dto);
     }
 
-    public static async Task<IResult> GetStationArrivals(string stopId, IApplicationDbContext db)
+    public static async Task<IResult> GetStationArrivals(string stopId, IApplicationDbContext db, IRouteEtaModel? etaModel = null)
     {
         var cleanStopId = stopId.Trim();
 
@@ -778,12 +793,12 @@ public static class PassengerTransitEndpoints
 
         var routeIds = stationStops.Select(s => s.RouteId).Distinct().ToList();
 
-        var routeStopCounts = await db.Stops
+        var routeStops = (await db.Stops
             .AsNoTracking()
             .Where(s => routeIds.Contains(s.RouteId))
+            .ToListAsync())
             .GroupBy(s => s.RouteId)
-            .Select(g => new { RouteId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(g => g.RouteId, g => g.Count);
+            .ToDictionary(g => g.Key, g => g.OrderBy(s => s.SequenceOrder).ToList());
 
         // Find active schedules on these routes
         var activeSchedules = await db.Schedules
@@ -827,7 +842,9 @@ public static class PassengerTransitEndpoints
             var matchStop = stationStops.FirstOrDefault(s => s.RouteId == sched.RouteId);
             if (matchStop == null) continue;
 
-            routeStopCounts.TryGetValue(sched.RouteId, out var routeTotalStops);
+            routeStops.TryGetValue(sched.RouteId, out var thisRouteStops);
+            thisRouteStops ??= new List<Stop>();
+            var routeTotalStops = thisRouteStops.Count;
             if (routeTotalStops <= 0) routeTotalStops = 10;
             var busSeq = sched.CurrentStopSequence;
 
@@ -843,13 +860,18 @@ public static class PassengerTransitEndpoints
                 distKm = PassengerTransitHelpers.CalculateDistanceKm(gps.Latitude, gps.Longitude, matchStop.Latitude, matchStop.Longitude);
             }
 
-            var (etaMin, etaStatus) = PassengerTransitHelpers.CalculateDynamicEta(
+            var (etaMin, etaStatus, etaSource) = PassengerTransitHelpers.CalculateEta(
+                etaModel,
+                sched.RouteId,
+                thisRouteStops,
                 busSeq,
                 matchStop.SequenceOrder,
                 routeTotalStops,
                 matchStop.Route?.EstimatedDurationMin ?? 60,
                 gps?.SpeedKmh,
-                distKm);
+                distKm,
+                gps?.Latitude,
+                gps?.Longitude);
 
             string etaDisplay = etaMin.HasValue
                 ? (etaMin <= 1 ? "Arriving Now" : $"{etaMin} min")
@@ -871,6 +893,7 @@ public static class PassengerTransitEndpoints
                 ScheduledArrivalTime = sched.ArrivalTime,
                 EstimatedEtaMinutes = etaMin,
                 EtaDisplay = etaDisplay,
+                EtaSource = etaSource,
                 IsLiveTracked = true,
                 Status = etaMin <= 1 ? "Arriving" : "Live"
             });

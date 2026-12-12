@@ -3,8 +3,25 @@ using System.Text;
 
 namespace SmartBus.Application.Features.Ticketing;
 
+/// <summary>Result of checking the signature in a scanned QR payload.</summary>
+public enum QrSignatureStatus
+{
+    /// <summary>A SmartBus ticket or pass QR whose signature matches.</summary>
+    Valid,
+    /// <summary>A SmartBus ticket or pass QR whose signature is wrong, missing or malformed (altered or forged).</summary>
+    Invalid,
+    /// <summary>Not a signed SmartBus payload, e.g. a bare ticket number typed in by hand.</summary>
+    NotSigned
+}
+
 public static class TicketSecurityHelper
 {
+    // Ticket signatures stay 8 hex characters so tickets issued before verification existed still scan;
+    // a ticket must also exist in the database and can be used once. Passes are protected by the signature alone,
+    // so they use 16 characters (64 bits).
+    private const int TicketSignatureLength = 8;
+    private const int PassSignatureLength = 16;
+
     public const string ConfigKey = "Ticketing:HmacSecret";
 
     // HMAC signing secret, supplied once at startup from configuration (Ticketing:HmacSecret).
@@ -48,7 +65,7 @@ public static class TicketSecurityHelper
     {
         var expiresUnix = new DateTimeOffset(expiresAt).ToUnixTimeSeconds();
         var rawData = $"{ticketNumber}|{passengerId}|{routeId}|{fare:F2}|{expiresUnix}";
-        var signature = ComputeHash(rawData);
+        var signature = ComputeHash(rawData, TicketSignatureLength);
         return $"SMARTBUS:TKT:{ticketNumber}:{passengerId}:{routeId}:{fare:F2}:{expiresUnix}:{signature}";
     }
 
@@ -59,8 +76,42 @@ public static class TicketSecurityHelper
     public static string GenerateCommuterPassQr(int passengerId)
     {
         var rawData = $"PASS|{passengerId}";
-        var signature = ComputeHash(rawData);
+        var signature = ComputeHash(rawData, PassSignatureLength);
         return $"SMARTBUS:PASS:{passengerId}:{signature}";
+    }
+
+    /// <summary>
+    /// Checks the HMAC signature of a scanned SMARTBUS:TKT or SMARTBUS:PASS payload.
+    /// Anything that does not start with those prefixes is reported as <see cref="QrSignatureStatus.NotSigned"/>.
+    /// </summary>
+    public static QrSignatureStatus VerifyQr(string? scanPayload)
+    {
+        var payload = scanPayload?.Trim() ?? string.Empty;
+        var parts = payload.Split(':');
+
+        if (payload.StartsWith("SMARTBUS:TKT:", StringComparison.OrdinalIgnoreCase))
+        {
+            // SMARTBUS:TKT:{ticketNumber}:{passengerId}:{routeId}:{fare}:{expiresUnix}:{signature}
+            if (parts.Length != 8) return QrSignatureStatus.Invalid;
+            var rawData = $"{parts[2]}|{parts[3]}|{parts[4]}|{parts[5]}|{parts[6]}";
+            return SignatureMatches(rawData, parts[7], TicketSignatureLength) ? QrSignatureStatus.Valid : QrSignatureStatus.Invalid;
+        }
+
+        if (payload.StartsWith("SMARTBUS:PASS:", StringComparison.OrdinalIgnoreCase))
+        {
+            // SMARTBUS:PASS:{passengerId}:{signature}
+            if (parts.Length != 4) return QrSignatureStatus.Invalid;
+            return SignatureMatches($"PASS|{parts[2]}", parts[3], PassSignatureLength) ? QrSignatureStatus.Valid : QrSignatureStatus.Invalid;
+        }
+
+        return QrSignatureStatus.NotSigned;
+    }
+
+    private static bool SignatureMatches(string rawData, string provided, int length)
+    {
+        var expected = Encoding.ASCII.GetBytes(ComputeHash(rawData, length));
+        var actual = Encoding.ASCII.GetBytes(provided.Trim().ToUpperInvariant());
+        return CryptographicOperations.FixedTimeEquals(expected, actual); // false when the lengths differ
     }
 
     /// <summary>
@@ -116,14 +167,14 @@ public static class TicketSecurityHelper
         return ("UNKNOWN", payload, null);
     }
 
-    private static string ComputeHash(string input)
+    private static string ComputeHash(string input, int length)
     {
         var secret = _secret ?? throw new InvalidOperationException(
             $"TicketSecurityHelper is not configured. Set '{ConfigKey}' and call Configure at startup.");
 
         using var hmac = new HMACSHA256(secret);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(hash)[..8]; // First 8 characters of signature
+        return Convert.ToHexString(hash)[..length]; // first characters of the signature
     }
 }
 

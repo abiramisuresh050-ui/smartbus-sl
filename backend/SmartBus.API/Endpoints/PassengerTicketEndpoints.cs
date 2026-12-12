@@ -104,6 +104,7 @@ public static class PassengerTicketEndpoints
             WalletBalance = passenger.WalletBalance,
             ActiveTicketsCount = activeTicketsCount,
             TotalRidesCount = totalRidesCount,
+            CommuterPassQr = TicketSecurityHelper.GenerateCommuterPassQr(passenger.Id),
             RecentTransactions = recentTransactions
         };
 

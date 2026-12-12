@@ -48,7 +48,7 @@ ai-engine/
 │   └── test_ip_webcam.py        # Tests URL normalization, sensor payload parsing, and timeouts
 │
 ├── ml/                          # Research & prototype ML modules (Experimental / Decoupled)
-│   ├── eta/                     # Offline ETA experiments (not used at runtime)
+│   ├── eta/                     # ETA experiments; the Kandy 654 model is exported to a table the backend reads
 │   └── vehicle-risk/            # Exploratory Gradient Boosting driving safety scoring
 │
 ├── models/                      # Checkpoints directory (yolov8n.pt, not committed)
@@ -217,9 +217,9 @@ OK
 
 ---
 
-## 🔬 Machine Learning Experiments (offline only)
+## 🔬 Machine Learning Experiments
 
-Nothing in `ai-engine/ml/` is called by the running application. Live ETAs come from the backend formula `CalculateDynamicEta`; the vehicle-risk script is an exploratory prototype trained on synthetic arrays.
+The running application never calls Python. The one result that reaches it is the Kandy route 654 ETA model, exported as a lookup table the backend reads (see "Using the model in the application" below). All other live ETAs come from the backend formula `CalculateDynamicEta`; the vehicle-risk script is an exploratory prototype trained on synthetic arrays.
 
 ### ETA experiment on simulator data (`ml/eta`)
 
@@ -250,17 +250,40 @@ Without `eta_segments.csv`, `train.py` logs a `SYNTHETIC FALLBACK` warning, trai
 
 ### ETA experiment on real data: Kandy route 654
 
-> **These results are for Kandy route 654, not Route 750, and no model is used at runtime.**
+> **These results are for Kandy route 654, not Route 750. The application uses this model for route 654 only (through an exported lookup table); every other route uses the backend formula.**
 
 **Data.** [Bus travel time data](https://www.kaggle.com/datasets/shiveswarranr/bus-travel-time-data) (Kaggle, `shiveswarranr/bus-travel-time-data`). Cite: R. Shiveswarran and U. Thayasivam, ICCT 2023, doi 10.1109/ICCT56969.2023.10075789. Its licence is **"Data files © Original Authors", which is not an open licence**, so the data is not committed to this repository; check reuse terms with the authors. The dataset page also describes route 690, but the download used here contains route 654 only.
 
-Extract the CSVs into `data/raw/kandy/`, then from `ai-engine/`:
+**Reproducing the ETA model from scratch**
 
-```bash
-python -m ml.eta.convert_kandy   # -> ../data/processed/eta_segments_kandy.csv
-python -m ml.eta.train_kandy     # -> ../data/processed/eta_results_kandy.csv
-                                 #    models/eta_model_kandy.joblib (chosen model, not committed)
-```
+You only need this to retrain or inspect the model. The app itself runs from the committed lookup table and needs none of it.
+
+1. **Get the data.** Download the Kaggle dataset above and extract these four files into `data/raw/kandy/` (the folder is git-ignored):
+   `bus_trips_654.csv`, `bus_running_times_654.csv`, `bus_dwell_times_654.csv`, `bus_stops_and_terminals_654.csv`.
+2. **Create a Python 3.12 environment.** The ETA scripts only need numpy, pandas, scikit-learn and joblib, so PyTorch is **not** required for this part. Linux / macOS:
+   ```bash
+   cd ai-engine
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install numpy==2.5.4 pandas==3.1.2 scikit-learn==1.10.0 joblib==1.6.0
+   ```
+   Windows (PowerShell). A venv made on another operating system cannot be reused, so always create a new one:
+   ```powershell
+   cd ai-engine
+   py -3.12 -m venv venv
+   venv\Scripts\activate
+   pip install numpy==2.5.4 pandas==3.1.2 scikit-learn==1.10.0 joblib==1.6.0
+   ```
+   (If you already ran the full installation in section 2, that environment works too.)
+3. **Preprocess, train and export** (from `ai-engine/`, with the environment active):
+   ```bash
+   python -m ml.eta.convert_kandy   # cleans the raw CSVs -> ../data/processed/eta_segments_kandy.csv (200,495 segments)
+   python -m ml.eta.train_kandy     # tunes three model families, scores the chosen one on the test set
+                                    #   -> ../data/processed/eta_results_kandy.csv
+                                    #   -> models/eta_model_kandy.joblib (git-ignored)
+   python -m ml.eta.export_table    # -> ../backend/SmartBus.API/EtaModels/eta_table_kandy_654.json (what the app reads)
+   ```
+   Each step needs the previous one's output. Use the same scikit-learn version for training and export, because a saved model only loads reliably with the version that wrote it. Commit the regenerated JSON if you want the app to use the new model.
 
 **Method**
 
@@ -277,6 +300,15 @@ python -m ml.eta.train_kandy     # -> ../data/processed/eta_results_kandy.csv
 | Backend formula, timetable only | 1.61 | 2.07 |
 | Historical mean per segment and hour | 0.80 | 1.15 |
 | HistGradientBoosting (chosen) | 0.71 | 1.08 |
+
+**Using the model in the application**
+
+The chosen model's inputs are the segment, its fixed road length, the hour and the day of week (the peak flag follows from the hour), so it can only ever be asked 15 × 24 × 7 = 2,520 different questions for the Kandy → Digana direction. `ml/eta/export_table.py` asks all of them once and writes the answers to `backend/SmartBus.API/EtaModels/eta_table_kandy_654.json` (16 KB, with the stop names, segment lengths, training period and test MAE). It also checks 200 random entries against the model asked one row at a time. The backend reads that file at start-up, so **no Python server is needed while the app runs**.
+
+- An ETA to a stop is the sum of the table's minutes for the segments between the bus and the stop. The bus's current segment is scaled by the distance it still has to the next stop, and later segments use the hour the bus will reach them in (Sri Lanka time).
+- The table is used only when the route in the database has exactly the stops the model was trained on, in the same order. Otherwise, for any other route, a wrong direction, an unexpected stop list, a missing file or any error, the backend uses its formula. The passenger screens show "model ETA" or "timetable ETA".
+- After retraining, run `python -m ml.eta.export_table` again and commit the new JSON. The file holds predictions and road lengths, not the dataset's trip records, but it is derived from that dataset, so keep the citation above and check reuse terms with the authors.
+- The table is only as good as the experiment: the buses in the demo are simulated, so it shows the integration, not live Kandy traffic.
 
 **Reading the results**
 
