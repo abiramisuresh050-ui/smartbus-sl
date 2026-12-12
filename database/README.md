@@ -22,7 +22,6 @@ database/
 │
 ├── seed/
 │   ├── seed_data.sql      # Seed fixtures: Route 750 (Colombo Fort to Athurugiriya), Stops, Bus, Driver, Admin
-│   ├── seed_all.sh        # Runs the optional route seeds in one go (Jaffna via dotnet, Kandy via Python)
 │   └── data/jaffna_routes.geojson
 │
 ├── migrations/            # EF Core migration snapshots (applied via dotnet-ef)
@@ -58,7 +57,7 @@ The database schema models the entire public transport ecosystem across 14 table
 
 ### Option 1: Let the API create it (Easiest)
 
-Install SQL Server Express (steps in the root [`README.md`](../README.md#installing-sql-server-on-windows-no-docker)), set the connection string, and start the API. It creates the database and tables on first start.
+Install SQL Server Express (steps in the [Setup Guide](../SETUP.md#24-sql-server-database)), set the connection string, and start the API. It creates the database and tables on first start.
 
 ### Option 2: Apply via EF Core Migrations
 
@@ -119,6 +118,6 @@ dotnet run -- seed-routes --file my.geojson     # another region
 dotnet run -- seed-routes --dry-run             # preview only, no database needed
 ```
 
-`database/seed/seed_all.sh` runs this and then the Kandy 654 script when its dataset is present.
+The optional Kandy 654 script (`seed_route_654.py`) is run separately, only when its dataset is present.
 
 > The stop coordinates were supplied by the project team and are approximate. Check them on the map before relying on them.

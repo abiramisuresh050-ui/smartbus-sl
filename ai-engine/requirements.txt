@@ -1,4 +1,4 @@
-# Pinned for Python 3.12 on Linux, CPU only.
+# Pinned for Python 3.12, CPU only.
 # Install torch/torchvision from the PyTorch CPU index FIRST (see README.md),
 # otherwise pip pulls the much larger CUDA build from PyPI.
 torch==2.15.0

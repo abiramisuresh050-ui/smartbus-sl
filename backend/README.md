@@ -26,7 +26,7 @@ backend/
 │   ├── Data/                # SmartBusDbContext, EF Core migrations, DatabaseSeeder, RouteGeoJsonSeeder
 │   └── Authentication/      # JwtTokenGenerator (HMAC-SHA256), password policies
 │
-├── SmartBus.Tests/          # Automated test harness (251 unit & integration tests)
+├── SmartBus.Tests/          # Automated test harness (300 unit & integration tests)
 │   └── *.cs                 # 22 Test suites executed via xUnit and InMemory EF Core
 │
 └── SmartBus.sln             # Solution file
@@ -37,7 +37,7 @@ backend/
 ## ⚙️ Prerequisites & Environment Setup
 
 1. **.NET 10 SDK**: Install the [.NET 10 SDK](https://dotnet.microsoft.com/download) (v10.0.114 or newer).
-2. **Microsoft SQL Server**: Local SQL Server 2022 instance, SQL Server Express, or containerized SQL Server running on port `1433`.
+2. **Microsoft SQL Server**: SQL Server 2022 Express or Developer installed on your computer (see the [Setup Guide](../SETUP.md#24-sql-server-database)).
 3. **EF Core CLI Tools** (optional for migrations):
    ```bash
    dotnet tool install --global dotnet-ef
@@ -45,7 +45,7 @@ backend/
 
 ### Configuration (`appsettings.json`)
 
-> Using your own SQL Server password or port? Put **your password** in the connection string (it must match the `sa` password you set). Leave the committed files unchanged and set the environment variable `ConnectionStrings__DefaultConnection` before `dotnet run` (PowerShell: `$env:ConnectionStrings__DefaultConnection = "..."`). Environment variables override both appsettings files. See the root [`README.md`](../README.md#3-database-initialization).
+> Using your own SQL Server password or port? Put **your password** in the connection string (it must match the `sa` password you set). Leave the committed files unchanged and set the environment variable `ConnectionStrings__DefaultConnection` before `dotnet run` (PowerShell: `$env:ConnectionStrings__DefaultConnection = "..."`). Environment variables override both appsettings files. See the [Setup Guide](../SETUP.md#42-tell-the-api-where-the-database-is).
 
 Configure your database connection string and JWT token signing key in `SmartBus.API/appsettings.json`:
 
@@ -128,7 +128,7 @@ Details: [`database/README.md`](../database/README.md).
 
 ## 🧪 Automated Testing (xUnit)
 
-The backend features an automated test suite with **251 integration and unit tests** verifying minimal API endpoints, transactional database mutations, cascading deletes, JWT token security, and simulation algorithms. Tests run against an isolated **In-Memory EF Core database** requiring no external network dependencies.
+The backend features an automated test suite with **300 integration and unit tests** verifying minimal API endpoints, transactional database mutations, cascading deletes, JWT token security, and simulation algorithms. Tests run against an isolated **In-Memory EF Core database** requiring no external network dependencies.
 
 ### Run All Backend Tests
 ```bash
@@ -140,7 +140,7 @@ dotnet test SmartBus.sln
 ```text
 Starting test execution, please wait...
 A total of 1 test files matched the specified pattern.
-Passed!  - Failed: 0, Passed: 251, Skipped: 0, Total: 251, Duration: 9 s - SmartBus.Tests.dll (net10.0)
+Passed!  - Failed: 0, Passed: 300, Skipped: 0, Total: 300, Duration: 9 s - SmartBus.Tests.dll (net10.0)
 ```
 
 ### Key Tested Areas

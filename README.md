@@ -76,7 +76,7 @@ Screens of the public site, passenger, driver and admin portals, plus desktop, t
 | Historical mean per segment and hour | 0.80 |
 | HistGradientBoosting | 0.71 |
 
-The model is only slightly better than historical averages, and it applies to route 654 only. Full reproduction steps (the four CSV files and where they go, creating the Python environment on Linux or Windows, and the preprocess, train and export commands) are in [`ai-engine/README.md`](ai-engine/README.md#eta-experiment-on-real-data-kandy-route-654). The Gradient Boosting vehicle-risk script in `ai-engine/ml/` remains a prototype on synthetic data.
+The model is only slightly better than historical averages, and it applies to route 654 only. Full reproduction steps (the four CSV files and where they go, creating the Python environment on Windows or macOS, and the preprocess, train and export commands) are in [`ai-engine/README.md`](ai-engine/README.md#eta-experiment-on-real-data-kandy-route-654). The Gradient Boosting vehicle-risk script in `ai-engine/ml/` remains a prototype on synthetic data.
 
 ---
 
@@ -86,7 +86,8 @@ Each component in the repository maintains its own dedicated, detailed documenta
 
 | Subsystem | Directory | Focus & Contents |
 | :--- | :--- | :--- |
-| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 22 endpoints, JWT RBAC, and **251 xUnit integration tests**. |
+| **Setup guide** | [`SETUP.md`](SETUP.md) | Install and check commands per operating system, running, verification, IP Webcam phone setup and troubleshooting. |
+| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 22 endpoints, JWT RBAC, and **300 xUnit integration tests**. |
 | **Frontend Client** | [`frontend/README.md`](frontend/README.md) | React 18, Vite, Tailwind CSS, Leaflet maps, QR code display, and the 3 user portals (Admin, Driver, Passenger). |
 | **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **17 unit tests**, and line-crossing benchmark. |
 | **Database** | [`database/README.md`](database/README.md) | SQL Server 2022 setup, DDL schema scripts (`init_db.sql`), 14 relational entities, and seeded accounts. |
@@ -97,111 +98,38 @@ Each component in the repository maintains its own dedicated, detailed documenta
 
 ## 🚀 Quick Start Guide
 
-### 1. Prerequisites
+> **Full step-by-step instructions for Windows and macOS (graphical installers, checks, the IP Webcam phone setup and troubleshooting) are in [SETUP.md](SETUP.md).** Each block there is labelled with the operating system it is for.
 
-**Required to run the web application** (Windows 10/11 64-bit, Linux or macOS):
+**You need (all free):** Git, the .NET SDK (10.0.114 or newer), Node.js (20 or 22 LTS) and SQL Server (2022 Express or Developer) installed on your computer. No Docker. Python, the phone camera app and the AI packages are optional.
 
-| Software | Version | Notes |
-| :--- | :--- | :--- |
-| [Git](https://git-scm.com/) | any recent version | On Windows, Git for Windows also provides Git Bash. |
-| [.NET SDK](https://dotnet.microsoft.com/download) | **10.0.114 or newer** (x64) | Builds and runs the backend API. |
-| [Node.js](https://nodejs.org/) | **20 LTS or 22 LTS** (includes npm 10) | Runs the React + Vite frontend. |
-| [SQL Server](https://www.microsoft.com/sql-server/sql-server-downloads) | **2022 Express** (free) or **Developer** (free), installed on your computer | The database. No Docker needed: see "Installing SQL Server on Windows" below. |
-| [Visual Studio Code](https://code.visualstudio.com/) | latest stable | Editor for the backend and frontend. |
+**Check the installs** (new terminal): `git --version`, `dotnet --version`, `node --version`, `npm --version`, and that the SQL Server service is running. The exact commands for your OS are in [SETUP.md, section 3](SETUP.md#3-check-that-everything-installed).
 
-#### Installing SQL Server on Windows (no Docker)
+**Run** (two terminals). First tell the API where SQL Server is (see [SETUP.md, section 4](SETUP.md#4-get-the-code-and-set-the-database-connection); the default is `sa` / `StrongPass123!` on `localhost,1433`):
 
-1. Download **SQL Server 2022 Express** (free) from the [SQL Server downloads page](https://www.microsoft.com/sql-server/sql-server-downloads) and run the installer. Choose **Basic**, accept the licence and finish. When it completes, the installer shows a connection string; the server name is normally `localhost\SQLEXPRESS`. (If you install **Developer** instead, the server name is just `localhost`.)
-2. Check it is running: press `Win + R`, type `services.msc`, and look for **SQL Server (SQLEXPRESS)** with status *Running*. Start it if not.
-3. Tell the API where the database is, with an environment variable in the same PowerShell window that runs the API. The simplest way needs **no password**, because it uses your Windows login:
-
-   ```powershell
-   cd backend
-   $env:ConnectionStrings__DefaultConnection = "Server=localhost\SQLEXPRESS;Database=SmartBusDb;Trusted_Connection=True;TrustServerCertificate=True;"
-   dotnet run --project SmartBus.API
-   ```
-   On first start the API creates the `SmartBusDb` database and its tables by itself. Use `Server=localhost;` in the string if you installed Developer.
-
-   **Prefer a SQL login (`sa`) with a password?** During a **Custom** install choose *Mixed Mode* authentication and set an `sa` password, then use:
-   ```powershell
-   $env:ConnectionStrings__DefaultConnection = "Server=localhost\SQLEXPRESS;Database=SmartBusDb;User Id=sa;Password=<your password>;TrustServerCertificate=True;"
-   ```
-   Replace `<your password>` with the password you chose.
-
-The environment variable lasts only for that PowerShell window, so set it again in each new window (or add it to your PowerShell profile). The API reads real environment variables, not `.env`. Do not edit `appsettings.json`, which is tracked by git. On Linux or macOS use `export ConnectionStrings__DefaultConnection="..."` and a SQL login. The committed default (user `sa`, password `StrongPass123!`, `localhost,1433`) is only used when you set nothing.
-
-#### Check that everything installed correctly
-
-Open a **new** PowerShell window (so it sees the new installs) and run these. Each should print a version, not an error such as "not recognized":
-
-```powershell
-git --version              # git version 2.x
-dotnet --version           # 10.0.114 or higher
-node --version             # v20.x or v22.x
-npm --version              # 10.x
-Get-Service "MSSQL`$SQLEXPRESS"    # Status: Running   (Developer edition: Get-Service MSSQLSERVER)
-```
-
-If `dotnet`, `node` or `git` is "not recognized", close and reopen PowerShell, or restart the computer so the PATH updates. If the SQL Server service shows *Stopped*, start it with `Start-Service "MSSQL`$SQLEXPRESS"` (run PowerShell as Administrator) or from `services.msc`.
-
-Optional software, only if you use it: `py -3.12 --version` (Python 3.12.x) and `Get-OdbcDriver -Name "ODBC Driver 18*"` (lists the driver if it is installed).
-
-**Optional**, only for the extra routes and the AI components:
-
-| Software | Version | Needed for |
-| :--- | :--- | :--- |
-| [Python](https://www.python.org/) | **3.12** (the AI requirements are pinned for 3.12 on Linux, CPU only) | Edge crowd counting, ETA experiment, and the optional Kandy 654 seed script |
-| [Microsoft ODBC Driver for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) | **18** | `pyodbc`, used only by the optional Kandy 654 seed script |
-| [dotnet-ef](https://learn.microsoft.com/ef/core/cli/dotnet) | 10.x (`dotnet tool install --global dotnet-ef`) | Applying migrations by hand. The API also migrates the database when it starts. |
-
-PyTorch (CPU build) and the other AI packages are listed in [`ai-engine/requirements.txt`](ai-engine/requirements.txt); on Windows they have not been tested at those exact pins, so small version changes may be needed. Commands below use Linux paths: on Windows use `copy` instead of `cp`, `venv\Scripts\activate` instead of `source venv/bin/activate`, and run the Python scripts directly if you do not use Git Bash.
-
-### 2. Environment Configuration
-Copy the sample environment variables:
 ```bash
-cp .env.example .env
-```
+# Terminal 1: backend API  (http://localhost:5000, Swagger at /swagger)
+cd backend/SmartBus.API
+dotnet run --launch-profile http
 
-### 3. Database Initialization
-Ensure Microsoft SQL Server is running (see "Installing SQL Server on Windows" above). The API creates the `SmartBusDb` database if it does not exist (a fresh SQL Server install has none), applies any missing migrations and adds the sample Colombo route 750 each time it starts, so this step is only needed if you want to apply the schema yourself (this one needs `dotnet-ef`):
-```bash
-cd backend
-dotnet ef database update --project SmartBus.Infrastructure --startup-project SmartBus.API
-```
-*(Alternatively, execute `database/scripts/init_db.sql` directly using `sqlcmd` or Azure Data Studio).*
-
-Remember the connection string from the SQL Server step above if your server is not `sa` / `StrongPass123!` on `localhost,1433`; the API cannot connect without it.
-
-Optional: to add the Jaffna routes (750, 769, 782) and Route 654 (Kandy to Digana) for demos, see [`database/README.md`](database/README.md). Jaffna loads with `dotnet run -- seed-routes` in `backend/SmartBus.API` and needs nothing extra; the Kandy 654 script needs the optional Python and ODBC software above.
-
-### 4. Running the Components
-
-#### Start Backend Web API
-```bash
-cd backend
-dotnet run --project SmartBus.API
-# API runs on http://localhost:5000 (Swagger UI: http://localhost:5000/swagger)
-```
-
-#### Start Frontend Web Application
-```bash
+# Terminal 2: frontend  (http://localhost:3000)
 cd frontend
 npm install
 npm run dev
-# Web application opens on http://localhost:3000
 ```
 
-#### Start Edge Vision Counting (Optional / IP Webcam)
-```bash
-cd ai-engine
-source venv/bin/activate
-python crowd-analysis/camera.py
-```
+The API creates the `SmartBusDb` database, applies migrations and loads the demo data on first start.
 
-#### Start Transit GPS Simulation (Route 750)
-```bash
-python simulation/gps/replay_gps.py
-```
+**Demo accounts**
+
+| Role | Login | Password |
+| :--- | :--- | :--- |
+| Admin (`/admin/login`) | `admin` | `Admin@1234!` |
+| Driver (`/driver/login`) | `kamal.silva@smartbus.lk` | `Driver@123` |
+| Passenger (`/passenger/login`) | `abiramisuresh050@gmail.com` | `Passenger@123` |
+
+**Check it works:** open http://localhost:5000/api/admin/status (expect `"status":"Healthy"`), sign in as admin, and start the simulator on the Live Tracking page to see buses move. The full checklist is in [SETUP.md, section 6](SETUP.md#6-verify-that-it-works).
+
+**Optional parts** (each has its own section in SETUP.md): [Jaffna and Kandy route data](SETUP.md#7-extra-data-optional), [Python environment](SETUP.md#81-python-environment-needed-for-82-83-and-the-eta-scripts), [crowd counting](SETUP.md#82-crowd-counting-with-a-mock-camera-no-phone-needed), [phone camera and GPS (IP Webcam)](SETUP.md#83-phone-camera-and-gps-ip-webcam), [GPS replay](SETUP.md#84-gps-replay-a-fake-bus-along-route-750).
 
 ---
 
@@ -213,7 +141,7 @@ The SmartBus SL project incorporates an automated test harness covering backend 
 ========================================================================================
                           SMARTBUS SL TEST SUITE SUMMARY
 ========================================================================================
- 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 251 Tests | 251 Passed | 0 Failed
+ 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 300 Tests | 300 Passed | 0 Failed
  2. Python Edge Vision & Sensor Suite (unittest)   :  17 Tests |  17 Passed | 0 Failed
  3. Edge Line-Crossing Ground-Truth Benchmark      :   6 Tests |   6 Passed | 0 Failed
  4. React Frontend Production Build (Vite 6.4.5)   :   1 Build |   1 Passed | 0 Failed
@@ -224,7 +152,7 @@ The SmartBus SL project incorporates an automated test harness covering backend 
 
 ### Quick Test Commands
 ```bash
-# Run all backend xUnit tests (251 tests)
+# Run all backend xUnit tests (300 tests)
 dotnet test backend/SmartBus.sln
 
 # Run all edge vision & IP webcam unit tests (17 tests)

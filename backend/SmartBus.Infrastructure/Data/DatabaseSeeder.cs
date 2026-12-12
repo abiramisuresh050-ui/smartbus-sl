@@ -42,11 +42,10 @@ public static class DatabaseSeeder
                 catch (Exception ex) when (!canConnect)
                 {
                     logger.LogError(
-                        "Cannot connect to SQL Server on localhost:1433.\n" +
+                        "Cannot connect to SQL Server.\n" +
                         "Please start the SQL Server service and check the connection string:\n" +
                         "   Windows: services.msc -> 'SQL Server (SQLEXPRESS)' -> Start\n" +
-                        "   Linux:   sudo systemctl start mssql-server\n" +
-                        "   Set ConnectionStrings__DefaultConnection if your server name or login differs (see README).\n" +
+                        "   Set ConnectionStrings__DefaultConnection if your server name or login differs (see SETUP.md).\n" +
                         "Detail: {Message}",
                         ex.Message
                     );
