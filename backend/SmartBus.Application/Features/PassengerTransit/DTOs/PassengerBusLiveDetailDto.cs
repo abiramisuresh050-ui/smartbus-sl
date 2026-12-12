@@ -42,6 +42,7 @@ public class PassengerCorridorStopEtaDto
     public decimal Longitude { get; set; }
     public string Status { get; set; } = "Upcoming"; // Passed, Current, Upcoming
     public int? EstimatedEtaMinutes { get; set; }
+    public string EtaSource { get; set; } = "timetable"; // model, timetable
     public double? DistanceFromBusKm { get; set; }
 }
 

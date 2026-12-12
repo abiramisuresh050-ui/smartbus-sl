@@ -29,18 +29,29 @@ public static class DatabaseSeeder
                 var canConnect = await context.Database.CanConnectAsync();
                 if (!canConnect)
                 {
-                    logger.LogError(
-                        "Cannot connect to SQL Server on localhost:1433.\n" +
-                        "Please start the SQL Server service:\n" +
-                        "   sudo systemctl start mssql-server\n" +
-                        "Or if using Docker:\n" +
-                        "   docker start sqlserver"
-                    );
-                    return;
+                    // Either SQL Server is not running, or it is running but SmartBusDb does not exist yet
+                    // (a fresh install). Applying migrations creates the database when the server is reachable.
+                    logger.LogInformation("Database not reachable yet; trying to create it and apply migrations...");
                 }
 
                 logger.LogInformation("Checking and applying EF Core database migrations...");
-                await context.Database.MigrateAsync();
+                try
+                {
+                    await context.Database.MigrateAsync();
+                }
+                catch (Exception ex) when (!canConnect)
+                {
+                    logger.LogError(
+                        "Cannot connect to SQL Server on localhost:1433.\n" +
+                        "Please start the SQL Server service and check the connection string:\n" +
+                        "   Windows: services.msc -> 'SQL Server (SQLEXPRESS)' -> Start\n" +
+                        "   Linux:   sudo systemctl start mssql-server\n" +
+                        "   Set ConnectionStrings__DefaultConnection if your server name or login differs (see README).\n" +
+                        "Detail: {Message}",
+                        ex.Message
+                    );
+                    return;
+                }
             }
             else
             {

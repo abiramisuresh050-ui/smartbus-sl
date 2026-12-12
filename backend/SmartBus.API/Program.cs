@@ -82,6 +82,9 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 // Road-following route geometry for the maps and the simulator
 builder.Services.AddSingleton<IRoadPathProvider, OsrmRoadPathProvider>();
 
+// ETA lookup tables exported from the trained model (route 654); other routes use the timetable formula
+builder.Services.AddSingleton<IRouteEtaModel, EtaTableModel>();
+
 // Fleet Live Simulation Engine & Background Runner
 builder.Services.AddSingleton<IFleetSimulationService, FleetSimulationService>();
 builder.Services.AddHostedService<FleetSimulationHostedService>();

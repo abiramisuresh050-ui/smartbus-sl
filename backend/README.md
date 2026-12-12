@@ -45,6 +45,8 @@ backend/
 
 ### Configuration (`appsettings.json`)
 
+> Using your own SQL Server password or port? Put **your password** in the connection string (it must match the `sa` password you set). Leave the committed files unchanged and set the environment variable `ConnectionStrings__DefaultConnection` before `dotnet run` (PowerShell: `$env:ConnectionStrings__DefaultConnection = "..."`). Environment variables override both appsettings files. See the root [`README.md`](../README.md#3-database-initialization).
+
 Configure your database connection string and JWT token signing key in `SmartBus.API/appsettings.json`:
 
 ```json
@@ -105,6 +107,12 @@ dotnet run --project SmartBus.API
 - **Interactive Swagger Documentation**: `http://localhost:5000/swagger`
 - **System Health Check**: `http://localhost:5000/api/admin/status`
 
+### Arrival time (ETA) sources
+Passenger endpoints (journey results, bus live detail, station arrivals) return an `etaSource` next to each ETA: `model` or `timetable`.
+- `model`: route `ROUTE-654` (Kandy → Digana) only. `EtaTableModel` reads the lookup tables in `SmartBus.API/EtaModels/*.json` (exported from the trained model by `ai-engine/ml/eta/export_table.py`) and sums the remaining segments. It is used only when the database stops for that route match the table's stops, in order.
+- `timetable`: every other route, and the fallback whenever the table is missing, invalid or does not match. It is the original formula, `PassengerTransitHelpers.CalculateDynamicEta`.
+- Set `EtaModel:Enabled` to `false` (or the environment variable `EtaModel__Enabled`) to use the formula everywhere. `EtaModel:Folder` changes the table folder. No Python is needed at run time.
+
 ### Seed Extra Routes (optional)
 Loads routes, stops and demo buses from a GeoJSON file (Jaffna 750, 769 and 782 by default), then exits without starting the server. Safe to run again; it creates missing tables itself and needs no Python.
 ```bash
@@ -140,6 +148,11 @@ Passed!  - Failed: 0, Passed: 251, Skipped: 0, Total: 251, Duration: 9 s - Smart
 - **Corridor & Fleet CRUD**: Route creation, waypoint stop sequencing, bus registration, capacity constraints.
 - **Timetables & Roster**: Schedule creation with auto-arrival calculations, driver shift attendance.
 - **Digital Ticketing & Wallet**: Balance credits/debits, single-use contactless QR validation, HMAC anti-tamper verification.
+  - Ticket QR (`SMARTBUS:TKT:...`) and commuter-pass QR (`SMARTBUS:PASS:<passengerId>:<signature>`) carry an HMAC-SHA256 signature made with `Ticketing:HmacSecret`. The driver scan endpoint (`POST /api/driver/validator/scan`) recomputes it and answers `INVALID_QR` when it does not match (altered fare, other passenger's id, forged code).
+  - A pass is only an id plus a signature, so an unsigned pass code (including the old `SL-PASS-xxxx` format) is always refused. The signed pass QR is created by the server and returned as `commuterPassQr` in `GET /api/passenger/wallet`.
+  - A plain ticket number (`TKT-...`, typed or scanned from a barcode) is still accepted. It is looked up in the database, so it must exist, belong to the route and be unused.
+  - Ticket signatures are 8 hex characters and pass signatures 16. These are short on purpose to keep the QR small, which is enough for a pilot, not for production.
+  - To try a valid scan by hand: in the passenger app open a ticket or the commuter pass, press **Copy Payload**, then paste it into the driver validator.
 - **IoT Telemetry & Edge Clamping**: Vehicle location pings, crowd level categorization (`Low`, `Moderate`, `Crowded`), and negative delta clamping.
 
 ---

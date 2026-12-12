@@ -1122,14 +1122,27 @@ export default function PassengerTicketsPage() {
 
             {/* Commuter Tap Pass QR */}
             <div className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl shadow-xl">
-              <QrCodeView
-                value={`SMARTBUS:PASS:${passenger?.id || 1}:NFC-AUTO`}
-                size={210}
-              />
+              {wallet?.commuterPassQr ? (
+                <QrCodeView value={wallet.commuterPassQr} size={210} />
+              ) : (
+                <div className="w-[210px] h-[210px] flex items-center justify-center text-xs text-slate-500">
+                  Loading your signed pass...
+                </div>
+              )}
               <span className="mt-3 text-xs font-black font-mono text-slate-900 tracking-wider">
                 AUTO-DEBIT QR PASS
               </span>
             </div>
+
+            {wallet?.commuterPassQr && (
+              <button
+                onClick={() => handleCopyQr(wallet.commuterPassQr)}
+                className="mx-auto flex items-center space-x-1.5 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+              >
+                {copiedPayload ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedPayload ? 'Copied' : 'Copy Payload'}</span>
+              </button>
+            )}
 
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
               <span className="text-xs text-slate-400 block">Available Balance:</span>

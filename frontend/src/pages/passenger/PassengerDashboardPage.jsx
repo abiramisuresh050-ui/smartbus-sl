@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import passengerTransitService from '../../services/passengerTransitService';
 import ServiceAlertBanner from '../../components/ServiceAlertBanner';
+import EtaSourceTag from '../../components/EtaSourceTag';
 import {
   Bus,
   MapPin,
@@ -1074,6 +1075,7 @@ export default function PassengerDashboardPage() {
                                           <span className="block text-[9px] text-slate-500 font-normal">
                                             {bus.remainingStopsToOrigin} stop(s) away
                                           </span>
+                                          <EtaSourceTag source={bus.etaSource} />
                                         </div>
                                       )}
                                     </div>
@@ -1326,6 +1328,7 @@ export default function PassengerDashboardPage() {
                                 <span className="text-sm font-black text-emerald-400 font-mono">
                                   {arr.etaDisplay}
                                 </span>
+                                <EtaSourceTag source={arr.etaSource} className="hidden sm:inline-flex" />
                               </div>
                             ) : (
                               <span className="text-slate-400 font-mono">{arr.etaDisplay}</span>
@@ -1430,6 +1433,7 @@ export default function PassengerDashboardPage() {
                           ) : (
                             <span className="font-mono font-bold text-white">
                               {st.estimatedEtaMinutes} min
+                              <EtaSourceTag source={st.etaSource} className="block" />
                             </span>
                           )}
                         </div>

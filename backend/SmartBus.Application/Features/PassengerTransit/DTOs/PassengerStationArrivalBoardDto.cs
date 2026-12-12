@@ -31,6 +31,7 @@ public class StationArrivalItemDto
     public TimeSpan ScheduledArrivalTime { get; set; }
     public int? EstimatedEtaMinutes { get; set; }
     public string EtaDisplay { get; set; } = string.Empty;
+    public string EtaSource { get; set; } = "timetable"; // model, timetable
 
     public bool IsLiveTracked { get; set; }
     public string Status { get; set; } = "Scheduled"; // Arriving, Live, Scheduled, Delayed

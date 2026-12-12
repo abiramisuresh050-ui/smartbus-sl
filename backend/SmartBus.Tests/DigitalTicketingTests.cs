@@ -582,6 +582,130 @@ public class DigitalTicketingTests
         Assert.Equal("INVALID_QR", typed.Value.Code);
     }
 
+    // ---- QR signature verification ----
+
+    private static string Tamper(string payload)
+    {
+        // Replace the final signature segment with a value that cannot match
+        var i = payload.LastIndexOf(':');
+        return payload[..(i + 1)] + new string('0', payload.Length - i - 1);
+    }
+
+    [Fact]
+    public async Task ValidateQrScan_TicketWithAlteredSignature_IsRejectedAndNotUsed()
+    {
+        using var db = CreateDbContext();
+        var created = await PassengerTicketEndpoints.PurchaseTicket(CreatePassengerClaims(1),
+            new PurchaseTicketRequest { RouteId = "ROUTE-100", TicketType = "SingleRide" }, db);
+        var ticketDto = Assert.IsType<Created<TicketDto>>(created).Value!;
+
+        var result = await DriverValidatorEndpoints.ValidateQrScan(CreateDriverClaims(1),
+            new ValidateQrScanRequest { QrPayload = Tamper(ticketDto.QrPayload), BusId = "BUS-100-01" }, db);
+
+        var typed = Assert.IsType<Ok<TicketValidationResultDto>>(result);
+        Assert.False(typed.Value!.IsValid);
+        Assert.Equal("INVALID_QR", typed.Value.Code);
+        Assert.NotEqual("Validated", (await db.Tickets.FindAsync(ticketDto.Id))!.Status);
+    }
+
+    [Fact]
+    public async Task ValidateQrScan_TicketWithAlteredFare_IsRejected()
+    {
+        using var db = CreateDbContext();
+        var created = await PassengerTicketEndpoints.PurchaseTicket(CreatePassengerClaims(1),
+            new PurchaseTicketRequest { RouteId = "ROUTE-100", TicketType = "SingleRide" }, db);
+        var ticketDto = Assert.IsType<Created<TicketDto>>(created).Value!;
+
+        // SMARTBUS:TKT:{number}:{passenger}:{route}:{fare}:{expires}:{signature}: change the fare, keep the signature
+        var parts = ticketDto.QrPayload.Split(':');
+        parts[5] = "1.00";
+        var result = await DriverValidatorEndpoints.ValidateQrScan(CreateDriverClaims(1),
+            new ValidateQrScanRequest { QrPayload = string.Join(':', parts) }, db);
+
+        var typed = Assert.IsType<Ok<TicketValidationResultDto>>(result);
+        Assert.Equal("INVALID_QR", typed.Value!.Code);
+    }
+
+    [Fact]
+    public async Task ValidateQrScan_PassWithForgedSignature_IsRejectedAndWalletUntouched()
+    {
+        using var db = CreateDbContext();
+
+        var result = await DriverValidatorEndpoints.ValidateQrScan(CreateDriverClaims(1),
+            new ValidateQrScanRequest { QrPayload = "SMARTBUS:PASS:1:NFC-AUTO" }, db);
+
+        var typed = Assert.IsType<Ok<TicketValidationResultDto>>(result);
+        Assert.False(typed.Value!.IsValid);
+        Assert.Equal("INVALID_QR", typed.Value.Code);
+        Assert.Equal(500.00m, (await db.Passengers.FindAsync(1))!.WalletBalance);
+        Assert.Empty(db.Tickets);
+    }
+
+    [Fact]
+    public async Task ValidateQrScan_PassSignedForAnotherPassenger_IsRejected()
+    {
+        using var db = CreateDbContext();
+        // Signature belongs to passenger 2, but the id says passenger 1
+        var signature = TicketSecurityHelper.GenerateCommuterPassQr(2).Split(':')[3];
+
+        var result = await DriverValidatorEndpoints.ValidateQrScan(CreateDriverClaims(1),
+            new ValidateQrScanRequest { QrPayload = $"SMARTBUS:PASS:1:{signature}" }, db);
+
+        var typed = Assert.IsType<Ok<TicketValidationResultDto>>(result);
+        Assert.Equal("INVALID_QR", typed.Value!.Code);
+        Assert.Equal(500.00m, (await db.Passengers.FindAsync(1))!.WalletBalance);
+    }
+
+    [Theory]
+    [InlineData("SL-PASS-0001")]
+    [InlineData("PASS-1")]
+    public async Task ValidateQrScan_UnsignedLegacyPassCodes_AreRefused(string code)
+    {
+        using var db = CreateDbContext();
+
+        var result = await DriverValidatorEndpoints.ValidateQrScan(CreateDriverClaims(1),
+            new ValidateQrScanRequest { QrPayload = code }, db);
+
+        var typed = Assert.IsType<Ok<TicketValidationResultDto>>(result);
+        Assert.False(typed.Value!.IsValid);
+        Assert.Equal("INVALID_QR", typed.Value.Code);
+        Assert.Equal(500.00m, (await db.Passengers.FindAsync(1))!.WalletBalance);
+    }
+
+    [Fact]
+    public async Task GetWalletSummary_IncludesSignedCommuterPassQr()
+    {
+        using var db = CreateDbContext();
+
+        var result = await PassengerTicketEndpoints.GetWalletSummary(CreatePassengerClaims(1), db);
+
+        var qr = Assert.IsType<Ok<WalletSummaryDto>>(result).Value!.CommuterPassQr;
+        Assert.Equal(QrSignatureStatus.Valid, TicketSecurityHelper.VerifyQr(qr));
+        Assert.Equal(TicketSecurityHelper.GenerateCommuterPassQr(1), qr);
+    }
+
+    [Fact]
+    public void VerifyQr_ClassifiesPayloads()
+    {
+        var ticket = TicketSecurityHelper.GenerateQrPayload("TKT-1", 7, "ROUTE-100", 120m, DateTime.UtcNow.AddHours(1));
+        var pass = TicketSecurityHelper.GenerateCommuterPassQr(7);
+
+        Assert.Equal(QrSignatureStatus.Valid, TicketSecurityHelper.VerifyQr(ticket));
+        Assert.Equal(QrSignatureStatus.Valid, TicketSecurityHelper.VerifyQr("  " + ticket + " "));
+        Assert.Equal(QrSignatureStatus.Valid, TicketSecurityHelper.VerifyQr(pass));
+
+        Assert.Equal(QrSignatureStatus.Invalid, TicketSecurityHelper.VerifyQr(Tamper(ticket)));
+        Assert.Equal(QrSignatureStatus.Invalid, TicketSecurityHelper.VerifyQr(Tamper(pass)));
+        Assert.Equal(QrSignatureStatus.Invalid, TicketSecurityHelper.VerifyQr(ticket + ":extra"));
+        Assert.Equal(QrSignatureStatus.Invalid, TicketSecurityHelper.VerifyQr("SMARTBUS:PASS:7"));
+        Assert.Equal(QrSignatureStatus.Invalid, TicketSecurityHelper.VerifyQr(pass.Replace(":7:", ":8:")));
+
+        Assert.Equal(QrSignatureStatus.NotSigned, TicketSecurityHelper.VerifyQr("TKT-123"));
+        Assert.Equal(QrSignatureStatus.NotSigned, TicketSecurityHelper.VerifyQr("SL-PASS-0007"));
+        Assert.Equal(QrSignatureStatus.NotSigned, TicketSecurityHelper.VerifyQr(""));
+        Assert.Equal(QrSignatureStatus.NotSigned, TicketSecurityHelper.VerifyQr(null));
+    }
+
     [Fact]
     public async Task GetValidatorShiftHistory_ReturnsShiftStatsAndRecentScans()
     {

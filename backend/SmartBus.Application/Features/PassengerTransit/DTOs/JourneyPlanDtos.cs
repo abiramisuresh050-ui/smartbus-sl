@@ -83,6 +83,7 @@ public class PassengerActiveBusDto
     public int? EtaToOriginMin { get; set; }
     public string EtaStatus { get; set; } = "EnRoute"; // AtStation, ArrivingSoon, EnRoute, Departed
     public int RemainingStopsToOrigin { get; set; }
+    public string EtaSource { get; set; } = "timetable"; // model, timetable
 }
 
 public class PassengerScheduledRunDto

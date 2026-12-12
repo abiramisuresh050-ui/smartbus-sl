@@ -130,17 +130,18 @@ export default function DriverValidatorPage() {
     }
   };
 
-  // Fast Quick-Test Demo buttons
+  // Rejection tests: these codes are fake on purpose, the server must refuse them.
+  // A real scan needs a genuine ticket/pass payload copied from a passenger's app.
   const handleTestScan = (type) => {
-    if (type === 'valid-ticket') {
-      // Valid sample ticket format
-      handleScanSubmit(null, `SMARTBUS:TKT:TKT-${Date.now()}:1:ROUTE-100:120.00:${Math.floor(Date.now() / 1000) + 86400}:DEMO`);
-    } else if (type === 'commuter-pass') {
-      // Valid commuter tap pass format
-      handleScanSubmit(null, `SMARTBUS:PASS:1:NFC-DEMO`);
-    } else if (type === 'expired-ticket') {
-      // Expired ticket format
-      handleScanSubmit(null, `TKT-EXPIRED-99`);
+    if (type === 'forged-ticket') {
+      // Looks like a SmartBus ticket but the signature is wrong
+      handleScanSubmit(null, `SMARTBUS:TKT:TKT-${Date.now()}:1:ROUTE-100:120.00:${Math.floor(Date.now() / 1000) + 86400}:00000000`);
+    } else if (type === 'forged-pass') {
+      // Pass for passenger 1 without a valid signature
+      handleScanSubmit(null, `SMARTBUS:PASS:1:0000000000000000`);
+    } else if (type === 'unknown-ticket') {
+      // Plain ticket number that does not exist
+      handleScanSubmit(null, `TKT-UNKNOWN-99`);
     }
   };
 
@@ -286,7 +287,7 @@ export default function DriverValidatorPage() {
                 type="text"
                 value={scanInput}
                 onChange={(e) => setScanInput(e.target.value)}
-                placeholder="Scan or paste QR payload (e.g. SMARTBUS:TKT:... or TKT-...)"
+                placeholder="Scan or paste the QR payload (SMARTBUS:TKT:... / SMARTBUS:PASS:...)"
                 className="flex-1 min-w-0 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
               />
               <button
@@ -302,29 +303,29 @@ export default function DriverValidatorPage() {
           {/* Fast Quick-Demo Scan Buttons */}
           <div className="pt-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
-              Fast Validation Simulator:
+              Rejection tests (fake codes, should all be refused):
             </span>
             <div className="grid grid-cols-3 gap-2">
               <button
-                onClick={() => handleTestScan('valid-ticket')}
+                onClick={() => handleTestScan('forged-ticket')}
                 className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-500/40 text-slate-200 text-xs font-semibold flex items-center justify-center space-x-1 transition-all cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Valid QR Ticket</span>
+                <span>Forged Ticket</span>
               </button>
               <button
-                onClick={() => handleTestScan('commuter-pass')}
+                onClick={() => handleTestScan('forged-pass')}
                 className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-teal-950/40 border border-slate-800 hover:border-teal-500/40 text-slate-200 text-xs font-semibold flex items-center justify-center space-x-1 transition-all cursor-pointer"
               >
                 <CreditCard className="w-3.5 h-3.5 text-teal-400" />
-                <span>Pass QR Scan</span>
+                <span>Forged Pass</span>
               </button>
               <button
-                onClick={() => handleTestScan('expired-ticket')}
+                onClick={() => handleTestScan('unknown-ticket')}
                 className="py-2 px-3 rounded-xl bg-slate-950 hover:bg-rose-950/40 border border-slate-800 hover:border-rose-500/40 text-slate-200 text-xs font-semibold flex items-center justify-center space-x-1 transition-all cursor-pointer"
               >
                 <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                <span>Expired Ticket</span>
+                <span>Unknown Ticket</span>
               </button>
             </div>
           </div>

@@ -75,6 +75,21 @@ public static class DriverValidatorEndpoints
         var (scanType, identifier, passengerId) = TicketSecurityHelper.ParseQrScan(request.QrPayload);
         var now = DateTime.UtcNow;
 
+        // Signed codes must carry a valid signature. A commuter pass is only an id, so it is accepted only when signed:
+        // without this check anyone could charge any passenger's wallet by guessing their id.
+        var signature = TicketSecurityHelper.VerifyQr(request.QrPayload);
+        if (signature == QrSignatureStatus.Invalid || (scanType == "PASS" && signature != QrSignatureStatus.Valid))
+        {
+            return Results.Ok(new TicketValidationResultDto
+            {
+                IsValid = false,
+                Code = "INVALID_QR",
+                Message = signature == QrSignatureStatus.Invalid
+                    ? "QR signature check failed: this code was altered or was not issued by SmartBus SL."
+                    : "This pass code is not signed. Ask the commuter to open their pass in the SmartBus SL app."
+            });
+        }
+
         // =====================================================================
         // CASE A: PRE-PURCHASED DIGITAL TICKET (TKT-...)
         // =====================================================================

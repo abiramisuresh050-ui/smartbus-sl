@@ -6,7 +6,7 @@ This directory manages the relational database schema, Entity Framework Core mig
 
 ## 🗄️ Database Technology & Engine
 
-- **Database Engine**: Microsoft SQL Server 2022 (Developer Edition, Express, or Docker container).
+- **Database Engine**: Microsoft SQL Server 2022 (Express or Developer edition, installed on your computer).
 - **Default Database Name**: `SmartBusDb`
 - **Default Connection Port**: `1433`
 - **Object-Relational Mapping (ORM)**: Entity Framework Core 10.0 (Code-First with Migrations).
@@ -56,14 +56,11 @@ The database schema models the entire public transport ecosystem across 14 table
 
 ## ⚙️ Database Setup Options
 
-### Option 1: Running SQL Server in Docker (Fastest)
+### Option 1: Let the API create it (Easiest)
 
-```bash
-docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=StrongPass123!" \
-   -p 1433:1433 --name smartbus-sql -d mcr.microsoft.com/mssql/server:2022-latest
-```
+Install SQL Server Express (steps in the root [`README.md`](../README.md#installing-sql-server-on-windows-no-docker)), set the connection string, and start the API. It creates the database and tables on first start.
 
-### Option 2: Apply via EF Core Migrations (Recommended)
+### Option 2: Apply via EF Core Migrations
 
 From the project root:
 ```bash

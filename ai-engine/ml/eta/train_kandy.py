@@ -1,7 +1,7 @@
 """
 Offline ETA experiment on the Kandy route 654 data: picks a model on a validation
 set, compares it with two baselines on a test set and saves it. The application does
-not load the saved model.
+not load the saved model; it reads the lookup table written by ml.eta.export_table.
 
 Usage (from ai-engine/):
     python -m ml.eta.convert_kandy
