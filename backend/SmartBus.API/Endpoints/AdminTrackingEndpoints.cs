@@ -159,7 +159,7 @@ public static class AdminTrackingEndpoints
         return Results.Ok(telemetry);
     }
 
-    public static async Task<IResult> GetCorridorMapOverlays(IApplicationDbContext db)
+    public static async Task<IResult> GetCorridorMapOverlays(IApplicationDbContext db, IRoadPathProvider? roadPaths = null)
     {
         var routes = await db.Routes
             .AsNoTracking()
@@ -187,6 +187,15 @@ public static class AdminTrackingEndpoints
                 })
                 .ToList()
         }).ToList();
+
+        if (roadPaths is not null)
+        {
+            foreach (var (route, dto) in routes.Zip(dtos))
+            {
+                var segments = await roadPaths.GetSegmentsAsync(route.Stops.OrderBy(s => s.SequenceOrder).ToList());
+                dto.Path = segments.SelectMany(s => s).ToList();
+            }
+        }
 
         return Results.Ok(dtos);
     }

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import BrandMark from '../components/BrandMark';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useDriverAuth } from '../contexts/DriverAuthContext';
 import {
-  Bus,
   Gauge,
   MapPin,
   Clock,
@@ -40,9 +40,7 @@ export default function DriverLayout() {
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center">
-            <Bus className="w-5 h-5 text-slate-950" />
-          </div>
+          <BrandMark className="w-8 h-8" />
           <span className="font-bold text-base text-white">SmartBus Driver</span>
         </div>
         <button
@@ -61,9 +59,7 @@ export default function DriverLayout() {
       >
         {/* Brand */}
         <div className="hidden md:flex items-center space-x-3 px-2 py-4 mb-4 border-b border-slate-800 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <Bus className="w-6 h-6 text-slate-950" />
-          </div>
+          <BrandMark className="w-10 h-10" />
           <div>
             <h1 className="font-extrabold text-base tracking-tight text-white leading-tight">
               SmartBus <span className="text-amber-400">Driver</span>

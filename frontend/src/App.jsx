@@ -10,7 +10,15 @@ import OfflineBanner from './components/OfflineBanner';
 import AdminLayout from './layouts/AdminLayout';
 import DriverLayout from './layouts/DriverLayout';
 import PassengerLayout from './layouts/PassengerLayout';
+import PublicLayout from './layouts/PublicLayout';
+import PublicRoutesPage from './pages/public/PublicRoutesPage';
+import HowItWorksPage from './pages/public/HowItWorksPage';
+import FaqPage from './pages/public/FaqPage';
+import AboutPage from './pages/public/AboutPage';
+import ReviewsPage from './pages/public/ReviewsPage';
+import { TermsPage, PrivacyPage } from './pages/public/LegalPages';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminProfilePage from './pages/admin/AdminProfilePage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminDriversPage from './pages/admin/AdminDriversPage';
 import AdminPassengersPage from './pages/admin/AdminPassengersPage';
@@ -43,7 +51,16 @@ export default function App() {
               {/* ============================================================== */}
               {/* Public Passenger / Customer Routes                             */}
               {/* ============================================================== */}
-              <Route path="/" element={<PassengerHomePage />} />
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<PassengerHomePage />} />
+                <Route path="/routes" element={<PublicRoutesPage />} />
+                <Route path="/how-it-works" element={<HowItWorksPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/reviews" element={<ReviewsPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+              </Route>
               <Route path="/login" element={<PassengerLoginPage />} />
               <Route path="/passenger/login" element={<PassengerLoginPage />} />
               <Route path="/register" element={<PassengerRegisterPage />} />
@@ -78,6 +95,7 @@ export default function App() {
                   <Route path="roster" element={<AdminRosterPage />} />
                   <Route path="analytics" element={<AdminAnalyticsPage />} />
                   <Route path="incidents" element={<AdminIncidentsPage />} />
+                  <Route path="profile" element={<AdminProfilePage />} />
                   <Route path="telemetry" element={<AdminDashboardPage />} />
                 </Route>
               </Route>

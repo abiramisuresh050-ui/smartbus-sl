@@ -57,5 +57,7 @@ public class PassengerCorridorMapDto
 
     public List<JourneyStopItemDto> Stops { get; set; } = new();
     public List<PassengerActiveBusDto> ActiveBuses { get; set; } = new();
+    /// <summary>Road geometry through the stops as [latitude, longitude] points.</summary>
+    public List<double[]> Path { get; set; } = new();
 }
 

@@ -24,6 +24,7 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
     public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
     public DbSet<TransitIncident> Incidents => Set<TransitIncident>();
     public DbSet<DriverAttendance> DriverAttendances => Set<DriverAttendance>();
+    public DbSet<PassengerReview> PassengerReviews => Set<PassengerReview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -205,6 +206,19 @@ public class SmartBusDbContext : DbContext, IApplicationDbContext
             entity.Property(p => p.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(p => p.UpdatedAtUtc);
             entity.Property(p => p.LastLoginAtUtc);
+        });
+
+        // Passenger reviews: one per passenger, removed with the account
+        modelBuilder.Entity<PassengerReview>(entity =>
+        {
+            entity.ToTable("PassengerReviews");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Comment).HasMaxLength(500).IsRequired();
+            entity.HasIndex(r => r.PassengerId).IsUnique();
+            entity.HasOne(r => r.Passenger)
+                .WithMany()
+                .HasForeignKey(r => r.PassengerId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // 9. Schedules Table Configuration

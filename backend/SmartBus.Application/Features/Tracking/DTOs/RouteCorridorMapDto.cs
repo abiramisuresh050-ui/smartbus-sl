@@ -18,5 +18,7 @@ public class RouteCorridorMapDto
     public decimal TotalDistanceKm { get; set; }
     public int EstimatedDurationMin { get; set; }
     public List<CorridorStopMapDto> Stops { get; set; } = new();
+    /// <summary>Road geometry through the stops as [latitude, longitude] points.</summary>
+    public List<double[]> Path { get; set; } = new();
 }
 

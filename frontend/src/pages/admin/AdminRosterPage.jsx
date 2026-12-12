@@ -555,7 +555,7 @@ export default function AdminRosterPage() {
                 {filteredRoster.map((item) => {
                   const shiftMeta = getShiftLabel(item.shiftType);
                   return (
-                    <tr key={item.Id} className="hover:bg-slate-800/30 transition">
+                    <tr key={item.id} className="hover:bg-slate-800/30 transition">
                       {/* Driver Info */}
                       <td className="py-4 px-6">
                         <div className="font-bold text-white text-sm">{item.driverName}</div>
@@ -632,14 +632,14 @@ export default function AdminRosterPage() {
                         {item.status === 'Scheduled' && (
                           <>
                             <button
-                              onClick={() => handleStatusUpdate(item.Id, 'Absent')}
+                              onClick={() => handleStatusUpdate(item.id, 'Absent')}
                               className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/20 transition"
                               title="Mark Absent"
                             >
                               Absent
                             </button>
                             <button
-                              onClick={() => handleDeleteShift(item.Id)}
+                              onClick={() => handleDeleteShift(item.id)}
                               className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/30 text-slate-400 hover:text-rose-400 border border-slate-700 transition"
                               title="Delete Shift Assignment"
                             >
@@ -650,7 +650,7 @@ export default function AdminRosterPage() {
 
                         {item.status === 'ClockedIn' && (
                           <button
-                            onClick={() => handleStatusUpdate(item.Id, 'Completed')}
+                            onClick={() => handleStatusUpdate(item.id, 'Completed')}
                             className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition"
                             title="Force Complete Shift"
                           >

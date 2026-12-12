@@ -6,3 +6,44 @@
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 }
 
+
+/* Ticket shape: round notches cut into the top and bottom edge at the perforation */
+.ticket-card {
+  --stub: 6rem;
+  --notch: 11px;
+  border-radius: 1.25rem;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+@media (min-width: 640px) {
+  .ticket-card {
+    --stub: 7rem;
+  }
+}
+
+/* 3D tilt card (see TiltCard.jsx) */
+.tilt-card-3d {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+.tilt-glare {
+  opacity: 0;
+  transition: opacity 0.2s;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.22), transparent 65%);
+}
+.tilt-card-3d:hover .tilt-glare {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card-3d {
+    transform: none !important;
+  }
+  .tilt-glare {
+    display: none;
+  }
+}

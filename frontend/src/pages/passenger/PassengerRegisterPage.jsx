@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import BrandMark from '../../components/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
 import passengerAuthService from '../../services/passengerAuthService';
 import {
-  Bus,
   User,
   Mail,
   Phone,
@@ -109,8 +109,8 @@ export default function PassengerRegisterPage() {
   const handleQuickFill = () => {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     setFormData({
-      fullName: 'Kasun Madushanka',
-      email: `kasun.${randomSuffix}@gmail.com`,
+      fullName: 'Demo Commuter',
+      email: `demo.${randomSuffix}@example.com`,
       phoneNumber: `077${randomSuffix}45`,
       nicNumber: '199512345678',
       password: 'Passenger@123',
@@ -129,9 +129,7 @@ export default function PassengerRegisterPage() {
       {/* Top Navbar */}
       <header className="max-w-4xl w-full mx-auto flex items-center justify-between pb-6">
         <Link to="/" className="flex items-center space-x-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-            <Bus className="w-6 h-6 text-slate-950" />
-          </div>
+          <BrandMark className="w-10 h-10 group-hover:scale-105 transition-transform" />
           <div>
             <span className="font-extrabold text-base tracking-tight text-white block leading-tight">
               SmartBus <span className="text-emerald-400">SL</span>
@@ -244,7 +242,7 @@ export default function PassengerRegisterPage() {
                     type="text"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    placeholder="e.g. Kasun Madushanka"
+                    placeholder="e.g. Nimali Perera"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60"
                   />
                 </div>
@@ -397,8 +395,8 @@ export default function PassengerRegisterPage() {
                   />
                   <span className="text-xs text-slate-400 leading-relaxed">
                     I agree to the{' '}
-                    <span className="text-emerald-400 hover:underline">Terms of Service</span> and{' '}
-                    <span className="text-emerald-400 hover:underline">Privacy Policy</span> of the
+                    <Link to="/terms" target="_blank" className="text-emerald-400 hover:underline">Terms of Service</Link> and{' '}
+                    <Link to="/privacy" target="_blank" className="text-emerald-400 hover:underline">Privacy Policy</Link> of the
                     SmartBus SL public transit network.
                   </span>
                 </label>

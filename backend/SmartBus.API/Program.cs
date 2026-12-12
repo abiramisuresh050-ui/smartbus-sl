@@ -79,11 +79,21 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+// Road-following route geometry for the maps and the simulator
+builder.Services.AddSingleton<IRoadPathProvider, OsrmRoadPathProvider>();
+
 // Fleet Live Simulation Engine & Background Runner
 builder.Services.AddSingleton<IFleetSimulationService, FleetSimulationService>();
 builder.Services.AddHostedService<FleetSimulationHostedService>();
 
 var app = builder.Build();
+
+// "dotnet run -- seed-routes": load routes from a GeoJSON file into the database, then exit (no web server)
+if (args.Contains(RouteGeoJsonSeeder.Command))
+{
+    Environment.ExitCode = await RouteGeoJsonSeeder.RunCommandAsync(app.Services, args);
+    return;
+}
 
 // Enable Swagger and Swagger UI
 app.UseSwagger();
@@ -292,6 +302,9 @@ app.MapPassengerTransitEndpoints();
 // Passenger Digital QR Ticketing & Wallet (/api/passenger/tickets/*, /wallet/*)
 // =====================================================================
 app.MapPassengerTicketEndpoints();
+
+// Passenger reviews (public list, signed-in submit)
+app.MapReviewEndpoints();
 
 // =====================================================================
 // Driver / Conductor Contactless QR Validator (/api/driver/validator/*)

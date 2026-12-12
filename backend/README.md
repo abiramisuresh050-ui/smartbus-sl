@@ -23,7 +23,7 @@ backend/
 │   └── Entities/            # 14 Relational entities (Bus, Route, Stop, Schedule, Ticket, etc.)
 │
 ├── SmartBus.Infrastructure/ # Data access, database persistence & security
-│   ├── Data/                # SmartBusDbContext, EF Core migrations, DatabaseSeeder
+│   ├── Data/                # SmartBusDbContext, EF Core migrations, DatabaseSeeder, RouteGeoJsonSeeder
 │   └── Authentication/      # JwtTokenGenerator (HMAC-SHA256), password policies
 │
 ├── SmartBus.Tests/          # Automated test harness (251 unit & integration tests)
@@ -104,6 +104,17 @@ dotnet run --project SmartBus.API
 - **API Base URL**: `http://localhost:5000`
 - **Interactive Swagger Documentation**: `http://localhost:5000/swagger`
 - **System Health Check**: `http://localhost:5000/api/admin/status`
+
+### Seed Extra Routes (optional)
+Loads routes, stops and demo buses from a GeoJSON file (Jaffna 750, 769 and 782 by default), then exits without starting the server. Safe to run again; it creates missing tables itself and needs no Python.
+```bash
+cd SmartBus.API
+dotnet run -- seed-routes                    # Jaffna file
+dotnet run -- seed-routes --update           # also correct distance and duration of existing routes
+dotnet run -- seed-routes --file my.geojson  # another region
+dotnet run -- seed-routes --dry-run          # preview only, no database needed
+```
+Details: [`database/README.md`](../database/README.md).
 
 ---
 

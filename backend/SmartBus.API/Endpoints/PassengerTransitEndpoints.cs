@@ -1,3 +1,4 @@
+using SmartBus.Application.Common;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -650,7 +651,7 @@ public static class PassengerTransitEndpoints
         return Results.Ok(dto);
     }
 
-    public static async Task<IResult> GetRouteLiveMap(string routeId, IApplicationDbContext db)
+    public static async Task<IResult> GetRouteLiveMap(string routeId, IApplicationDbContext db, IRoadPathProvider? roadPaths = null)
     {
         var cleanRouteId = routeId.Trim();
 
@@ -744,6 +745,12 @@ public static class PassengerTransitEndpoints
             Stops = stopsOrdered,
             ActiveBuses = activeBuses
         };
+
+        if (roadPaths is not null)
+        {
+            var segments = await roadPaths.GetSegmentsAsync(route.Stops.OrderBy(s => s.SequenceOrder).ToList());
+            dto.Path = segments.SelectMany(s => s).ToList();
+        }
 
         return Results.Ok(dto);
     }

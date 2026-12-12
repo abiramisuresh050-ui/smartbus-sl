@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import BrandMark from '../../components/BrandMark';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDriverAuth } from '../../contexts/DriverAuthContext';
 import {
-  Bus,
   Lock,
   User,
   Eye,
@@ -71,9 +71,7 @@ export default function DriverLoginPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center shadow-xl shadow-amber-500/25 mb-4 border border-amber-400/30">
-            <Bus className="w-8 h-8 text-slate-950" />
-          </div>
+          <BrandMark className="mb-4 w-16 h-16" />
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             SmartBus <span className="text-amber-400">Driver Portal</span>
           </h2>

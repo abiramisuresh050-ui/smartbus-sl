@@ -7,6 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Public-site palette: 60% navy backgrounds, 30% navy surfaces + white text, 10% emerald accent
+        navy: {
+          950: '#0B1424',
+          900: '#111C30',
+          800: '#1B2A44',
+          700: '#2A3C5C',
+        },
         brand: {
           50: '#f0fdf4',
           100: '#dcfce7',
