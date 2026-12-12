@@ -5,43 +5,43 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-203" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontColor=#1A252F;" value="SmartBus SL - Master System Operational Flowchart" vertex="1">
       <mxGeometry height="35" width="650" x="10" y="1280" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-204" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=9;fontColor=#566573;" value="Coordinated Commuter Ticketing Journey &amp; Driver On-Board Validation Flow (A4 Portrait)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-204" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=9;fontColor=#566573;" value="Passenger Ticket Journey and Driver On-Board Validation" vertex="1">
       <mxGeometry height="20" width="650" x="10" y="1310" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-205" parent="1" style="swimlane;html=1;startSize=26;fontSize=10;fontStyle=1;fillColor=#EBF5FB;strokeColor=#2E86C1;fontColor=#1B4F72;align=center;" value="COMMUTER MOBILE APPLICATION FLOW" vertex="1">
       <mxGeometry height="870" width="435" x="-110" y="1340" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-213" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Initiate Wallet Top-Up(Simulated Gateway)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-213" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Top Up Wallet&lt;br&gt;(Simulated)" vertex="1">
       <mxGeometry height="40" width="130" x="30" y="435" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-207" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#D4EFDF;strokeColor=#27AE60;fontColor=#1E8449;" value="Start Commuter App" vertex="1">
       <mxGeometry height="32" width="150" x="160" y="80" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-208" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Authenticate via JWT(Passenger Role)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-208" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Authenticate via JWT&lt;br&gt;(Passenger Role)" vertex="1">
       <mxGeometry height="38" width="150" x="160" y="130" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-209" parent="LxD6BNUYh7x7tExv1x4V-205" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Search Route &amp; Origin/Dest Stops" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-209" parent="LxD6BNUYh7x7tExv1x4V-205" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Search Route and&lt;br&gt;Origin/Destination Stops" vertex="1">
       <mxGeometry height="38" width="170" x="150" y="187" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-210" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Query Live Bus Location&amp; Crowd Occupancy (YOLO)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-210" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Query Live Bus Location&lt;br&gt;and Crowd Occupancy" vertex="1">
       <mxGeometry height="42" width="150" x="160" y="243" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-211" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Select Trip &amp; Calculate Farevia BaseFare + Matrix" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-211" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Select Trip; Fare by Distance&lt;br&gt;(LKR 30 up to 2.5 km,&lt;br&gt;then LKR 12 per km)" vertex="1">
       <mxGeometry height="38" width="150" x="160" y="303" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-212" parent="LxD6BNUYh7x7tExv1x4V-205" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Sufficient WalletBalance?" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-212" parent="LxD6BNUYh7x7tExv1x4V-205" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Sufficient Wallet&lt;br&gt;Balance?" vertex="1">
       <mxGeometry height="52" width="140" x="165" y="361" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-214" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Atomic Wallet Debit&amp; Insert Ticket Record" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-214" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Debit Wallet and Save&lt;br&gt;Ticket Together" vertex="1">
       <mxGeometry height="40" width="150" x="160" y="505" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-215" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Generate HMAC-SHA256 Token&amp; Render QR Barcode" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-215" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Sign QR Text (HMAC-SHA256)&lt;br&gt;and Show the QR Code" vertex="1">
       <mxGeometry height="42" width="150" x="160" y="565" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-216" parent="LxD6BNUYh7x7tExv1x4V-205" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Present QR Code to Driverat Bus Boarding Door" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-216" parent="LxD6BNUYh7x7tExv1x4V-205" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Present QR Code to&lt;br&gt;Driver at Bus Door" vertex="1">
       <mxGeometry height="38" width="170" x="150" y="625" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-217" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Board Bus &amp; TrackJourney Waypoints" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-217" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Board Bus and&lt;br&gt;Track the Journey" vertex="1">
       <mxGeometry height="38" width="150" x="160" y="685" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-218" parent="LxD6BNUYh7x7tExv1x4V-205" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#FADBD8;strokeColor=#C0392B;fontColor=#922B21;" value="Arrive at Destination" vertex="1">
@@ -86,40 +86,40 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-206" parent="1" style="swimlane;html=1;startSize=26;fontSize=10;fontStyle=1;fillColor=#EAFAF1;strokeColor=#27AE60;fontColor=#145A32;align=center;" value="DRIVER TERMINAL &amp; VALIDATION FLOW" vertex="1">
       <mxGeometry height="870" width="435" x="345" y="1340" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-226" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Reject Boarding(Audio Buzzer)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-226" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Reject Boarding&lt;br&gt;(Beep and Reason)" vertex="1">
       <mxGeometry height="45" width="100" x="315" y="396.5" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-219" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#D4EFDF;strokeColor=#27AE60;fontColor=#1E8449;" value="Start Driver Console" vertex="1">
       <mxGeometry height="32" width="150" x="110" y="76.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-220" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Clock Shift Attendance&amp; Select Assigned Bus" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-220" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Clock In and Check&lt;br&gt;Assigned Bus" vertex="1">
       <mxGeometry height="38" width="150" x="110" y="126.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-221" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Begin Scheduled Trip(Set Status = InTransit)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-221" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Start Scheduled Trip&lt;br&gt;(Status = Active)" vertex="1">
       <mxGeometry height="38" width="170" x="100" y="183.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-222" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Edge GNSS &amp; YOLOv8Continuous Tracking Loop" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-222" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Bus GPS and Crowd&lt;br&gt;Counting Run" vertex="1">
       <mxGeometry height="42" width="150" x="110" y="239.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-223" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Camera Scanner ReadsPassenger QR Code" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-223" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Camera Scanner Reads&lt;br&gt;Passenger QR Code" vertex="1">
       <mxGeometry height="38" width="170" x="100" y="299.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-224" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="HMAC-SHA256Signature Valid?" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-224" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Signature&lt;br&gt;Valid?" vertex="1">
       <mxGeometry height="52" width="140" x="115" y="357.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-225" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Status == Active &amp;Not Expired?" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-225" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Active and&lt;br&gt;Not Expired?" vertex="1">
       <mxGeometry height="52" width="140" x="115" y="431.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-227" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Atomically TransitionTicket Status -&gt; Used" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-227" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Set Ticket Status&lt;br&gt;to Validated" vertex="1">
       <mxGeometry height="40" width="150" x="110" y="506.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-228" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Green Screen Confirmation(Access Granted)" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-228" parent="LxD6BNUYh7x7tExv1x4V-206" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8.5;fillColor=#FCF3CF;strokeColor=#B7950B;fontColor=#7D6608;" value="Green Confirmation&lt;br&gt;(Welcome Aboard)" vertex="1">
       <mxGeometry height="38" width="170" x="100" y="566.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-229" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Route DestinationReached?" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-229" parent="LxD6BNUYh7x7tExv1x4V-206" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#7E5109;" value="Route Destination&lt;br&gt;Reached?" vertex="1">
       <mxGeometry height="52" width="140" x="115" y="626.5" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-230" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Complete Trip Schedule&amp; Clock-Out Attendance" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-230" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#FFFFFF;strokeColor=#2C3E50;fontColor=#1A252F;" value="Complete Trip&lt;br&gt;and Clock Out" vertex="1">
       <mxGeometry height="40" width="150" x="110" y="701.5" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-231" parent="LxD6BNUYh7x7tExv1x4V-206" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=9;fontStyle=1;fillColor=#FADBD8;strokeColor=#C0392B;fontColor=#922B21;" value="Shift Concluded" vertex="1">
@@ -149,7 +149,7 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-252" edge="1" parent="LxD6BNUYh7x7tExv1x4V-206" source="LxD6BNUYh7x7tExv1x4V-225" style="endArrow=block;html=0;strokeColor=#2C3E50;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-227" value="Active">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-253" edge="1" parent="LxD6BNUYh7x7tExv1x4V-206" source="LxD6BNUYh7x7tExv1x4V-225" style="endArrow=block;html=0;strokeColor=#2C3E50;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" target="LxD6BNUYh7x7tExv1x4V-226" value="Used/Expired">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-253" edge="1" parent="LxD6BNUYh7x7tExv1x4V-206" source="LxD6BNUYh7x7tExv1x4V-225" style="endArrow=block;html=0;strokeColor=#2C3E50;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" target="LxD6BNUYh7x7tExv1x4V-226" value="Validated / Expired">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-254" edge="1" parent="LxD6BNUYh7x7tExv1x4V-206" source="LxD6BNUYh7x7tExv1x4V-227" style="endArrow=block;html=0;strokeColor=#2C3E50;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-228" value="">
@@ -173,7 +173,7 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-258" edge="1" parent="LxD6BNUYh7x7tExv1x4V-206" source="LxD6BNUYh7x7tExv1x4V-230" style="endArrow=block;html=0;strokeColor=#2C3E50;strokeWidth=1.2;fontSize=8;labelBackgroundColor=#FFFFFF;" target="LxD6BNUYh7x7tExv1x4V-231" value="">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-232" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#BDC3C7;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Operational Flowchart Logic Specifications:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Zero-Cash Commuter Lifecycle:&lt;/b&gt; Eliminates manual paper bus conductor ticketing via pre-paid atomic wallet transactions and real-time crowd-aware trip planning.&lt;br&gt;• &lt;b&gt;Tamper-Proof Verification:&lt;/b&gt; Cryptographic server-side HMAC hashing prevents counterfeit tickets and barcode replay attacks; scanned tickets are transitioned from Active to Used in under 200ms." vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-232" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#BDC3C7;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Notes:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Payment:&lt;/b&gt; tickets are paid from a wallet in the app; the top-up is simulated.&lt;br&gt;• &lt;b&gt;QR check:&lt;/b&gt; the server checks an HMAC-SHA256 signature, so an altered code is rejected. A ticket is accepted once and is then set to Validated." vertex="1">
       <mxGeometry height="80" width="770" x="-50" y="2225" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-259" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-216" style="endArrow=block;dashed=1;dashPattern=4 3;strokeColor=#8E44AD;strokeWidth=1.5;fontSize=8;labelBackgroundColor=#FFFFFF;html=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="LxD6BNUYh7x7tExv1x4V-223" value="Optical QR Presentation &amp; Scan">

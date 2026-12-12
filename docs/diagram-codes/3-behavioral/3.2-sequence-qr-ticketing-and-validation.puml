@@ -1,110 +1,61 @@
 @startuml SequenceQrTicketingAndValidation
 !pragma layout smetana
-title SmartBus SL - Digital QR Ticketing & Contactless Validation (A4 Portrait)
-
-' === CRISP 1:1 A4 PORTRAIT STYLING (ZERO BLUR) ===
+title SmartBus SL - Buying and Checking a QR Ticket
+skinparam dpi 220
 skinparam shadowing false
-skinparam roundcorner 4
 skinparam defaultFontName Arial
-skinparam defaultFontSize 9
-skinparam maxMessageSize 65
-
+skinparam defaultFontSize 13
+skinparam maxMessageSize 250
 skinparam sequence {
     ArrowColor #2C3E50
-    ActorBorderColor #2C3E50
     LifeLineBorderColor #7F8C8D
-    LifeLineBackgroundColor #F2F4F4
     ParticipantBorderColor #2C3E50
     ParticipantBackgroundColor #EBF5FB
-    BoxBorderColor #BDC3C7
 }
+autonumber
 
-autonumber "<b>[00]</b>"
+actor "Passenger" as User
+participant "Passenger\ntickets page" as PUI
+actor "Driver" as Drv
+participant "Driver\nscanner page" as DUI
+participant "ASP.NET API" as API
+participant "Ticket security\nhelper" as Sec
+database "SQL Server" as DB
 
-actor "Commuter" as User
-box "Passenger UI" #FDEDEC
-    participant "Passenger Web\n(TicketsPage)" as PUI
-end box
-
-box "Backend & Security" #EAFAF1
-    participant "ASP.NET API\n(Tickets & Validator)" as API
-    participant "Security Helper\n(HMAC-SHA256)" as Sec
-    database "SQL Server\n(SmartBusDb)" as DB
-end box
-
-box "Driver Console" #FEF9E7
-    participant "Driver Scanner\n(DriverValidator)" as DUI
-end box
-
-== Phase 1: Digital Ticket Purchase & Wallet Debit ==
-User -> PUI: Select Route & Click "Purchase Ticket"
-activate PUI
-PUI -> API: POST /api/passenger/tickets/purchase\nPayload: {ScheduleId, RouteId, FareAmount}
-activate API
-
-API -> DB: SELECT WalletBalance FROM Passengers
-activate DB
-DB --> API: WalletBalance = 500.00 LKR
-deactivate DB
-
-alt Insufficient Wallet Balance (< Fare)
-    API --> PUI: 400 Bad Request ("Insufficient balance")
-    PUI --> User: Show Top-Up Prompt
-else Sufficient Funds Available
-    API -> Sec: GenerateTicketNumber() & GenerateQrPayload()
-    activate Sec
-    note over Sec
-      Sign ticketNum|pId|routeId|fare|exp
-      via HMAC-SHA256 Salt
-    end note
-    Sec --> API: Signed Payload "SMARTBUS:TKT:..."
-    deactivate Sec
-
-    API -> DB: BEGIN TX: Debit Wallet + INSERT WalletTransactions + INSERT Tickets (Active)
-    activate DB
-    DB --> API: 201 Created (TicketId: 1042)
-    deactivate DB
-
-    API --> PUI: 201 Created {ticketNumber, qrPayload, expiresAt}
-    deactivate API
-    PUI --> User: Render Animated QR Boarding Pass
-    deactivate PUI
+== Purchase ==
+User -> PUI : choose route, stops and ticket type
+PUI -> API : POST /api/passenger/tickets/purchase\nrouteId, originStopId, destinationStopId,\nticketType, paymentSource
+API -> DB : read passenger, route and stops
+DB --> API : balance, distance
+API -> API : calculate fare
+alt paying from wallet and balance is too low
+    API --> PUI : 400 Bad Request (insufficient balance)
+else payment accepted
+    API -> Sec : make ticket number and QR text
+    Sec --> API : text signed with HMAC-SHA256\nusing the secret key
+    API -> DB : save ticket (Active), wallet debit\nand transaction together
+    API --> PUI : 201 Created (ticket, QR text, expiry)
+    PUI --> User : show static QR code
 end
 
-== Phase 2: Contactless Onboard Scanning & Validation ==
-User -> DUI: Presents QR Code to Bus Driver Scanner
-activate DUI
-DUI -> API: POST /api/driver/validator/scan\nPayload: {QrPayload: "SMARTBUS:TKT:...", BusId}
-activate API
-
-API -> Sec: ParseQrScan() & VerifySignature()
-activate Sec
-Sec --> API: Signature Result (True / False)
-deactivate Sec
-
-alt Invalid Signature (Tampered Payload)
-    API --> DUI: 400 Bad Request ("Security signature mismatch")
-    DUI --> User: Sound Red Error Buzzer & Reject
-else Valid Signature
-    API -> DB: SELECT * FROM Tickets WHERE TicketNumber = 'TKT-...'
-    activate DB
-    DB --> API: Ticket Record (Status: 'Active')
-    deactivate DB
-
-    alt Already Used or Expired
-        API --> DUI: 400 Bad Request ("Already validated" or "Expired")
-        DUI --> User: Refuse Boarding
-    else Active & Valid
-        API -> DB: UPDATE Tickets SET Status = 'Validated', ValidatedAtUtc = GETUTCDATE()
-        activate DB
-        DB --> API: Rows Affected: 1
-        deactivate DB
-
-        API --> DUI: 200 OK {success: true, fare, ticketNumber}
-        deactivate API
-        DUI --> User: Green Checkmark & Boarding Approved
-        deactivate DUI
+== Boarding ==
+User -> Drv : shows QR code
+Drv -> DUI : scans code
+DUI -> API : POST /api/driver/validator/scan\nqrPayload, busId
+API -> Sec : check signature
+Sec --> API : result
+alt signature wrong
+    API --> DUI : 200 OK, IsValid = false (INVALID_QR)
+else signature accepted
+    API -> DB : read ticket
+    DB --> API : ticket
+    alt unknown, used, cancelled, expired or wrong route
+        API --> DUI : 200 OK, IsValid = false (reason code)
+        DUI --> Drv : show the reason
+    else active ticket
+        API -> DB : set Validated (time, driver, bus)\nand add one boarding to OccupancyLogs
+        API --> DUI : 200 OK, IsValid = true
+        DUI --> Drv : "Welcome Aboard"
     end
 end
-
 @enduml

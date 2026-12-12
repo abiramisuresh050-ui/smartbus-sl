@@ -2,7 +2,7 @@
   <root>
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-1" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontColor=#1A252F;" value="SmartBus SL - System Use Case Diagram&amp;nbsp;" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-1" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontColor=#1A252F;" value="SmartBus SL - System Use Case Diagram" vertex="1">
       <mxGeometry height="40" width="658" x="408" y="320" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#2C3E50;strokeWidth=1.5;spacingTop=6;" value="SmartBus SL Transit Platform" vertex="1">
@@ -116,16 +116,16 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-38" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Stream IP&lt;br&gt;Webcam Feed" vertex="1">
       <mxGeometry height="42" width="126" x="922" y="984" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-39" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Run YOLOv8n +&lt;br&gt;ByteTrack" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-39" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Detect, Track and&lt;br&gt;Count People" vertex="1">
       <mxGeometry height="42" width="126" x="922" y="1107" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-40" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Sync Occupancy&lt;br&gt;&amp; GNSS" vertex="1">
       <mxGeometry height="42" width="126" x="910" y="1230" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-41" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#FFFDF2;strokeColor=#D6B656;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Actors&lt;/b&gt;&lt;br&gt;&lt;b&gt;1. Passenger&lt;/b&gt; - Browses routes, tracks live buses &amp;amp; crowd levels, buys QR tickets.&lt;br&gt;&lt;b&gt;2. Driver&lt;/b&gt; - Clocks shift attendance, operates trips, validates QR passes, triggers SOS.&lt;br&gt;&lt;b&gt;3. Administrator&lt;/b&gt; - Manages fleet, routes, schedules, drivers, SOS &amp;amp; simulator.&lt;br&gt;&lt;b&gt;4. Edge Vision IoT Node&lt;/b&gt; - Streams IP Webcam video, runs YOLOv8n + ByteTrack counting." vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-41" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#FFFDF2;strokeColor=#D6B656;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Actors&lt;/b&gt;&lt;br&gt;&lt;b&gt;1. Passenger&lt;/b&gt; - Browses routes, tracks live buses &amp;amp; crowd levels, buys QR tickets.&lt;br&gt;&lt;b&gt;2. Driver&lt;/b&gt; - Clocks shift attendance, operates trips, validates QR passes, triggers SOS.&lt;br&gt;&lt;b&gt;3. Administrator&lt;/b&gt; - Manages fleet, routes, schedules, drivers, SOS &amp;amp; simulator.&lt;br&gt;&lt;b&gt;4. Edge Vision IoT Node&lt;/b&gt; - Reads camera video and counts people with YOLOv8n and an IoU and centroid tracker." vertex="1">
       <mxGeometry height="96" width="490" x="340" y="1324" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-42" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#7F8C8D;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;——— &amp;nbsp; Actor Association&lt;br&gt;- - -&amp;gt; &amp;nbsp; &amp;amp;lt;&amp;amp;lt;include&amp;amp;gt;&amp;amp;gt; Relationship&lt;br&gt;- - -&amp;gt; &amp;nbsp; &amp;amp;lt;&amp;amp;lt;extend&amp;amp;gt;&amp;amp;gt; Relationship&lt;br&gt;Blue/Green: Passenger/Driver &amp;nbsp;|&amp;nbsp; Lilac/Amber: Admin/IoT" vertex="1">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-42" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#7F8C8D;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;——— &amp;nbsp; Actor association&lt;br&gt;- - -&amp;gt; &amp;nbsp; «include» relationship&lt;br&gt;- - -&amp;gt; &amp;nbsp; «extend» relationship&lt;br&gt;Blue/Green: Passenger/Driver &amp;nbsp;|&amp;nbsp; Lilac/Amber: Admin/IoT" vertex="1">
       <mxGeometry height="96" width="284" x="850" y="1324" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-43" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-6" style="endArrow=none;html=0;strokeColor=#4D4D4D;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-10" value="">

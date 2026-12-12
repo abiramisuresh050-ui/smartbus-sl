@@ -97,7 +97,7 @@ public static class BusTelemetryEndpoints
         int totalIn = request.InCount ?? ((latestOcc?.InCount ?? 0) + (request.InDelta ?? 0));
         int totalOut = request.OutCount ?? ((latestOcc?.OutCount ?? 0) + (request.OutDelta ?? 0));
 
-        var now = request.TimestampUtc ?? DateTime.UtcNow;
+        var now = AsUtc(request.TimestampUtc);
 
         var log = new OccupancyLog
         {
@@ -174,6 +174,15 @@ public static class BusTelemetryEndpoints
         return Results.Ok(dto);
     }
 
+    // A timestamp with an offset such as "+00:00" arrives as local time, so convert it back.
+    // One without an offset is already UTC, as the property name says.
+    private static DateTime AsUtc(DateTime? value) => value switch
+    {
+        null => DateTime.UtcNow,
+        { Kind: DateTimeKind.Unspecified } time => DateTime.SpecifyKind(time, DateTimeKind.Utc),
+        { } time => time.ToUniversalTime()
+    };
+
     public static async Task<IResult> IngestLocationTelemetry(
         string busId,
         [FromBody] BusLocationTelemetryRequest request,
@@ -187,7 +196,7 @@ public static class BusTelemetryEndpoints
             return Results.NotFound(new { message = $"Bus with ID '{busId}' was not found." });
         }
 
-        var now = request.TimestampUtc ?? DateTime.UtcNow;
+        var now = AsUtc(request.TimestampUtc);
 
         var gps = new GpsLocation
         {

@@ -240,8 +240,10 @@ class EdgeVisionEngine:
             line_y_px = int(self.config.line_y * h)
             # Draw virtual door line
             cv2.line(frame, (0, line_y_px), (w, line_y_px), (0, 255, 255), 2)
+            is_forward_in = self.counter.in_direction in ("top_to_bottom", "left_to_right")
+            label = "DOORWAY THRESHOLD (IN v / OUT ^)" if is_forward_in else "DOORWAY THRESHOLD (IN ^ / OUT v)"
             cv2.putText(
-                frame, "DOORWAY THRESHOLD (IN v / OUT ^)", (15, line_y_px - 8),
+                frame, label, (15, line_y_px - 8),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA
             )
 

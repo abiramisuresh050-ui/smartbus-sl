@@ -47,7 +47,7 @@ SmartBus SL is a comprehensive intelligent transit telemetry and fleet managemen
 5. **Check:** the server verifies the signature, then the database state (ticket exists, unused, not cancelled or expired, right route). A commuter pass debits the wallet by the route fare.
 6. **Result:** `VALID_TICKET` or `WALLET_DEBITED` boards the passenger and updates bus occupancy. Altered or forged codes return `INVALID_QR`, and used, cancelled, expired or wrong-route tickets are refused (`ALREADY_USED`, `CANCELLED`, `EXPIRED`, `ROUTE_MISMATCH`). A cancelled ticket is refunded to the wallet.
 
-Details and limits: [backend/README.md](backend/README.md) (Digital Ticketing) and the sequence diagram in [docs/architecture/system-architecture.md](docs/architecture/system-architecture.md).
+Details and limits: [backend/README.md](backend/README.md) (Digital Ticketing) and the sequence diagram in [docs/diagrams-img](docs/diagrams-img/3.2-sequence-qr-ticketing-and-validation.png).
 
 ## 📍 Live Tracking Flow
 
@@ -87,12 +87,11 @@ Each component in the repository maintains its own dedicated, detailed documenta
 | Subsystem | Directory | Focus & Contents |
 | :--- | :--- | :--- |
 | **Setup guide** | [`SETUP.md`](SETUP.md) | Install and check commands per operating system, running, verification, IP Webcam phone setup and troubleshooting. |
-| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 22 endpoints, JWT RBAC, and **300 xUnit integration tests**. |
+| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 23 endpoint modules, JWT RBAC, and **312 xUnit integration tests**. |
 | **Frontend Client** | [`frontend/README.md`](frontend/README.md) | React 18, Vite, Tailwind CSS, Leaflet maps, QR code display, and the 3 user portals (Admin, Driver, Passenger). |
-| **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **17 unit tests**, and line-crossing benchmark. |
-| **Database** | [`database/README.md`](database/README.md) | SQL Server 2022 setup, DDL schema scripts (`init_db.sql`), 14 relational entities, and seeded accounts. |
+| **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **18 unit tests**, and line-crossing benchmark. |
+| **Database** | [`database/README.md`](database/README.md) | SQL Server 2022 setup, DDL schema scripts (`init_db.sql`), 15 relational entities, and seeded accounts. |
 | **Transit Simulation** | [`simulation/README.md`](simulation/README.md) | Route 750 GPS replay (`replay_gps.py`), synthetic telemetry generation (`send_telemetry.py`), and simulation runner. |
-| **Research & Docs** | [`docs/README.md`](docs/README.md) | System architecture specifications, diagrams, and university thesis testing documentation. |
 
 ---
 
@@ -141,21 +140,19 @@ The SmartBus SL project incorporates an automated test harness covering backend 
 ========================================================================================
                           SMARTBUS SL TEST SUITE SUMMARY
 ========================================================================================
- 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 300 Tests | 300 Passed | 0 Failed
- 2. Python Edge Vision & Sensor Suite (unittest)   :  17 Tests |  17 Passed | 0 Failed
+ 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 312 Tests | 312 Passed | 0 Failed
+ 2. Python Edge Vision & Sensor Suite (unittest)   :  18 Tests |  18 Passed | 0 Failed
  3. Edge Line-Crossing Ground-Truth Benchmark      :   6 Tests |   6 Passed | 0 Failed
  4. React Frontend Production Build (Vite 6.4.5)   :   1 Build |   1 Passed | 0 Failed
- ----------------------------------------------------------------------------------------
- TOTAL AUTOMATED TESTS EXECUTED                    : 275 Tests | 275 Passed (100% Pass)
 ========================================================================================
 ```
 
 ### Quick Test Commands
 ```bash
-# Run all backend xUnit tests (300 tests)
+# Run all backend xUnit tests (312 tests)
 dotnet test backend/SmartBus.sln
 
-# Run all edge vision & IP webcam unit tests (17 tests)
+# Run all edge vision & IP webcam unit tests (18 tests)
 python3 -m unittest discover -s ai-engine/tests -p "test_*.py" -v
 
 # Run edge line-crossing accuracy benchmark (6 scenarios)
@@ -164,11 +161,6 @@ python3 ai-engine/crowd-analysis/evaluate_accuracy.py
 # Run frontend build verification
 cd frontend && npm run build
 ```
-
-### 📄 Academic Software Testing Documentation
-A formal university thesis testing chapter has been authored and formatted strictly according to academic standards (Times New Roman, 12pt, black-only, 1-inch margins, complete test-case matrices, and empirical results):
-- [SmartBus_SL_Software_Testing_Documentation.docx](SmartBus_SL_Software_Testing_Documentation.docx)
-- Archived at: [docs/testing/SmartBus_SL_Software_Testing_Documentation.docx](docs/testing/SmartBus_SL_Software_Testing_Documentation.docx)
 
 ---
 

@@ -273,5 +273,32 @@ public class BusOccupancyTelemetryTests
         var statusResult = (IStatusCodeHttpResult)result;
         Assert.Equal(404, statusResult.StatusCode);
     }
-}
 
+    // The edge program sends "+00:00", which .NET reads as a local time.
+    private static DateTime EdgeTimestamp() =>
+        System.Text.Json.JsonSerializer.Deserialize<DateTime>("\"2026-12-12T10:00:00+00:00\"");
+
+    [Fact]
+    public async Task IngestOccupancyTelemetry_EdgeTimestampWithOffset_IsStoredAsUtc()
+    {
+        using var db = CreateDbContext();
+
+        await BusTelemetryEndpoints.IngestOccupancyTelemetry(
+            "BUS-750-01", new BusOccupancyTelemetryRequest { InDelta = 1, TimestampUtc = EdgeTimestamp() }, db);
+
+        var log = await db.OccupancyLogs.SingleAsync();
+        Assert.Equal(new DateTime(2026, 12, 12, 10, 0, 0), log.RecordedAtUtc);
+    }
+
+    [Fact]
+    public async Task IngestLocationTelemetry_EdgeTimestampWithOffset_IsStoredAsUtc()
+    {
+        using var db = CreateDbContext();
+
+        await BusTelemetryEndpoints.IngestLocationTelemetry(
+            "BUS-750-01", new BusLocationTelemetryRequest { Latitude = 9.6615m, Longitude = 80.0255m, TimestampUtc = EdgeTimestamp() }, db);
+
+        var gps = await db.GpsLocations.SingleAsync();
+        Assert.Equal(new DateTime(2026, 12, 12, 10, 0, 0), gps.RecordedAtUtc);
+    }
+}

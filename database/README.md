@@ -18,7 +18,7 @@ This directory manages the relational database schema, Entity Framework Core mig
 ```text
 database/
 ├── scripts/
-│   └── init_db.sql        # Idempotent T-SQL schema creation script (all 14 tables & constraints)
+│   └── init_db.sql        # Idempotent T-SQL script for 8 core tables (the API creates all 15)
 │
 ├── seed/
 │   ├── seed_data.sql      # Seed fixtures: Route 750 (Colombo Fort to Athurugiriya), Stops, Bus, Driver, Admin
@@ -30,9 +30,9 @@ database/
 
 ---
 
-## 🏛️ Implemented Relational Schema (14 Entities)
+## 🏛️ Implemented Relational Schema (15 Entities)
 
-The database schema models the entire public transport ecosystem across 14 tables:
+The database schema models the entire public transport ecosystem across 15 tables:
 
 | Entity / Table | Primary Key | Description & Key Invariants | Foreign Key & Cascade Policy |
 | :--- | :--- | :--- | :--- |
@@ -42,14 +42,15 @@ The database schema models the entire public transport ecosystem across 14 table
 | **`Buses`** | `BusId` (NVARCHAR) | Vehicle fleet assets with registration number, seating capacity, active status. | `FK_Buses_Routes` $\rightarrow$ `ON DELETE SET NULL` |
 | **`Drivers`** | `Id` (INT) | Licensed transit drivers; unique NIC, license number, `MustChangePassword` flag. | `FK_Drivers_Buses` $\rightarrow$ `ON DELETE SET NULL` |
 | **`Passengers`** | `Id` (INT) | Commuter accounts; unique phone number and email, current wallet balance. | None |
-| **`Schedules`** | `ScheduleId` (INT) | Daily timetables; departure time, calculated arrival, status (`Scheduled`, `InTransit`, `Completed`). | `FK_Schedules_Routes`, `FK_Schedules_Buses` |
+| **`Schedules`** | `Id` (INT) | Daily timetables; departure time, calculated arrival, status (`Scheduled`, `InTransit`, `Completed`). | `FK_Schedules_Routes`, `FK_Schedules_Buses` |
 | **`OccupancyLogs`** | `LogId` (BIGINT) | Time-series edge crowd counts (`InCount`, `OutCount`, `CurrentOccupancy`, `CrowdLevel`). | `FK_OccupancyLogs_Buses` $\rightarrow$ `ON DELETE CASCADE` |
 | **`GpsLocations`** | `LocationId` (BIGINT) | High-frequency GPS breadcrumbs (`Latitude`, `Longitude`, `SpeedKmh`, timestamp). | `FK_GpsLocations_Buses` $\rightarrow$ `ON DELETE CASCADE` |
-| **`Tickets`** | `TicketId` (INT) | Passenger digital transit passes; origin/dest stops, fare, HMAC QR token, `Status`. | `FK_Tickets_Passengers` $\rightarrow$ `ON DELETE CASCADE` |
-| **`WalletTransactions`**| `TransactionId` (INT)| Financial ledger entries for commuter wallet credits, debits, and balance audits. | `FK_WalletTransactions_Passengers` $\rightarrow$ `CASCADE` |
-| **`PassengerFavorites`**| `FavoriteId` (INT) | Commuter pinned corridors for quick timetable lookups. | `FK_PassengerFavorites_Passengers` $\rightarrow$ `CASCADE` |
-| **`TransitIncidents`** | `IncidentId` (INT) | Emergency SOS alerts and road incident reports with GPS coordinates. | `FK_TransitIncidents_Buses` |
-| **`DriverAttendances`** | `AttendanceId` (INT)| Shift check-in and check-out timestamps for driver roster compliance. | `FK_DriverAttendances_Drivers` |
+| **`Tickets`** | `Id` (BIGINT) | Passenger digital transit passes; origin/dest stops, fare, HMAC QR token, `Status`. | `FK_Tickets_Passengers` $\rightarrow$ `ON DELETE CASCADE` |
+| **`WalletTransactions`**| `Id` (BIGINT)| Financial ledger entries for commuter wallet credits, debits, and balance audits. | `FK_WalletTransactions_Passengers` $\rightarrow$ `CASCADE` |
+| **`PassengerFavorites`**| `Id` (INT) | Commuter pinned corridors for quick timetable lookups. | `FK_PassengerFavorites_Passengers` $\rightarrow$ `CASCADE` |
+| **`TransitIncidents`** | `IncidentId` (NVARCHAR) | Emergency SOS alerts and road incident reports with GPS coordinates. | `FK_TransitIncidents_Buses` |
+| **`DriverAttendances`** | `Id` (BIGINT)| Shift check-in and check-out timestamps for driver roster compliance. | `FK_DriverAttendances_Drivers` |
+| **`PassengerReviews`** | `Id` (INT) | Passenger ratings (1 to 5) and comments; one review per passenger. | `FK_PassengerReviews_Passengers_PassengerId` $\rightarrow$ `CASCADE` |
 
 ---
 
@@ -70,7 +71,7 @@ dotnet ef database update --project SmartBus.Infrastructure --startup-project Sm
 ### Option 3: Manual T-SQL Execution (via `sqlcmd` or Azure Data Studio)
 
 ```bash
-# 1. Initialize schema
+# 1. Initialize the 8 core tables (the other 7 are not in this script)
 sqlcmd -S localhost,1433 -U sa -P "StrongPass123!" -i database/scripts/init_db.sql
 
 # 2. Insert initial seed data

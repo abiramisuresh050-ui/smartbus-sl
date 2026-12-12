@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import BrandMark from '../../components/BrandMark';
 import { Link, useNavigate } from 'react-router-dom';
-import passengerAuthService from '../../services/passengerAuthService';
+import { usePassengerAuth } from '../../contexts/PassengerAuthContext';
 import {
   User,
   Mail,
@@ -21,6 +21,7 @@ import {
 
 export default function PassengerRegisterPage() {
   const navigate = useNavigate();
+  const { register } = usePassengerAuth();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -93,7 +94,7 @@ export default function PassengerRegisterPage() {
         password: formData.password,
       };
 
-      const response = await passengerAuthService.register(payload);
+      const response = await register(payload);
       setRegisteredPassenger(response.passenger);
     } catch (err) {
       console.error('Customer registration error:', err);

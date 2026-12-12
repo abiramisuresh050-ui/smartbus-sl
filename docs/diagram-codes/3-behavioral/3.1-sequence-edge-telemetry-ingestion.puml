@@ -1,94 +1,57 @@
 @startuml SequenceEdgeTelemetryIngestion
 !pragma layout smetana
-title SmartBus SL - Edge Vision Telemetry Ingestion Sequence (A4 Portrait)
-
-' === CRISP 1:1 A4 PORTRAIT STYLING (ZERO BLUR) ===
+title SmartBus SL - Sending Crowd Counts to the Server
+skinparam dpi 220
 skinparam shadowing false
-skinparam roundcorner 4
 skinparam defaultFontName Arial
-skinparam defaultFontSize 9
-skinparam maxMessageSize 65
-
+skinparam defaultFontSize 13
+skinparam maxMessageSize 250
 skinparam sequence {
     ArrowColor #2C3E50
-    ActorBorderColor #2C3E50
     LifeLineBorderColor #7F8C8D
-    LifeLineBackgroundColor #F2F4F4
     ParticipantBorderColor #2C3E50
     ParticipantBackgroundColor #EBF5FB
-    BoxBorderColor #BDC3C7
 }
+autonumber
 
-autonumber "<b>[00]</b>"
+participant "Camera or\nvideo source" as Cam
+participant "Python program\n(YOLOv8n + IoU and\ncentroid tracker)" as Edge
+participant "Line counter\n(counter.py)" as Ctr
+participant "ASP.NET API" as API
+database "SQL Server" as DB
+participant "Admin map" as UI
 
-box "Edge IoT (Vehicle)" #FEF9E7
-    participant "Android Phone\n(IP Webcam)" as Cam
-    participant "Python Daemon\n(YOLOv8 + ByteTrack)" as Edge
-    participant "Line Counter\n(counter.py)" as Ctr
-end box
+== Counting (every frame) ==
+Cam -> Edge : video frame
+Edge -> Edge : detect people (confidence >= 0.45)\nand track them
+Edge -> Ctr : tracks, frame size
+Ctr --> Edge : in, out, occupancy, crowd level
 
-box "Central Server" #EAFAF1
-    participant "ASP.NET API\n(Telemetry)" as API
-    database "SQL Server\n(SmartBusDb)" as DB
-end box
-
-box "Operations UI" #FDEDEC
-    participant "Admin Map\n(LiveFleetMap)" as UI
-end box
-
-== 1. Video Acquisition, Detection & Line Crossing ==
-Cam -> Edge: GET /video (MJPEG @ 15-30 FPS)
-activate Edge
-Cam -> Edge: GET /sensors.json (GPS Lat, Lon, Speed)
-
-Edge -> Edge: YOLOv8n detect() [Class 0: person, conf >= 0.40]\n+ ByteTrack update() [IoU centroid tracking]
-
-Edge -> Ctr: update(tracks, frame_height)
-activate Ctr
-note over Ctr
-  Test Y threshold (0.5 * H)
-  Verify displacement >= 15px
-  Clamp Net Occupancy [0, MaxCap]
-  Evaluate 3% Hysteresis Level
-end note
-Ctr --> Edge: telemetry {in_count, out_count, occupancy, crowd_level}
-deactivate Ctr
-
-== 2. Telemetry Ingestion to Cloud API ==
-opt Ingestion Interval (~5-10s) or Boarding Event
-    Edge -> API: POST /api/buses/{id}/occupancy\n{CurrentOccupancy, InCount, OutCount, CrowdLevel}
-    activate API
-    API -> DB: INSERT INTO OccupancyLogs
-    activate DB
-    DB --> API: 201 Created
-    deactivate DB
-    API --> Edge: 200 OK {success: true}
-    deactivate API
-
-    Edge -> API: POST /api/buses/{id}/location\n{Latitude, Longitude, SpeedKmh, RecordedAt}
-    activate API
-    API -> DB: INSERT INTO GpsLocations
-    activate DB
-    DB --> API: 201 Created
-    deactivate DB
-    API --> Edge: 200 OK {success: true}
-    deactivate API
+== Sending (separate thread, every 5 seconds) ==
+loop every 5 seconds
+    Edge -> API : POST /api/buses/{id}/occupancy\nheader X-API-KEY; counts, crowd level, time (UTC)
+    alt key missing or wrong
+        API --> Edge : 401 Unauthorized
+    else key accepted
+        API -> DB : read bus and latest record
+        DB --> API : capacity, previous crowd level
+        API -> API : limit occupancy, apply crowd rule
+        API -> DB : insert into OccupancyLogs
+        API --> Edge : 200 OK (stored occupancy)
+    end
 end
-deactivate Edge
-
-== 3. Live Fleet Map Polling ==
-loop Every 3-5 Seconds
-    UI -> API: GET /api/admin/tracking/live-fleet
-    activate UI
-    activate API
-    API -> DB: Query Buses + Latest GPS & Occupancy
-    activate DB
-    DB --> API: Active Fleet Status Dataset
-    deactivate DB
-    API --> UI: JSON [{busId, occupancy, crowdLevel, lat, lon}]
-    deactivate API
-    UI -> UI: Update Leaflet Bus Marker & Badge
-    deactivate UI
+opt phone camera with a GPS fix
+    Edge -> API : POST /api/buses/{id}/location\nheader X-API-KEY; latitude, longitude, speed
+    API -> DB : insert into GpsLocations
+    API --> Edge : 200 OK
 end
 
+== Live map ==
+loop every 5 seconds (default)
+    UI -> API : GET /api/admin/tracking/live
+    API -> DB : latest position and occupancy of each bus
+    DB --> API : rows
+    API --> UI : bus list
+    UI -> UI : update markers
+end
 @enduml
