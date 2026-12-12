@@ -1,0 +1,42 @@
+@startuml ActivityLineCrossingAlgorithm
+!pragma layout smetana
+title SmartBus SL - Line-Crossing Count (one video frame)
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activity {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    DiamondBackgroundColor #FEF9E7
+    DiamondBorderColor #D4AC0D
+}
+
+start
+:Receive tracks from the IoU and centroid tracker;
+:threshold = line position x frame height;
+while (More tracks in this frame?) is (yes)
+    :Read track ID and centre height cy;
+    if (First time this ID is seen?) then (yes)
+        :Remember cy as its start position;
+    else (no)
+        :moved = cy - start position;
+        if (Crossed the line downwards,\nmoved >= 15 px and not yet counted IN?) then (yes)
+            :in_count + 1;
+        elseif (Crossed the line upwards,\nmoved <= -15 px and not yet counted OUT?) then (yes)
+            :out_count + 1;
+        else (no)
+        endif
+    endif
+    :Store cy as the previous position;
+endwhile (no)
+:occupancy = in_count - out_count,\nkept between 0 and the maximum;
+:Set crowd level with a 3% margin;
+:Keep these values for the sending thread\n(sends every 5 seconds);
+stop
+note right
+  Shown for the default direction
+  (downwards = boarding). The other
+  direction swaps IN and OUT.
+end note
+@enduml

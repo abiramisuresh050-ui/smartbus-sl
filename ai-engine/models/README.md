@@ -5,21 +5,24 @@
 ## Obtaining Pretrained Weights
 
 ### 1. YOLOv8 Pretrained Weights (Crowd Analysis)
-The crowd-analysis module utilizes pretrained YOLOv8 models (e.g. `yolov8n.pt` or `yolov8s.pt`) from Ultralytics. The Ultralytics package automatically downloads these weights to this directory upon first execution:
+The crowd-analysis module uses `models/yolov8n.pt` (about 6.5 MB, from Ultralytics, AGPL-3.0). Download it once, from the `ai-engine` directory:
 
-```python
-from ultralytics import YOLO
+Download <https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt> with your browser and save it as `ai-engine/models/yolov8n.pt`. Or by command:
 
-# Automatically downloads 'yolov8n.pt' if not present locally
-model = YOLO('models/yolov8n.pt')
+```powershell
+# Windows (PowerShell)
+Invoke-WebRequest -Uri https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt -OutFile models\yolov8n.pt
+Get-FileHash models\yolov8n.pt -Algorithm SHA256
 ```
-
-Alternatively, you can manually download weights using `curl` or `wget`:
-
 ```bash
-cd ai-engine/models
-curl -L -O https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov8n.pt
+# macOS (Terminal)
+curl -fL -o models/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
+shasum -a 256 models/yolov8n.pt
 ```
+
+The SHA-256 of the correct file is `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36`.
+
+The path is resolved from the `ai-engine` directory, so the engine can be started from anywhere. Set `YOLO_MODEL_PATH` to use other weights. If the file is missing, Ultralytics tries to download it; if the model cannot be loaded, the detector logs a `SYNTHETIC MODE` warning banner and detects nothing in real video.
 
 ### 2. ETA Prediction Model
 Train and serialize the Random Forest ETA regressor pipeline by running:

@@ -1,0 +1,168 @@
+@startuml EntityRelationshipDiagram
+!pragma layout smetana
+title SmartBus SL - Entity Relationship Diagram (keys and main columns)
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype polyline
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 40
+hide circle
+hide methods
+
+entity Admins #EBECEF {
+  <b>Id</b> : int <<PK>>
+  --
+  Username : nvarchar(100)
+  Role : nvarchar(50)
+}
+entity Buses #EBF5FB {
+  <b>BusId</b> : nvarchar(50) <<PK>>
+  --
+  RegistrationNumber : nvarchar(20)
+  Capacity : int
+  CurrentRouteId : nvarchar(50) <<FK>>
+}
+entity DriverAttendances #EAFAF1 {
+  <b>Id</b> : bigint <<PK>>
+  --
+  DriverId : int <<FK>>
+  AssignedBusId : nvarchar(50) <<FK>>
+  AssignedRouteId : nvarchar(50) <<FK>>
+  ClockInAtUtc : datetime2
+  ClockOutAtUtc : datetime2
+  Status : nvarchar(32)
+}
+entity Drivers #EAFAF1 {
+  <b>Id</b> : int <<PK>>
+  --
+  DriverNumber : nvarchar(50)
+  FullName : nvarchar(150)
+  NicNumber : nvarchar(20)
+  AssignedBusId : nvarchar(50) <<FK>>
+}
+entity GpsLocations #EAFAF1 {
+  <b>LocationId</b> : bigint <<PK>>
+  --
+  BusId : nvarchar(50) <<FK>>
+  Latitude : decimal(9,6)
+  Longitude : decimal(9,6)
+  SpeedKmh : decimal(5,2)
+}
+entity OccupancyLogs #EAFAF1 {
+  <b>LogId</b> : bigint <<PK>>
+  --
+  BusId : nvarchar(50) <<FK>>
+  InCount : int
+  OutCount : int
+  CurrentOccupancy : int
+  CrowdLevel : nvarchar(20)
+}
+entity PassengerFavorites #FDEDEC {
+  <b>Id</b> : int <<PK>>
+  --
+  PassengerId : int <<FK>>
+  Type : nvarchar(20)
+  RouteId : nvarchar(50) <<FK>>
+  StopId : nvarchar(50) <<FK>>
+}
+entity PassengerReviews #FDEDEC {
+  <b>Id</b> : int <<PK>>
+  --
+  PassengerId : int <<FK>>
+  Rating : int
+  Comment : nvarchar(500)
+}
+entity Passengers #FDEDEC {
+  <b>Id</b> : int <<PK>>
+  --
+  FullName : nvarchar(150)
+  Email : nvarchar(150)
+  WalletBalance : decimal(18,2)
+}
+entity Routes #EBF5FB {
+  <b>RouteId</b> : nvarchar(50) <<PK>>
+  --
+  RouteNumber : nvarchar(20)
+  Origin : nvarchar(100)
+  Destination : nvarchar(100)
+  TotalDistanceKm : decimal(8,2)
+}
+entity Schedules #EBF5FB {
+  <b>Id</b> : int <<PK>>
+  --
+  RouteId : nvarchar(50) <<FK>>
+  BusId : nvarchar(50) <<FK>>
+  DriverId : int <<FK>>
+  DepartureTime : time
+  Status : nvarchar(20)
+}
+entity Stops #EBF5FB {
+  <b>StopId</b> : nvarchar(50) <<PK>>
+  --
+  Name : nvarchar(100)
+  Latitude : decimal(9,6)
+  Longitude : decimal(9,6)
+  SequenceOrder : int
+  RouteId : nvarchar(50) <<FK>>
+}
+entity Tickets #FDEDEC {
+  <b>Id</b> : bigint <<PK>>
+  --
+  TicketNumber : nvarchar(50)
+  PassengerId : int <<FK>>
+  RouteId : nvarchar(50) <<FK>>
+  OriginStopId : nvarchar(50) <<FK>>
+  DestinationStopId : nvarchar(50) <<FK>>
+  FareAmount : decimal(18,2)
+  Status : nvarchar(20)
+  ExpiresAtUtc : datetime2
+  ValidatedByDriverId : int <<FK>>
+  ValidatedOnBusId : nvarchar(50) <<FK>>
+  ValidatedAtStopId : nvarchar(50) <<FK>>
+}
+entity TransitIncidents #EAFAF1 {
+  <b>IncidentId</b> : nvarchar(64) <<PK>>
+  --
+  Severity : nvarchar(32)
+  Status : nvarchar(32)
+  AffectedRouteId : nvarchar(50) <<FK>>
+  AffectedBusId : nvarchar(50) <<FK>>
+  ReportedByDriverId : int <<FK>>
+  ReportedAtUtc : datetime2
+}
+entity WalletTransactions #FDEDEC {
+  <b>Id</b> : bigint <<PK>>
+  --
+  PassengerId : int <<FK>>
+  Amount : decimal(18,2)
+  BalanceAfter : decimal(18,2)
+  Type : nvarchar(30)
+}
+Routes |o--o{ Buses
+Buses |o--o{ DriverAttendances
+Routes |o--o{ DriverAttendances
+Drivers ||--o{ DriverAttendances
+Buses |o--o{ Drivers
+Buses ||--o{ GpsLocations
+Buses ||--o{ OccupancyLogs
+Passengers ||--o{ PassengerFavorites
+Routes |o--o{ PassengerFavorites
+Stops |o--o{ PassengerFavorites
+Passengers ||--o{ PassengerReviews
+Buses |o--o{ Schedules
+Drivers |o--o{ Schedules
+Routes ||--o{ Schedules
+Routes ||--o{ Stops
+Stops |o--o{ Tickets
+Passengers ||--o{ Tickets
+Routes ||--o{ Tickets
+Drivers |o--o{ Tickets
+Buses |o--o{ Tickets
+Buses |o--o{ TransitIncidents
+Routes |o--o{ TransitIncidents
+Drivers |o--o{ TransitIncidents
+Passengers ||--o{ WalletTransactions
+@enduml

@@ -1,0 +1,76 @@
+@startuml SequenceDriverShiftClockInAndTripStart
+!pragma layout smetana
+title SmartBus SL - Driver Shift Clock-In & Trip Initialization (Part A of 2)
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+actor "Transit Driver" as Driver
+box "Driver Mobile Cockpit" #FEF9E7
+    participant "Driver UI\n(DriverTripView.jsx)" as DUI
+end box
+
+box "Backend API Tier" #EAFAF1
+    participant "Attendance API\n(DriverAttendance)" as AttAPI
+    participant "Trip API\n(DriverTripEndpoints)" as TripAPI
+    database "SQL Server 2022\n(SmartBusDb)" as DB
+end box
+
+== Phase 1: Driver Shift Clock-In ==
+Driver -> DUI: Tap "Clock In for Shift"
+activate DUI
+DUI -> AttAPI: POST /api/driver/attendance/clock-in\nHeader: Bearer {DriverJWT}\nPayload: {Latitude, Longitude}
+activate AttAPI
+
+AttAPI -> DB: INSERT INTO DriverAttendances (DriverId, ClockInTime, Status='Present')
+activate DB
+DB --> AttAPI: 201 Created (AttendanceId: 501)
+deactivate DB
+
+AttAPI --> DUI: 200 OK {status: "Present", clockInTime: "07:45:00 UTC"}
+deactivate AttAPI
+DUI --> Driver: Display "Active Shift - Roster Ready"
+deactivate DUI
+
+== Phase 2: Trip Initialization & Departure ==
+Driver -> DUI: View Daily Roster & Select Trip #108 (Route 750)
+activate DUI
+DUI -> TripAPI: GET /api/driver/trip/schedule
+activate TripAPI
+TripAPI -> DB: SELECT * FROM Schedules WHERE DriverId = {DriverId}
+activate DB
+DB --> TripAPI: Schedule #108 (Status: 'Scheduled')
+deactivate DB
+TripAPI --> DUI: Timetable Schedule Details
+deactivate TripAPI
+
+Driver -> DUI: Tap "Start Trip"
+DUI -> TripAPI: POST /api/driver/trip/108/start
+activate TripAPI
+TripAPI -> DB: UPDATE Schedules SET Status = 'Active', ActualDeparture = GETUTCDATE() WHERE Id = 108
+TripAPI -> DB: UPDATE Buses SET Status = 'Active' WHERE Id = '{AssignedBusId}'
+activate DB
+DB --> TripAPI: Rows Affected: 2
+deactivate DB
+TripAPI --> DUI: 200 OK {status: "Active", currentStopIndex: 0}
+deactivate TripAPI
+DUI --> Driver: Navigation Active (First Waypoint: Kaduwela Interchange)
+deactivate DUI
+
+note over Driver, DB: Continues in Part B: En Route Progression & Shift Conclusion
+@enduml

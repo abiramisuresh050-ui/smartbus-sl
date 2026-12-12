@@ -1,0 +1,65 @@
+@startuml StateMachineTicketLifecycle
+!pragma layout smetana
+title SmartBus SL - Digital Ticket Lifecycle State Machine (UML 2.5 A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+
+skinparam state {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    StartColor #27AE60
+    EndColor #C0392B
+}
+
+top to bottom direction
+
+[*] --> Active : **Purchase Ticket**\n[WalletBalance >= FareAmount]\n/ Deduct wallet balance,\nGenerate HMAC-SHA256 QR payload,\nSet ExpiresAtUtc = Now + 24h
+
+state Active #EBF5FB {
+    state "Unused / Stored" as Unused
+    state "Displayed for Scan" as Displayed
+    
+    [*] --> Unused
+    Unused --> Displayed : Commuter opens ticket in portal
+    Displayed --> Unused : Ticket screen closed
+}
+
+Active --> Validated : **Driver Contactless Scan**\n[HMAC signature valid && CurrentTime < ExpiresAtUtc]\n/ Set ValidatedAtUtc = GETUTCDATE(),\nRecord ValidatedByDriverId,\nCredit shift audit revenue
+
+Active --> Expired : **Time Threshold Elapsed**\n[CurrentTime >= ExpiresAtUtc && Status == 'Active']\n/ Invalidate barcode verification
+
+Active --> Cancelled : **Passenger Cancellation**\n[CurrentTime < ExpiresAtUtc && Status == 'Active']\n/ Credit FareAmount back to Passenger Wallet,\nInsert Refund WalletTransaction
+
+Validated --> [*] : **Transit Complete**\nBoarding audit finalized
+
+Expired --> [*] : **Archived**\nHistorical record retained
+
+Cancelled --> [*] : **Voided**\nFinancial ledger refunded
+
+note right of Active
+  **Active Ticket Invariants:**
+  - Status = 'Active'
+  - Valid for boarding on assigned route
+  - Cryptographically verifiable offline
+  - Standard validity: 24 hours
+end note
+
+note right of Validated
+  **Anti-Fraud Invariant:**
+  - Status = 'Validated'
+  - Re-scanning triggers HTTP 400
+  - Prevents multi-boarding & replay attacks
+end note
+
+note right of Cancelled
+  **Financial Invariant:**
+  - Atomic wallet credit transaction
+  - Prevents double-spend or void after boarding
+end note
+
+@enduml

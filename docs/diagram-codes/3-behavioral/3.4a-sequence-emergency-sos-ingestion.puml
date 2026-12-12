@@ -1,0 +1,51 @@
+@startuml SequenceEmergencySosIngestion
+!pragma layout smetana
+title SmartBus SL - Emergency SOS Panic Signal Ingestion (Part A of 2)
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+skinparam maxMessageSize 65
+
+skinparam sequence {
+    ArrowColor #2C3E50
+    ActorBorderColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    LifeLineBackgroundColor #F2F4F4
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+    BoxBorderColor #BDC3C7
+}
+
+autonumber "<b>[00]</b>"
+
+actor "Transit Driver" as Driver
+box "Driver Mobile Console" #FEF9E7
+    participant "Driver Cockpit\n(DriverSosModal.jsx)" as DUI
+end box
+
+box "Backend & Persistence" #EAFAF1
+    participant "Driver Incident API\n(DriverIncidentEndpoints)" as DriverAPI
+    database "SQL Server 2022\n(TransitIncidents)" as DB
+end box
+
+== Phase 1: High-Priority Emergency SOS Ingestion ==
+Driver -> DUI: Press and hold "EMERGENCY SOS" Button (3s)
+activate DUI
+DUI -> DUI: Capture GPS Coordinates (Lat: 6.9147, Lon: 79.9729)
+DUI -> DriverAPI: POST /api/driver/incidents/sos\nHeader: Bearer {DriverJWT}\nPayload: {Latitude, Longitude, Reason: "Emergency"}
+activate DriverAPI
+
+DriverAPI -> DB: INSERT INTO TransitIncidents (\nIncidentId = 'SOS-20261103-X89B1',\nDriverId = 12, BusId = 'BUS-01', RouteId = 'ROUTE-750',\nSeverity = 'Critical', Status = 'Open',\nReportedAt = GETUTCDATE(), Latitude = 6.9147, Longitude = 79.9729)
+activate DB
+DB --> DriverAPI: 201 Created (Id: 88, IncidentId: 'SOS-20261103-X89B1')
+deactivate DB
+
+DriverAPI --> DUI: 200 OK {success: true, incidentId: "SOS-...", message: "Emergency team notified"}
+deactivate DriverAPI
+DUI --> Driver: Screen pulses RED with emergency hotlines (119 / 1990)
+deactivate DUI
+
+note over Driver, DB: Continues in Part B: Dispatcher Triage & Incident Resolution
+@enduml

@@ -1,0 +1,57 @@
+@startuml SequenceEdgeTelemetryIngestion
+!pragma layout smetana
+title SmartBus SL - Sending Crowd Counts to the Server
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam maxMessageSize 250
+skinparam sequence {
+    ArrowColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+}
+autonumber
+
+participant "Camera or\nvideo source" as Cam
+participant "Python program\n(YOLOv8n + IoU and\ncentroid tracker)" as Edge
+participant "Line counter\n(counter.py)" as Ctr
+participant "ASP.NET API" as API
+database "SQL Server" as DB
+participant "Admin map" as UI
+
+== Counting (every frame) ==
+Cam -> Edge : video frame
+Edge -> Edge : detect people (confidence >= 0.45)\nand track them
+Edge -> Ctr : tracks, frame size
+Ctr --> Edge : in, out, occupancy, crowd level
+
+== Sending (separate thread, every 5 seconds) ==
+loop every 5 seconds
+    Edge -> API : POST /api/buses/{id}/occupancy\nheader X-API-KEY; counts, crowd level, time (UTC)
+    alt key missing or wrong
+        API --> Edge : 401 Unauthorized
+    else key accepted
+        API -> DB : read bus and latest record
+        DB --> API : capacity, previous crowd level
+        API -> API : limit occupancy, apply crowd rule
+        API -> DB : insert into OccupancyLogs
+        API --> Edge : 200 OK (stored occupancy)
+    end
+end
+opt phone camera with a GPS fix
+    Edge -> API : POST /api/buses/{id}/location\nheader X-API-KEY; latitude, longitude, speed
+    API -> DB : insert into GpsLocations
+    API --> Edge : 200 OK
+end
+
+== Live map ==
+loop every 5 seconds (default)
+    UI -> API : GET /api/admin/tracking/live
+    API -> DB : latest position and occupancy of each bus
+    DB --> API : rows
+    API --> UI : bus list
+    UI -> UI : update markers
+end
+@enduml

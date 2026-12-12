@@ -1,0 +1,61 @@
+@startuml SequenceQrTicketingAndValidation
+!pragma layout smetana
+title SmartBus SL - Buying and Checking a QR Ticket
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam maxMessageSize 250
+skinparam sequence {
+    ArrowColor #2C3E50
+    LifeLineBorderColor #7F8C8D
+    ParticipantBorderColor #2C3E50
+    ParticipantBackgroundColor #EBF5FB
+}
+autonumber
+
+actor "Passenger" as User
+participant "Passenger\ntickets page" as PUI
+actor "Driver" as Drv
+participant "Driver\nscanner page" as DUI
+participant "ASP.NET API" as API
+participant "Ticket security\nhelper" as Sec
+database "SQL Server" as DB
+
+== Purchase ==
+User -> PUI : choose route, stops and ticket type
+PUI -> API : POST /api/passenger/tickets/purchase\nrouteId, originStopId, destinationStopId,\nticketType, paymentSource
+API -> DB : read passenger, route and stops
+DB --> API : balance, distance
+API -> API : calculate fare
+alt paying from wallet and balance is too low
+    API --> PUI : 400 Bad Request (insufficient balance)
+else payment accepted
+    API -> Sec : make ticket number and QR text
+    Sec --> API : text signed with HMAC-SHA256\nusing the secret key
+    API -> DB : save ticket (Active), wallet debit\nand transaction together
+    API --> PUI : 201 Created (ticket, QR text, expiry)
+    PUI --> User : show static QR code
+end
+
+== Boarding ==
+User -> Drv : shows QR code
+Drv -> DUI : scans code
+DUI -> API : POST /api/driver/validator/scan\nqrPayload, busId
+API -> Sec : check signature
+Sec --> API : result
+alt signature wrong
+    API --> DUI : 200 OK, IsValid = false (INVALID_QR)
+else signature accepted
+    API -> DB : read ticket
+    DB --> API : ticket
+    alt unknown, used, cancelled, expired or wrong route
+        API --> DUI : 200 OK, IsValid = false (reason code)
+        DUI --> Drv : show the reason
+    else active ticket
+        API -> DB : set Validated (time, driver, bus)\nand add one boarding to OccupancyLogs
+        API --> DUI : 200 OK, IsValid = true
+        DUI --> Drv : "Welcome Aboard"
+    end
+end
+@enduml

@@ -1,0 +1,35 @@
+@startuml HighLevelSystemArchitecture
+!pragma layout smetana
+title SmartBus SL - System Architecture
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 11
+
+package "Web application (React 18, Vite)" {
+    rectangle "Admin portal\nfleet map, routes, buses,\nschedules, incidents" as A #FDEDEC
+    rectangle "Driver portal\ntrips, attendance,\nQR scanner, SOS" as D #FDEDEC
+    rectangle "Passenger portal\nroute finder, crowd level,\nwallet, QR tickets" as P #FDEDEC
+}
+
+rectangle "ASP.NET Core 10 Web API\n23 endpoint modules, JWT sign-in with roles\nX-API-KEY check for bus devices\nfleet simulator (Route 750)\nETA table model, route geometry service\nEntity Framework Core 10" as API #EAFAF1
+
+database "SQL Server 2022 (SmartBusDb)\n15 tables" as DB #EBF5FB
+
+package "On the bus" {
+    node "Android phone (IP Webcam)\nvideo and GPS" as Cam #FEF9E7
+    node "Laptop or PC: Python 3.12 program\nYOLOv8n person detection\nIoU and centroid tracker\nline crossing and crowd level" as Edge #FEF9E7
+}
+
+cloud "OSRM server\nroad paths" as OSRM
+
+A <--> API : REST with JWT
+D <--> API : REST with JWT
+P <--> API : REST with JWT
+Cam -right-> Edge : video, GPS\n(Wi-Fi)
+Edge -up-> API : occupancy and location\nwith X-API-KEY
+API <--> DB : port 1433
+API -right-> OSRM : HTTP
+@enduml

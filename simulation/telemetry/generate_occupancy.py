@@ -11,7 +11,7 @@ def generate_occupancy_event(capacity: int = 54, prev_passengers: int = 15) -> D
     new_occupancy = max(0, min(capacity, prev_passengers + in_delta - out_delta))
     rate = round((new_occupancy / capacity) * 100.0, 2)
 
-    level = "Low" if rate < 40.0 else ("Moderate" if rate < 80.0 else "Crowded")
+    level = "Low" if rate < 50.0 else ("Moderate" if rate < 85.0 else "Crowded")
 
     return {
         "inCountDelta": in_delta,

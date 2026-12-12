@@ -1,0 +1,75 @@
+@startuml StateMachineCrowdDensityHysteresis
+!pragma layout smetana
+title SmartBus SL - Crowd Density Hysteresis State Flow (UML 2.5 A4 Portrait)
+
+' === A4 PORTRAIT FORMATTING & STYLING ===
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Arial"
+skinparam defaultFontSize 9
+
+skinparam state {
+    BackgroundColor #FFFFFF
+    BorderColor #2C3E50
+    BorderThickness 1.2
+    StartColor #27AE60
+    EndColor #C0392B
+}
+
+top to bottom direction
+
+[*] --> Low : **Initialization / Terminal Reset**\n/ CurrentOccupancy = 0, Rate = 0.0%
+
+state "Low Density (< 50%)" as Low #D4EFDF {
+    state "Abundant Seating" as LowSeats
+    LowSeats : Occupancy Rate < 50.0%
+    LowSeats : UI Indicator: Emerald Green
+}
+
+state "Moderate Density (50% - 85%)" as Moderate #FCF3CF {
+    state "Standing Room Only" as ModStanding
+    ModStanding : Deadband retention in [47.0%, 49.9%]
+    ModStanding : UI Indicator: Amber / Yellow
+}
+
+state "Crowded Density (>= 85%)" as Crowded #FADBD8 {
+    state "Near Maximum Capacity" as CrowdPeak
+    CrowdPeak : Deadband retention in [82.0%, 84.9%]
+    CrowdPeak : UI Indicator: Crimson Red
+}
+
+' === ESCALATING TRANSITIONS (NOMINAL THRESHOLDS) ===
+Low --> Moderate : **Boarding Event (IN)**\n[OccupancyRate >= 50.0%]
+Low --> Crowded : **Surge Multi-Boarding (IN)**\n[OccupancyRate >= 85.0%]
+Moderate --> Crowded : **Boarding Event (IN)**\n[OccupancyRate >= 85.0%]
+
+' === DE-ESCALATING TRANSITIONS (HYSTERESIS BUFFER = 3.0%) ===
+Crowded --> Moderate : **Alighting Event (OUT)**\n[OccupancyRate < 82.0% (85.0% - 3.0%)]
+Crowded --> Low : **Major Terminal Alighting**\n[OccupancyRate < 47.0% (50.0% - 3.0%)]
+Moderate --> Low : **Alighting Event (OUT)**\n[OccupancyRate < 47.0% (50.0% - 3.0%)]
+
+' === SENSOR DRIFT RESET ===
+Low --> Low : Driver Reset / Zero Drift\n/ Occupancy = 0
+Moderate --> Low : Driver Reset / Zero Drift\n/ Occupancy = 0
+Crowded --> Low : Driver Reset / Zero Drift\n/ Occupancy = 0
+
+note right of Low
+  **Nominal Range:** < 50%
+  No crowding expected.
+end note
+
+note right of Moderate
+  **Hysteresis Deadband:**
+  Retains Moderate state if
+  rate oscillates in [47.0%, 49.9%]
+  Prevents boundary flickering.
+end note
+
+note right of Crowded
+  **Hysteresis Deadband:**
+  Retains Crowded state if
+  rate oscillates in [82.0%, 84.9%]
+  Prevents boundary flickering.
+end note
+
+@enduml
