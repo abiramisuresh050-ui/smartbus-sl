@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SmartBus.API.Endpoints;
+using SmartBus.Application.Common;
+using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.Tracking.DTOs;
 using SmartBus.Domain.Entities;
 using SmartBus.Infrastructure.Data;
@@ -325,19 +327,24 @@ public class TrackingManagementTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
     }
 
-    [Fact]
-    public async Task AdvanceSimulationStep_AdvancesActiveFleetBuses()
+    private sealed class FakeRoadPaths(int pointsPerLeg) : IRoadPathProvider
+    {
+        public Task<IReadOnlyList<IReadOnlyList<double[]>>> GetSegmentsAsync(IReadOnlyList<Stop> orderedStops) =>
+            Task.FromResult<IReadOnlyList<IReadOnlyList<double[]>>>(orderedStops.Skip(1)
+                .Select(s => (IReadOnlyList<double[]>)Enumerable.Range(0, pointsPerLeg).Select(_ => RoadPaths.Point(s)).ToList())
+                .ToList());
+    }
+
+    [Theory]
+    [InlineData(2, false)] // straight fallback: each leg is only its two stops
+    [InlineData(5, true)]
+    public async Task GetCorridorMapOverlays_SaysWhetherThePathFollowsTheRoad(int pointsPerLeg, bool expected)
     {
         using var db = CreateDbContext();
 
-        var result = await AdminTrackingEndpoints.AdvanceSimulationStep(db);
+        var result = await AdminTrackingEndpoints.GetCorridorMapOverlays(db, new FakeRoadPaths(pointsPerLeg));
 
-        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
-        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
-
-        // 2 active buses assigned to ROUTE-100 should have received new pings
-        var count = await db.GpsLocations.CountAsync();
-        Assert.True(count >= 4); // 2 seeded initially + 2 new simulation steps
+        var ok = Assert.IsType<Ok<List<RouteCorridorMapDto>>>(result);
+        Assert.All(ok.Value!, corridor => Assert.Equal(expected, corridor.IsRoadPath));
     }
 }
-

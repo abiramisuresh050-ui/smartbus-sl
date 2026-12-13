@@ -32,6 +32,10 @@ import {
   Radio,
 } from 'lucide-react';
 
+// Two recorded positions further apart than this are a jump, not travel: a bus covers about 400 m
+// in the longest simulator interval (30 s)
+const MAX_TRAIL_STEP_METERS = 500;
+
 export default function AdminTrackingPage() {
   const [telemetry, setTelemetry] = useState([]);
   const [corridors, setCorridors] = useState([]);
@@ -45,10 +49,8 @@ export default function AdminTrackingPage() {
 
   // Auto-refresh interval (in seconds)
   const [refreshInterval, setRefreshInterval] = useState(5);
-  // Auto-simulation toggle
+  // Simulation panel visibility
   const [showSimStudio, setShowSimStudio] = useState(true);
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [simulationLoading, setSimulationLoading] = useState(false);
 
   // Map refs
   const mapContainerRef = useRef(null);
@@ -56,6 +58,8 @@ export default function AdminTrackingPage() {
   const markersRef = useRef({});
   const polylinesRef = useRef([]);
   const breadcrumbLineRef = useRef(null);
+  // True once every route line follows the road; until then each refresh asks for the lines again
+  const roadLinesReadyRef = useRef(false);
 
   // Auto-dismiss feedback
   useEffect(() => {
@@ -73,10 +77,13 @@ export default function AdminTrackingPage() {
     try {
       const [telemetryData, corridorsData] = await Promise.all([
         trackingService.getLiveTelemetry(),
-        corridors.length === 0 ? trackingService.getCorridors() : Promise.resolve(corridors),
+        roadLinesReadyRef.current ? Promise.resolve(null) : trackingService.getCorridors(),
       ]);
       setTelemetry(telemetryData);
-      if (corridors.length === 0) setCorridors(corridorsData);
+      if (corridorsData) {
+        setCorridors(corridorsData);
+        roadLinesReadyRef.current = corridorsData.length > 0 && corridorsData.every((c) => c.isRoadPath);
+      }
     } catch (err) {
       console.error('Failed to load live tracking data:', err);
       if (!isBackground) {
@@ -103,40 +110,6 @@ export default function AdminTrackingPage() {
 
     return () => clearInterval(intervalId);
   }, [refreshInterval]);
-
-  // Periodic simulation step
-  useEffect(() => {
-    if (!isSimulating) return;
-
-    const simInterval = setInterval(async () => {
-      try {
-        await trackingService.advanceSimulation();
-        fetchTelemetryData(true);
-      } catch (err) {
-        console.error('Simulation step error:', err);
-      }
-    }, 3500);
-
-    return () => clearInterval(simInterval);
-  }, [isSimulating]);
-
-  // One-click manual simulation step
-  const handleManualSimulateStep = async () => {
-    setSimulationLoading(true);
-    try {
-      const result = await trackingService.advanceSimulation();
-      setFeedback({
-        type: 'success',
-        message: result.message || 'Advanced fleet simulation step successfully!',
-      });
-      await fetchTelemetryData(true);
-    } catch (err) {
-      console.error('Failed to step simulation:', err);
-      setFeedback({ type: 'error', message: 'Could not advance simulation.' });
-    } finally {
-      setSimulationLoading(false);
-    }
-  };
 
   // -------------------------------------------------------------------------
   // LEAFLET MAP INITIALIZATION & TILE SETUP
@@ -369,7 +342,14 @@ export default function AdminTrackingPage() {
 
       if (history.length > 1) {
         const coords = history.map((p) => [parseFloat(p.latitude), parseFloat(p.longitude)]);
-        const line = L.polyline(coords, {
+        // Start a new piece after a jump (simulator reset or restart) instead of drawing a line across the map
+        const pieces = [[]];
+        coords.forEach((point, i) => {
+          if (i > 0 && map.distance(coords[i - 1], point) > MAX_TRAIL_STEP_METERS) pieces.push([]);
+          pieces[pieces.length - 1].push(point);
+        });
+
+        const line = L.polyline(pieces, {
           color: '#10b981',
           weight: 4,
           opacity: 0.8,

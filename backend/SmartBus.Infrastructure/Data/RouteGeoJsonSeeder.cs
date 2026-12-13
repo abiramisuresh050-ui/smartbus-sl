@@ -18,7 +18,8 @@ namespace SmartBus.Infrastructure.Data;
 /// A route may leave out its first stop when it starts where another route in the file starts.
 /// A route may carry "distance_km" and "duration_min"; those are used as written. Otherwise the distance is
 /// the straight lines between stops x 1.3 and the duration is an estimate (distance at 20 km/h).
-/// Two demo buses per route get made-up registration numbers.
+/// Two demo buses per route get made-up registration numbers, and each gets a demo driver
+/// (DRV-JAF-750-01, password "Driver@123").
 ///
 /// Run from backend/SmartBus.API:
 ///     dotnet run -- seed-routes                    (Jaffna file)
@@ -34,6 +35,7 @@ public static class RouteGeoJsonSeeder
     private const double DetourFactor = 1.3;   // straight line to road distance
     private const double AverageKmh = 20;      // includes stops, like the Colombo and Kandy seeds
     private const int BusesPerRoute = 2;
+    private const string DemoDriverPassword = "Driver@123";
 
     private sealed record StopPlan(string StopId, string Name, double Latitude, double Longitude, int Order);
     private sealed record BusPlan(string BusId, string Registration);
@@ -187,6 +189,8 @@ public static class RouteGeoJsonSeeder
 
     private static async Task WriteAsync(SmartBusDbContext db, List<RoutePlan> plan, bool update)
     {
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(DemoDriverPassword);
+
         // One SaveChanges: all or nothing
         foreach (var r in plan)
         {
@@ -223,12 +227,38 @@ public static class RouteGeoJsonSeeder
 
             foreach (var b in r.Buses)
             {
-                if (await db.Buses.AnyAsync(x => x.BusId == b.BusId)) continue;
-                db.Buses.Add(new Bus { BusId = b.BusId, RegistrationNumber = b.Registration, Capacity = 54, IsActive = true, CurrentRouteId = r.RouteId });
-                Console.WriteLine($"  added {b.BusId}");
+                if (!await db.Buses.AnyAsync(x => x.BusId == b.BusId))
+                {
+                    db.Buses.Add(new Bus { BusId = b.BusId, RegistrationNumber = b.Registration, Capacity = 54, IsActive = true, CurrentRouteId = r.RouteId });
+                    Console.WriteLine($"  added {b.BusId}");
+                }
+                await AddDemoDriverAsync(db, b, passwordHash);
             }
         }
         await db.SaveChangesAsync();
+    }
+
+    // Only for a demo bus that has no driver, so an admin's own assignments are never changed
+    private static async Task AddDemoDriverAsync(SmartBusDbContext db, BusPlan bus, string passwordHash)
+    {
+        var suffix = bus.BusId["BUS-".Length..]; // JAF-750-01
+        var number = $"DRV-{suffix}";
+        if (await db.Drivers.AnyAsync(d => d.DriverNumber == number || d.AssignedBusId == bus.BusId)) return;
+
+        db.Drivers.Add(new Driver
+        {
+            DriverNumber = number,
+            FullName = $"Demo Driver {bus.Registration["DEMO-".Length..]}",
+            NicNumber = $"DEMO-{suffix}",
+            LicenseNumber = $"DEMO-DL-{suffix}",
+            ContactNumber = "0000000000",
+            Email = $"driver.{suffix.ToLowerInvariant()}@example.com",
+            PasswordHash = passwordHash,
+            MustChangePassword = false,
+            IsActive = true,
+            AssignedBusId = bus.BusId
+        });
+        Console.WriteLine($"  added driver {number} for {bus.BusId}");
     }
 
     private static double HaversineKm(double lon1, double lat1, double lon2, double lat2)

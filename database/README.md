@@ -87,14 +87,14 @@ When seeded via `seed_data.sql` or `DatabaseSeeder.cs`, the initial accounts are
 | User Persona | Username / Identifier | Password | Default Role | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **System Admin** | `admin` (or `admin@smartbus.lk`) | `Admin@1234!` | `Admin` | Full fleet & corridor control |
-| **Transit Driver** | `DRV-750-01` | `Driver@1234!` | `Driver` | Assigned to Bus `BUS-750-01` |
+| **Transit Driver** | `DRV-750-01` | `Driver@123` | `Driver` | Assigned to Bus `BUS-750-01` |
 | **Public Passenger** | Self-register via UI | User chosen | `Passenger` | Wallet initialized at 0.00 LKR |
 
 ---
 
 ## 🚌 Optional: Route 654 (Kandy to Digana)
 
-[`seed/seed_route_654.py`](seed/seed_route_654.py) adds the route, 16 stops and two demo buses, matching the data used in the ETA experiment. It can be run more than once.
+[`seed/seed_route_654.py`](seed/seed_route_654.py) adds the route, 16 stops and two demo buses with a demo driver each (`DRV-654-01` and `-02`, password `Driver@123`), matching the data used in the ETA experiment. It can be run more than once.
 
 It needs the [Kandy dataset](https://www.kaggle.com/datasets/shiveswarranr/bus-travel-time-data) extracted into `data/raw/kandy/` (not committed, because its licence is not open), `pip install pyodbc`, and Microsoft ODBC Driver 18. Start the backend once first so the tables exist, then follow the command at the top of the script.
 
@@ -102,7 +102,7 @@ It needs the [Kandy dataset](https://www.kaggle.com/datasets/shiveswarranr/bus-t
 
 ## 🗺️ Optional: Jaffna routes (750, 769, 782)
 
-The .NET loader [`RouteGeoJsonSeeder`](../backend/SmartBus.Infrastructure/Data/RouteGeoJsonSeeder.cs) loads routes and stops from a GeoJSON file, by default [`seed/data/jaffna_routes.geojson`](seed/data/jaffna_routes.geojson): Jaffna to Point Pedro (750), to Kankesanthurai (769) and to Karainagar (782), 36 stops and two demo buses per route. It never changes or deletes existing rows, so it can be run more than once.
+The .NET loader [`RouteGeoJsonSeeder`](../backend/SmartBus.Infrastructure/Data/RouteGeoJsonSeeder.cs) loads routes and stops from a GeoJSON file, by default [`seed/data/jaffna_routes.geojson`](seed/data/jaffna_routes.geojson): Jaffna to Point Pedro (750), to Kankesanthurai (769) and to Karainagar (782), 36 stops and two demo buses per route, each with a demo driver (`DRV-JAF-750-01` and so on, password `Driver@123`). It never changes or deletes existing rows, so it can be run more than once.
 
 - **Ids** carry the region so they cannot clash with Colombo's route 750: `ROUTE-JAF-750`, `STOP-JAF750-01`, `BUS-JAF-750-01`. Passengers still see the real route number, 750, with the route name (Jaffna → Point Pedro).
 - **Distance and duration** are written per route in the GeoJSON (`distance_km`, `duration_min`: 31 km / 90 min, 16.5 km / 45 min, 28 km / 60 min for a typical stopping bus). A route without them gets a distance of straight lines x 1.3 and a duration estimated at 20 km/h. Existing routes are left alone; run with `--update` to correct their distance and duration. Demo bus registrations are made up (`DEMO-J7501`).

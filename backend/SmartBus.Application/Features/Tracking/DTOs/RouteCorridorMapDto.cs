@@ -20,5 +20,7 @@ public class RouteCorridorMapDto
     public List<CorridorStopMapDto> Stops { get; set; } = new();
     /// <summary>Road geometry through the stops as [latitude, longitude] points.</summary>
     public List<double[]> Path { get; set; } = new();
+    /// <summary>False while <see cref="Path"/> is straight lines because road routing was unavailable.</summary>
+    public bool IsRoadPath { get; set; }
 }
 
