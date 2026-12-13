@@ -32,14 +32,6 @@ export const trackingService = {
     const response = await api.post('/admin/tracking/ping', pingData);
     return response.data;
   },
-
-  /**
-   * Trigger simulated movement step along route waypoints (for interactive testing & demo)
-   */
-  async advanceSimulation() {
-    const response = await api.post('/admin/tracking/simulate-step');
-    return response.data;
-  },
 };
 
 export default trackingService;

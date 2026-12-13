@@ -36,11 +36,6 @@ public static class AdminTrackingEndpoints
             .WithName("IngestGpsPing")
             .WithSummary("Ingest a real-time GPS coordinate and speed reading for a transit vehicle");
 
-        // Advance simulation step (for testing & interactive demo)
-        group.MapPost("/simulate-step", AdvanceSimulationStep)
-            .WithName("AdvanceSimulationStep")
-            .WithSummary("Advance simulated fleet movement along route waypoint corridors");
-
         return app;
     }
 
@@ -194,6 +189,8 @@ public static class AdminTrackingEndpoints
             {
                 var segments = await roadPaths.GetSegmentsAsync(route.Stops.OrderBy(s => s.SequenceOrder).ToList());
                 dto.Path = segments.SelectMany(s => s).ToList();
+                // A straight fallback leg is just its two stops; a road leg has more points
+                dto.IsRoadPath = segments.All(s => s.Count > 2);
             }
         }
 
@@ -329,115 +326,4 @@ public static class AdminTrackingEndpoints
 
         return Results.Ok(dto);
     }
-
-    public static async Task<IResult> AdvanceSimulationStep(IApplicationDbContext db)
-    {
-        var activeBuses = await db.Buses
-            .Include(b => b.CurrentRoute)
-                .ThenInclude(r => r!.Stops)
-            .Where(b => b.IsActive && b.CurrentRouteId != null && b.CurrentRoute!.Stops.Any())
-            .ToListAsync();
-
-        if (!activeBuses.Any())
-        {
-            return Results.Ok(new { message = "No active fleet buses assigned to routes with waypoints.", updatedCount = 0 });
-        }
-
-        var now = DateTime.UtcNow;
-        var rnd = new Random();
-        var updatedCount = 0;
-        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
-
-        foreach (var bus in activeBuses)
-        {
-            if (driverTracked.Contains(bus.BusId)) continue;
-
-            var stops = bus.CurrentRoute!.Stops.OrderBy(s => s.SequenceOrder).ToList();
-            if (stops.Count == 0) continue;
-
-            // Get last location
-            var lastGps = await db.GpsLocations
-                .Where(g => g.BusId == bus.BusId)
-                .OrderByDescending(g => g.RecordedAtUtc)
-                .FirstOrDefaultAsync();
-
-            decimal nextLat, nextLng;
-            decimal nextSpeed = rnd.Next(25, 52); // Realistic city speed 25-50 km/h
-
-            if (lastGps == null)
-            {
-                // Start at origin stop with minor jitter
-                nextLat = stops[0].Latitude + (decimal)(rnd.NextDouble() * 0.0006 - 0.0003);
-                nextLng = stops[0].Longitude + (decimal)(rnd.NextDouble() * 0.0006 - 0.0003);
-            }
-            else
-            {
-                // Advance towards nearest or next stop
-                // Simple interpolation step along stops sequence
-                var closestStopIdx = 0;
-                double minDistance = double.MaxValue;
-                for (int i = 0; i < stops.Count; i++)
-                {
-                    double dLat = (double)(stops[i].Latitude - lastGps.Latitude);
-                    double dLng = (double)(stops[i].Longitude - lastGps.Longitude);
-                    double dist = dLat * dLat + dLng * dLng;
-                    if (dist < minDistance)
-                    {
-                        minDistance = dist;
-                        closestStopIdx = i;
-                    }
-                }
-
-                int targetStopIdx = (closestStopIdx + 1) % stops.Count;
-                var targetStop = stops[targetStopIdx];
-
-                // Interpolate 15% towards target stop
-                decimal stepRatio = 0.18m;
-                nextLat = lastGps.Latitude + (targetStop.Latitude - lastGps.Latitude) * stepRatio;
-                nextLng = lastGps.Longitude + (targetStop.Longitude - lastGps.Longitude) * stepRatio;
-            }
-
-            var gps = new GpsLocation
-            {
-                BusId = bus.BusId,
-                Latitude = Math.Round(nextLat, 6),
-                Longitude = Math.Round(nextLng, 6),
-                SpeedKmh = nextSpeed,
-                RecordedAtUtc = now,
-                Source = GpsSource.Simulator
-            };
-            db.GpsLocations.Add(gps);
-
-            // Random realistic occupancy
-            int occ = rnd.Next(12, Math.Max(15, bus.Capacity - 5));
-            decimal occRate = Math.Round((decimal)occ / bus.Capacity * 100, 1);
-            var previousLevel = await db.OccupancyLogs
-                .Where(o => o.BusId == bus.BusId)
-                .OrderByDescending(o => o.RecordedAtUtc)
-                .Select(o => o.CrowdLevel)
-                .FirstOrDefaultAsync();
-            string crowd = CrowdLevels.Classify(occRate, previousLevel);
-
-            var occLog = new OccupancyLog
-            {
-                BusId = bus.BusId,
-                CurrentOccupancy = occ,
-                OccupancyRate = occRate,
-                CrowdLevel = crowd,
-                RecordedAtUtc = now
-            };
-            db.OccupancyLogs.Add(occLog);
-            updatedCount++;
-        }
-
-        await db.SaveChangesAsync();
-
-        return Results.Ok(new
-        {
-            message = $"Simulation advanced {updatedCount} active fleet buses with live GPS & telemetry.",
-            updatedCount,
-            timestampUtc = now
-        });
-    }
 }
-

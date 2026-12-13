@@ -108,7 +108,7 @@ If the page does not load, allow the port through the firewall (Windows: accept 
 
 ### 3. Test Credentials
 - **Admin**: `admin` / `Admin@1234!`
-- **Driver**: `DRV-750-01` / `Driver@1234!`
+- **Driver**: `DRV-750-01` / `Driver@123`
 - **Passenger**: Self-registration available via `/passenger/register`
 
 ---

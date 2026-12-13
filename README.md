@@ -87,7 +87,7 @@ Each component in the repository maintains its own dedicated, detailed documenta
 | Subsystem | Directory | Focus & Contents |
 | :--- | :--- | :--- |
 | **Setup guide** | [`SETUP.md`](SETUP.md) | Install and check commands per operating system, running, verification, IP Webcam phone setup and troubleshooting. |
-| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 23 endpoint modules, JWT RBAC, and **312 xUnit integration tests**. |
+| **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 23 endpoint modules, JWT RBAC, and **313 xUnit integration tests**. |
 | **Frontend Client** | [`frontend/README.md`](frontend/README.md) | React 18, Vite, Tailwind CSS, Leaflet maps, QR code display, and the 3 user portals (Admin, Driver, Passenger). |
 | **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **18 unit tests**, and line-crossing benchmark. |
 | **Database** | [`database/README.md`](database/README.md) | SQL Server 2022 setup, DDL schema scripts (`init_db.sql`), 15 relational entities, and seeded accounts. |
@@ -140,7 +140,7 @@ The SmartBus SL project incorporates an automated test harness covering backend 
 ========================================================================================
                           SMARTBUS SL TEST SUITE SUMMARY
 ========================================================================================
- 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 312 Tests | 312 Passed | 0 Failed
+ 1. ASP.NET Core xUnit Test Suite (.NET 10.0)      : 313 Tests | 313 Passed | 0 Failed
  2. Python Edge Vision & Sensor Suite (unittest)   :  18 Tests |  18 Passed | 0 Failed
  3. Edge Line-Crossing Ground-Truth Benchmark      :   6 Tests |   6 Passed | 0 Failed
  4. React Frontend Production Build (Vite 6.4.5)   :   1 Build |   1 Passed | 0 Failed
@@ -149,7 +149,7 @@ The SmartBus SL project incorporates an automated test harness covering backend 
 
 ### Quick Test Commands
 ```bash
-# Run all backend xUnit tests (312 tests)
+# Run all backend xUnit tests (313 tests)
 dotnet test backend/SmartBus.sln
 
 # Run all edge vision & IP webcam unit tests (18 tests)

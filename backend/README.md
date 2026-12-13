@@ -26,7 +26,7 @@ backend/
 │   ├── Data/                # SmartBusDbContext, EF Core migrations, DatabaseSeeder, RouteGeoJsonSeeder
 │   └── Authentication/      # JwtTokenGenerator (HMAC-SHA256), password policies
 │
-├── SmartBus.Tests/          # Automated test harness (312 unit & integration tests)
+├── SmartBus.Tests/          # Automated test harness (313 unit & integration tests)
 │   └── *.cs                 # 22 Test suites executed via xUnit and InMemory EF Core
 │
 └── SmartBus.sln             # Solution file
@@ -128,7 +128,7 @@ Details: [`database/README.md`](../database/README.md).
 
 ## 🧪 Automated Testing (xUnit)
 
-The backend features an automated test suite with **312 integration and unit tests** verifying minimal API endpoints, transactional database mutations, cascading deletes, JWT token security, and simulation algorithms. Tests run against an isolated **In-Memory EF Core database** requiring no external network dependencies.
+The backend features an automated test suite with **313 integration and unit tests** verifying minimal API endpoints, transactional database mutations, cascading deletes, JWT token security, and simulation algorithms. Tests run against an isolated **In-Memory EF Core database** requiring no external network dependencies.
 
 ### Run All Backend Tests
 ```bash
@@ -140,7 +140,7 @@ dotnet test SmartBus.sln
 ```text
 Starting test execution, please wait...
 A total of 1 test files matched the specified pattern.
-Passed!  - Failed: 0, Passed: 312, Skipped: 0, Total: 312, Duration: 14 s - SmartBus.Tests.dll (net10.0)
+Passed!  - Failed: 0, Passed: 313, Skipped: 0, Total: 313, Duration: 14 s - SmartBus.Tests.dll (net10.0)
 ```
 
 ### Key Tested Areas
