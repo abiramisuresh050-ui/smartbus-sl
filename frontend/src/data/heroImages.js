@@ -1,13 +1,13 @@
-// Illustrations made for this project, so no attribution is required.
-// Sources (full size) are in frontend/design-source/.
+// Real Sri Lankan bus photographs processed for web delivery.
+// Full-resolution originals are kept in frontend/design-source/.
 export const HERO_ILLUSTRATION = {
   src: '/images/hero-landing.webp',
   srcSmall: '/images/hero-landing-960.webp',
-  alt: 'Illustration of a bus driving along a night city road with a glowing route line and stop markers',
+  alt: 'Red Sri Lanka Transport Board bus driving along a tree-lined road',
 };
 
 export const ABOUT_BANNER = {
   src: '/images/about-banner.webp',
   srcSmall: '/images/about-banner-960.webp',
-  alt: 'Illustration of a night city with palm trees and a glowing route line winding along the road',
+  alt: 'Commuters crossing a pedestrian crossing toward a red Sri Lanka Transport Board bus',
 };

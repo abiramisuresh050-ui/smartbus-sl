@@ -191,14 +191,18 @@ export default function PassengerHomePage() {
             </div>
           </div>
 
-          {/* Phones: the illustration sits under the text. Wider screens: it fills the banner, empty side behind the headline. */}
+          {/* Phones: the photo sits under the text. Wider screens: it fills the banner behind a left-to-right dark gradient. */}
           <img
             src={HERO_ILLUSTRATION.src}
-            srcSet={`${HERO_ILLUSTRATION.srcSmall} 960w, ${HERO_ILLUSTRATION.src} 1774w`}
+            srcSet={`${HERO_ILLUSTRATION.srcSmall} 960w, ${HERO_ILLUSTRATION.src} 1920w`}
             sizes="100vw"
             alt={HERO_ILLUSTRATION.alt}
             fetchpriority="high"
-            className="mt-6 aspect-[4/3] w-full object-cover object-[100%_50%] sm:absolute sm:inset-0 sm:mt-0 sm:aspect-auto sm:h-full sm:object-[right_center]"
+            className="mt-6 aspect-[4/3] w-full object-cover object-[72%_50%] sm:absolute sm:inset-0 sm:mt-0 sm:aspect-auto sm:h-full sm:object-[right_center]"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#091426] via-[#091426]/80 to-[#091426]/20"
           />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-navy-950 to-transparent" />
         </div>

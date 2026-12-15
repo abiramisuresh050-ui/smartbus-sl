@@ -59,13 +59,13 @@ ai-engine/
 
 ## ⚙️ Prerequisites & Environment Setup
 
-> Step-by-step setup for Windows and macOS, including the phone camera, is in the [Setup Guide](../SETUP.md#8-optional-components). The commands below show both platforms.
+> Step-by-step setup for Windows, including the phone camera, is in the [Setup Guide](../SETUP.md#8-optional-components).
 
 ### 1. Prerequisites
 - **Python**: v3.10 or newer (tested on Python 3.12.3).
 - **Virtual Environment**: Recommended to prevent dependency collisions.
 
-### 2. Installation (Windows and macOS, CPU only)
+### 2. Installation (Windows, CPU only)
 Install PyTorch from the CPU index **first**; the default PyPI build also pulls several GB of CUDA libraries. Download the model weights `yolov8n.pt` (see `models/README.md`) into `ai-engine/models/`.
 
 **Windows (PowerShell)**
@@ -76,16 +76,6 @@ venv\Scripts\Activate.ps1
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 Invoke-WebRequest -Uri https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt -OutFile models\yolov8n.pt
-```
-
-**macOS (Terminal)**
-```bash
-cd ai-engine
-python3 -m venv venv
-source venv/bin/activate
-pip install torch torchvision
-pip install -r requirements.txt
-curl -fL -o models/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
 ```
 
 The pins in `requirements.txt` were checked on Python 3.12 only; a package may need a slightly different version on your system. If a download times out, re-run with `pip install --timeout 120 --retries 10 ...`. The full walk-through is in the [Setup Guide](../SETUP.md#81-python-environment-needed-for-82-83-and-the-eta-scripts).
@@ -115,7 +105,7 @@ The backend only accepts occupancy and GPS telemetry (`POST /api/buses/{id}/occu
 
 `API_KEY` must match the backend value `EdgeDevices:ApiKey` (or the `EDGE_API_KEY` environment variable). The development value is in `backend/SmartBus.API/appsettings.Development.json`:
 
-Windows (PowerShell): `$env:API_KEY = "smartbus-dev-edge-key-change-me"`. macOS (Terminal): `export API_KEY="smartbus-dev-edge-key-change-me"`. Then:
+Windows (PowerShell): `$env:API_KEY = "smartbus-dev-edge-key-change-me"`. Then:
 
 ```bash
 python crowd-analysis/main.py --headless
@@ -152,7 +142,7 @@ dotnet run --project backend/SmartBus.API --launch-profile http
 ```
 
 Then run the counter headless on a video file, in a second terminal:
-Activate the virtual environment and set `API_KEY` as in section 4 (Windows: `venv\Scripts\Activate.ps1`; macOS: `source venv/bin/activate`). Download the sample clip (Intel IoT DevKit sample-videos, CC BY 4.0) with a browser from
+Activate the virtual environment and set `API_KEY` as in section 4 (`venv\Scripts\Activate.ps1`). Download the sample clip (Intel IoT DevKit sample-videos, CC BY 4.0) with a browser from
 `https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/people-detection.mp4`
 and save it as `data/raw/intel-sample/people-detection.mp4` (create the folder; it is outside version control). Then, from `ai-engine`:
 
@@ -239,7 +229,7 @@ The simulator draws bus speed at random from a range set by the selected scenari
 
 **2. Export, train and compare** (from `ai-engine/`):
 
-Set the connection first (Windows PowerShell: `$env:SMARTBUS_DB_CONNECTION = "..."`; macOS: `export SMARTBUS_DB_CONNECTION="..."`), using this value (replace `<password>`):
+Set the connection first (Windows PowerShell: `$env:SMARTBUS_DB_CONNECTION = "..."`), using this value (replace `<password>`):
 
 `DRIVER={ODBC Driver 18 for SQL Server};SERVER=localhost,1433;DATABASE=SmartBusDb;UID=sa;PWD=<password>;TrustServerCertificate=yes`
 
@@ -269,14 +259,7 @@ You only need this to retrain or inspect the model. The app itself runs from the
 
 1. **Get the data.** Download the Kaggle dataset above and extract these four files into `data/raw/kandy/` (the folder is git-ignored):
    `bus_trips_654.csv`, `bus_running_times_654.csv`, `bus_dwell_times_654.csv`, `bus_stops_and_terminals_654.csv`.
-2. **Create a Python 3.12 environment.** The ETA scripts only need numpy, pandas, scikit-learn and joblib, so PyTorch is **not** required for this part. macOS:
-   ```bash
-   cd ai-engine
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install numpy==2.5.4 pandas==3.1.2 scikit-learn==1.10.0 joblib==1.6.0
-   ```
-   Windows (PowerShell). A venv made on another operating system cannot be reused, so always create a new one:
+2. **Create a Python 3.12 environment.** The ETA scripts only need numpy, pandas, scikit-learn and joblib, so PyTorch is **not** required for this part. Windows (PowerShell):
    ```powershell
    cd ai-engine
    py -3.12 -m venv venv

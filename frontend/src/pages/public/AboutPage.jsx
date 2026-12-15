@@ -41,9 +41,12 @@ export default function AboutPage() {
           srcSet={`${ABOUT_BANNER.srcSmall} 960w, ${ABOUT_BANNER.src} 1920w`}
           sizes="100vw"
           alt={ABOUT_BANNER.alt}
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[right_68%]"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_42%]"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1424] via-[#0B1424]/85 to-transparent sm:hidden" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0B1424]/95 via-[#0B1424]/75 to-[#0B1424]/25"
+        />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 pb-24 sm:py-28">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">About Us</p>
           <h1 className="mt-3 max-w-2xl text-3xl sm:text-5xl font-black leading-tight">Built around the people who ride</h1>

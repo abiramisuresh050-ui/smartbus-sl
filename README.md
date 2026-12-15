@@ -76,7 +76,7 @@ Screens of the public site, passenger, driver and admin portals, plus desktop, t
 | Historical mean per segment and hour | 0.80 |
 | HistGradientBoosting | 0.71 |
 
-The model is only slightly better than historical averages, and it applies to route 654 only. Full reproduction steps (the four CSV files and where they go, creating the Python environment on Windows or macOS, and the preprocess, train and export commands) are in [`ai-engine/README.md`](ai-engine/README.md#eta-experiment-on-real-data-kandy-route-654). The Gradient Boosting vehicle-risk script in `ai-engine/ml/` remains a prototype on synthetic data.
+The model is only slightly better than historical averages, and it applies to route 654 only. Full reproduction steps (the four CSV files and where they go, creating the Python environment on Windows, and the preprocess, train and export commands) are in [`ai-engine/README.md`](ai-engine/README.md#eta-experiment-on-real-data-kandy-route-654). The Gradient Boosting vehicle-risk script in `ai-engine/ml/` remains a prototype on synthetic data.
 
 ---
 
@@ -86,7 +86,7 @@ Each component in the repository maintains its own dedicated, detailed documenta
 
 | Subsystem | Directory | Focus & Contents |
 | :--- | :--- | :--- |
-| **Setup guide** | [`SETUP.md`](SETUP.md) | Install and check commands per operating system, running, verification, IP Webcam phone setup and troubleshooting. |
+| **Setup guide** | [`SETUP.md`](SETUP.md) | Step-by-step Windows install and check commands, running, verification, IP Webcam phone setup and troubleshooting. |
 | **Backend API** | [`backend/README.md`](backend/README.md) | .NET 10 Clean Architecture, Minimal APIs, 23 endpoint modules, JWT RBAC, and **313 xUnit integration tests**. |
 | **Frontend Client** | [`frontend/README.md`](frontend/README.md) | React 18, Vite, Tailwind CSS, Leaflet maps, QR code display, and the 3 user portals (Admin, Driver, Passenger). |
 | **Edge AI Engine** | [`ai-engine/README.md`](ai-engine/README.md) | YOLOv8 person detection, ByteTrack tracking, IP Webcam setup, **18 unit tests**, and line-crossing benchmark. |
@@ -97,11 +97,11 @@ Each component in the repository maintains its own dedicated, detailed documenta
 
 ## 🚀 Quick Start Guide
 
-> **Full step-by-step instructions for Windows and macOS (graphical installers, checks, the IP Webcam phone setup and troubleshooting) are in [SETUP.md](SETUP.md).** Each block there is labelled with the operating system it is for.
+> **Full step-by-step instructions for Windows (graphical installers, checks, the IP Webcam phone setup and troubleshooting) are in [SETUP.md](SETUP.md).**
 
-**You need (all free):** Git, the .NET SDK (10.0.114 or newer), Node.js (20 or 22 LTS) and SQL Server (2022 Express or Developer) installed on your computer. No Docker. Python, the phone camera app and the AI packages are optional.
+**You need (all free):** Git, the .NET SDK (10.0.114 or newer), Node.js (20 or 22 LTS) and SQL Server 2022 Express installed on your computer. No Docker. Python, the phone camera app and the AI packages are optional.
 
-**Check the installs** (new terminal): `git --version`, `dotnet --version`, `node --version`, `npm --version`, and that the SQL Server service is running. The exact commands for your OS are in [SETUP.md, section 3](SETUP.md#3-check-that-everything-installed).
+**Check the installs** (new terminal): `git --version`, `dotnet --version`, `node --version`, `npm --version`, and that the SQL Server service is running. The exact commands are in [SETUP.md, section 3](SETUP.md#3-check-that-everything-installed).
 
 **Run** (two terminals). First tell the API where SQL Server is (see [SETUP.md, section 4](SETUP.md#4-get-the-code-and-set-the-database-connection); the default is `sa` / `StrongPass123!` on `localhost,1433`):
 
