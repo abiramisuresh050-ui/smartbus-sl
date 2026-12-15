@@ -14,11 +14,6 @@ Download <https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n
 Invoke-WebRequest -Uri https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt -OutFile models\yolov8n.pt
 Get-FileHash models\yolov8n.pt -Algorithm SHA256
 ```
-```bash
-# macOS (Terminal)
-curl -fL -o models/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
-shasum -a 256 models/yolov8n.pt
-```
 
 The SHA-256 of the correct file is `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36`.
 

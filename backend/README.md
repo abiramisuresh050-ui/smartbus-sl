@@ -37,7 +37,7 @@ backend/
 ## ⚙️ Prerequisites & Environment Setup
 
 1. **.NET 10 SDK**: Install the [.NET 10 SDK](https://dotnet.microsoft.com/download) (v10.0.114 or newer).
-2. **Microsoft SQL Server**: SQL Server 2022 Express or Developer installed on your computer (see the [Setup Guide](../SETUP.md#24-sql-server-database)).
+2. **Microsoft SQL Server**: SQL Server 2022 Express installed on your computer (see the [Setup Guide](../SETUP.md#24-sql-server-database)).
 3. **EF Core CLI Tools** (optional for migrations):
    ```bash
    dotnet tool install --global dotnet-ef

@@ -6,7 +6,7 @@ This directory manages the relational database schema, Entity Framework Core mig
 
 ## 🗄️ Database Technology & Engine
 
-- **Database Engine**: Microsoft SQL Server 2022 (Express or Developer edition, installed on your computer).
+- **Database Engine**: Microsoft SQL Server 2022 Express (installed on your computer).
 - **Default Database Name**: `SmartBusDb`
 - **Default Connection Port**: `1433`
 - **Object-Relational Mapping (ORM)**: Entity Framework Core 10.0 (Code-First with Migrations).

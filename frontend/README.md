@@ -101,10 +101,10 @@ Phone browsers allow GPS and the camera only over HTTPS.
 1. Connect the phone and the laptop to the same Wi-Fi.
 2. Start the backend as usual (it stays on `http://localhost:5000`).
 3. In `frontend/`, run `npm run dev:https`.
-4. On the phone, open `https://<laptop-LAN-IP>:3000` (find the IP: Windows `ipconfig`, look for *IPv4 Address*; macOS System Settings > Wi-Fi > Details).
+4. On the phone, open `https://<laptop-LAN-IP>:3000` (find the IP: run `ipconfig` and look for *IPv4 Address*).
 5. Accept the certificate warning ("Advanced" → "Proceed"). The certificate is self-signed, for local testing only.
 
-If the page does not load, allow the port through the firewall (Windows: accept the **Allow access** prompt for Node.js, or add an inbound rule for TCP 3000 in Windows Defender Firewall; macOS: allow incoming connections for Node when asked). Some public or campus Wi-Fi networks block devices from reaching each other; use a phone hotspot instead.
+If the page does not load, allow the port through the firewall (accept the **Allow access** prompt for Node.js, or add an inbound rule for TCP 3000 in Windows Defender Firewall). Some public or campus Wi-Fi networks block devices from reaching each other; use a phone hotspot instead.
 
 ### 3. Test Credentials
 - **Admin**: `admin` / `Admin@1234!`
