@@ -53,9 +53,6 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-130" parent="1" style="shape=partialRectangle;top=0;bottom=0;fillColor=#FCF3CF;strokeColor=#B7950B;strokeWidth=1.5;fontSize=9;fontStyle=1;fontColor=#7D6608;align=center;" value="D5 | Incident &amp; SOS Audit Logs" vertex="1">
       <mxGeometry height="38" width="180" x="830" y="2025" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-131" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=8.5;fillColor=#F8F9F9;strokeColor=#BDC3C7;spacingLeft=8;spacingTop=6;spacingRight=8;" value="&lt;b&gt;DFD Level 1 notation and implementation:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Processes (1.0–6.0):&lt;/b&gt; ASP.NET Core 10 minimal API modules such as BusTelemetryEndpoints, DriverTripEndpoints, PassengerTicketEndpoints and AdminTrackingEndpoints.&lt;br&gt;• &lt;b&gt;Data stores (D1–D5):&lt;/b&gt; SQL Server 2022 tables (Admins, Passengers, Drivers, Routes, Stops, Schedules, Buses, OccupancyLogs, GpsLocations, Tickets, WalletTransactions, TransitIncidents).&lt;br&gt;• &lt;b&gt;Edge processing:&lt;/b&gt; camera frames are analysed on the edge node with YOLOv8n and an IoU and centroid tracker; only counts and GPS position reach Process 3.0 over HTTP." vertex="1">
-      <mxGeometry height="85" width="790" x="390" y="2095" as="geometry" />
-    </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-132" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-116" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" target="LxD6BNUYh7x7tExv1x4V-120" value="Credentials">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
@@ -97,13 +94,11 @@
     <mxCell id="LxD6BNUYh7x7tExv1x4V-142" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-123" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.8;entryX=1;entryY=0.8;" target="LxD6BNUYh7x7tExv1x4V-116" value="HMAC-SHA256 QR Code">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-143" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-119" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.3;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-122" value="In/Out Counts and Occupancy">
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-143" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-119" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-122" value="In/Out Counts &amp; Occupancy">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="LxD6BNUYh7x7tExv1x4V-144" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-119" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.7;entryX=0.357;entryY=-0.04;entryDx=0;entryDy=0;entryPerimeter=0;" target="LxD6BNUYh7x7tExv1x4V-122" value="GNSS Coordinates (Lat/Lon)">
-      <mxGeometry relative="1" x="-0.1446" y="35" as="geometry">
-        <mxPoint x="-1" as="offset" />
-      </mxGeometry>
+    <mxCell id="LxD6BNUYh7x7tExv1x4V-144" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-119" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" target="LxD6BNUYh7x7tExv1x4V-122" value="GNSS Coordinates (Lat/Lon)">
+      <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="LxD6BNUYh7x7tExv1x4V-145" edge="1" parent="1" source="LxD6BNUYh7x7tExv1x4V-122" style="endArrow=block;html=0;strokeColor=#34495E;strokeWidth=1.1;fontSize=7.5;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="LxD6BNUYh7x7tExv1x4V-128" value="Update Occupancy &amp; Location">
       <mxGeometry relative="1" as="geometry" />
