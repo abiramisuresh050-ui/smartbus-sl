@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using SmartBus.API.Endpoints;
 using SmartBus.API.Services;
+using SmartBus.Application.Common;
 using SmartBus.Application.Common.Interfaces;
 using SmartBus.Application.Features.AdminAuth.DTOs;
 using SmartBus.Application.Features.Simulation;
@@ -86,6 +87,8 @@ builder.Services.AddSingleton<IRoadPathProvider, OsrmRoadPathProvider>();
 builder.Services.AddSingleton<IRouteEtaModel, EtaTableModel>();
 
 // Fleet Live Simulation Engine & Background Runner
+// (it skips buses that a camera phone has sent data for in the last minute)
+builder.Services.AddSingleton<IEdgeActivityTracker>(_ => new EdgeActivityTracker());
 builder.Services.AddSingleton<IFleetSimulationService, FleetSimulationService>();
 builder.Services.AddHostedService<FleetSimulationHostedService>();
 

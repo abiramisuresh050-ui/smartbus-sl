@@ -22,10 +22,23 @@ public class FleetSimulationService : IFleetSimulationService
     private readonly Dictionary<string, BusSimulationTrackState> _busStates = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly IRoadPathProvider? _roadPaths;
+    private readonly IEdgeActivityTracker? _edgeActivity;
 
-    public FleetSimulationService(IRoadPathProvider? roadPaths = null)
+    public FleetSimulationService(IRoadPathProvider? roadPaths = null, IEdgeActivityTracker? edgeActivity = null)
     {
         _roadPaths = roadPaths;
+        _edgeActivity = edgeActivity;
+    }
+
+    /// <summary>
+    /// Buses that real data is updating right now: the driver's phone (GPS) or the
+    /// camera phone (counts or GPS). The simulator never writes over real data.
+    /// </summary>
+    private async Task<HashSet<string>> GetBusesWithLiveRealDataAsync(IApplicationDbContext db)
+    {
+        var busIds = await db.GetBusesWithLiveDriverGpsAsync();
+        if (_edgeActivity != null) busIds.UnionWith(_edgeActivity.GetActiveBusIds());
+        return busIds;
     }
 
     public SimulationStatusDto GetStatus()
@@ -145,7 +158,7 @@ public class FleetSimulationService : IFleetSimulationService
 
         var pingsRecorded = 0;
         var boardingEvents = 0;
-        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
+        var driverTracked = await GetBusesWithLiveRealDataAsync(db);
 
         foreach (var bus in buses)
         {
@@ -391,7 +404,7 @@ public class FleetSimulationService : IFleetSimulationService
             .ToListAsync();
 
         var now = DateTime.UtcNow;
-        var driverTracked = await db.GetBusesWithLiveDriverGpsAsync();
+        var driverTracked = await GetBusesWithLiveRealDataAsync(db);
 
         lock (_lock)
         {
@@ -434,7 +447,7 @@ public class FleetSimulationService : IFleetSimulationService
 
                 _busStates[bus.BusId] = state;
 
-                // Add baseline GPS ping (never over a driver's live position)
+                // Add baseline GPS ping (never over a driver's or camera's live data)
                 if (driverTracked.Contains(bus.BusId)) continue;
 
                 db.GpsLocations.Add(new GpsLocation
