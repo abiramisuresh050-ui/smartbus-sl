@@ -47,7 +47,8 @@ public static class BusTelemetryEndpoints
     public static async Task<IResult> IngestOccupancyTelemetry(
         string busId,
         [FromBody] BusOccupancyTelemetryRequest request,
-        IApplicationDbContext db)
+        IApplicationDbContext db,
+        IEdgeActivityTracker? edgeActivity = null)
     {
         var cleanBusId = busId?.Trim() ?? string.Empty;
         var bus = await db.Buses.FirstOrDefaultAsync(b => b.BusId == cleanBusId);
@@ -56,6 +57,9 @@ public static class BusTelemetryEndpoints
         {
             return Results.NotFound(new { message = $"Bus with ID '{busId}' was not found." });
         }
+
+        // Real camera data: the simulator leaves this bus alone for the next minute
+        edgeActivity?.RecordActivity(cleanBusId);
 
         var latestOcc = await db.OccupancyLogs
             .Where(o => o.BusId == cleanBusId)
@@ -186,7 +190,8 @@ public static class BusTelemetryEndpoints
     public static async Task<IResult> IngestLocationTelemetry(
         string busId,
         [FromBody] BusLocationTelemetryRequest request,
-        IApplicationDbContext db)
+        IApplicationDbContext db,
+        IEdgeActivityTracker? edgeActivity = null)
     {
         var cleanBusId = busId?.Trim() ?? string.Empty;
         var bus = await db.Buses.FirstOrDefaultAsync(b => b.BusId == cleanBusId);
@@ -195,6 +200,9 @@ public static class BusTelemetryEndpoints
         {
             return Results.NotFound(new { message = $"Bus with ID '{busId}' was not found." });
         }
+
+        // Real camera data: the simulator leaves this bus alone for the next minute
+        edgeActivity?.RecordActivity(cleanBusId);
 
         var now = AsUtc(request.TimestampUtc);
 
