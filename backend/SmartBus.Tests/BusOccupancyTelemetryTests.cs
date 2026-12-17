@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SmartBus.API.Endpoints;
+using SmartBus.Application.Common;
 using SmartBus.Application.Features.Telemetry.DTOs;
 using SmartBus.Domain.Entities;
 using SmartBus.Infrastructure.Data;
@@ -300,5 +301,29 @@ public class BusOccupancyTelemetryTests
 
         var gps = await db.GpsLocations.SingleAsync();
         Assert.Equal(new DateTime(2026, 12, 12, 10, 0, 0), gps.RecordedAtUtc);
+    }
+
+    [Fact]
+    public async Task IngestOccupancyTelemetry_MarksTheBusAsUpdatedByTheCamera()
+    {
+        using var db = CreateDbContext();
+        var tracker = new EdgeActivityTracker();
+
+        await BusTelemetryEndpoints.IngestOccupancyTelemetry(
+            "BUS-750-01", new BusOccupancyTelemetryRequest { InCount = 3, OutCount = 1 }, db, tracker);
+
+        Assert.Equal(new[] { "BUS-750-01" }, tracker.GetActiveBusIds());
+    }
+
+    [Fact]
+    public async Task IngestLocationTelemetry_MarksTheBusAsUpdatedByTheCamera()
+    {
+        using var db = CreateDbContext();
+        var tracker = new EdgeActivityTracker();
+
+        await BusTelemetryEndpoints.IngestLocationTelemetry(
+            "BUS-750-02", new BusLocationTelemetryRequest { Latitude = 9.66m, Longitude = 80.02m, SpeedKmh = 20m }, db, tracker);
+
+        Assert.Equal(new[] { "BUS-750-02" }, tracker.GetActiveBusIds());
     }
 }

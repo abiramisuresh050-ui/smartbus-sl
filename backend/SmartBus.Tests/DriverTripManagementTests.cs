@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using SmartBus.API.Endpoints;
+using SmartBus.Application.Common;
 using SmartBus.Application.Features.DriverTrips.DTOs;
 using SmartBus.Application.Features.Simulation;
 using SmartBus.Domain.Entities;
@@ -472,6 +473,25 @@ public class DriverTripManagementTests
         await db.SaveChangesAsync();
 
         await new FleetSimulationService().ExecuteTickAsync(db);
+
+        Assert.Equal(expectedSimulatorPings, await db.GpsLocations.CountAsync(g => g.Source == GpsSource.Simulator));
+    }
+
+    [Theory]
+    [InlineData(10, 0)]   // camera sent data 10 s ago: simulator stays out
+    [InlineData(120, 1)]  // camera quiet for 2 min: simulator takes over again
+    public async Task SimulationTick_SkipsBusesTheCameraIsUpdating(int secondsSinceCameraData, int expectedSimulatorPings)
+    {
+        using var db = CreateDbContext();
+        var now = DateTime.UtcNow;
+        var clock = now.AddSeconds(-secondsSinceCameraData);
+        var tracker = new EdgeActivityTracker(() => clock);
+
+        // Indoors the phone sends only counts, no GPS: that alone must be enough
+        tracker.RecordActivity("BUS-100-01");
+        clock = now;
+
+        await new FleetSimulationService(edgeActivity: tracker).ExecuteTickAsync(db);
 
         Assert.Equal(expectedSimulatorPings, await db.GpsLocations.CountAsync(g => g.Source == GpsSource.Simulator));
     }
